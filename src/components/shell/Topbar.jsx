@@ -76,7 +76,7 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency }) 
 
   // Soonest bill first (capped at 30 days)
   const alerts = [
-    ...getUpcomingBillingAlerts(subscriptions || [], { today: now, daysAhead: 30, maxDaysUntilDue: 30 }),
+    ...getUpcomingBillingAlerts(subscriptions || [], { today: now, daysAhead: 0, maxDaysUntilDue: 30 }),
   ].sort((a, b) => (daysUntil(a.nextBilling) ?? Infinity) - (daysUntil(b.nextBilling) ?? Infinity));
   const hasAlerts = alerts.length > 0;
   const nextBill = alerts[0];
@@ -300,7 +300,7 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency }) 
                           <p className="text-label-sm text-[var(--on-surface-variant)]">
                             {convertedAlerts.length === 0 && missingConversionCount > 0
                               ? `${missingConversionCount} pending FX rate`
-                              : `${formatCurrency(totalDue, currency)} due in the next 30 days`}
+                              : `${formatCurrency(totalDue, currency)} due soon`}
                             {convertedAlerts.length > 0 && missingConversionCount > 0
                               ? ` (+${missingConversionCount} pending FX)`
                               : ''}
