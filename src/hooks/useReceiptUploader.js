@@ -64,10 +64,16 @@ export default function useReceiptUploader() {
       } else if (file.name && file.name.includes('.')) {
         ext = file.name.split('.').pop().toLowerCase();
       }
+      if (ext === 'jpeg') ext = 'jpg';
 
       const contentType = isDocumentPdf
         ? 'application/pdf'
         : (compressedFile.type || (ext === 'heic' ? 'image/heic' : ext === 'heif' ? 'image/heif' : ext === 'jpg' ? 'image/jpeg' : ext === 'png' ? 'image/png' : 'image/webp'));
+
+      // Storage takes a file's type from the body, not from the contentType option
+      const uploadBody = compressedFile.type === contentType
+        ? compressedFile
+        : new Blob([compressedFile], { type: contentType });
 
       const fileId = generateUuid();
       filePath = `${userId}/${fileId}.${ext}`;
@@ -99,7 +105,7 @@ export default function useReceiptUploader() {
       onStatusUpdate?.('Uploading document...');
       const { error: storageError } = await supabase.storage
         .from('receipts')
-        .upload(filePath, compressedFile, {
+        .upload(filePath, uploadBody, {
           contentType,
           upsert: false,
         });

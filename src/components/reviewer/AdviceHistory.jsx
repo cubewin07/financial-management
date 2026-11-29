@@ -53,8 +53,8 @@ export default function AdviceHistory({
   return (
     <section className={`${CARD} p-5 sm:p-6 space-y-4`} aria-label="Monthly Advice History">
       {/* Month Switcher Header */}
-      <div className="flex items-center justify-between">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap">
           Monthly Advice
         </h3>
 

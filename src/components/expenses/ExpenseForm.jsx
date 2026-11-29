@@ -25,7 +25,7 @@ function normalizeDate(rawDate) {
   return getLocalDateString();
 }
 
-export default function ExpenseForm({ onSubmit, onCancel, userId = 'local-owner', isSubmitting = false, onReceiptQueued, defaultCurrency }) {
+export default function ExpenseForm({ onSubmit, onCancel, userId = 'local-owner', isSubmitting = false, onReceiptQueued, defaultCurrency, onBusyChange }) {
   const reduceMotion = useReducedMotion();
   const [mode, setMode] = useState('manual');
   const [isProcessing, setIsProcessing] = useState(false);
@@ -63,6 +63,11 @@ export default function ExpenseForm({ onSubmit, onCancel, userId = 'local-owner'
   const llmProviderRef = useRef(null);
   const scanGenRef = useRef(0);
   const isBusy = isProcessing || isUploadingReceipt || isSaving || isSubmitting;
+
+  useEffect(() => {
+    onBusyChange?.(isBusy);
+    return () => onBusyChange?.(false);
+  }, [isBusy, onBusyChange]);
 
   const getLlmProvider = () => {
     if (!llmProviderRef.current) {

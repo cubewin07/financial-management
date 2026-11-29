@@ -11,7 +11,9 @@ import {
 } from '../utils/finance';
 import { convertCurrency } from '../utils/exchangeRates';
 import { getSuggestedGoalAllocation } from '../utils/carryOver';
+import ModalPortal from '../components/ui/ModalPortal';
 import EmptyState from '../components/shell/EmptyState';
+import LoadingState from '../components/shell/LoadingState';
 import { CustomInput, CustomNumberInput, CustomSelect, CustomDatePicker } from '../components/ui/forms';
 import { useConfirm } from '../context/ConfirmationContext';
 
@@ -32,6 +34,8 @@ export default function SavingsGoalsPage({
   previousCarryOver = 0,
   defaultCurrency = 'NZD',
   exchangeRates,
+  loading = false,
+  error = '',
 }) {
   const confirm = useConfirm();
   const resolvedCurrency = defaultCurrency || 'NZD';
@@ -517,7 +521,16 @@ export default function SavingsGoalsPage({
       )}
 
       {/* Goals Display: Mobile Row View (< sm) vs Desktop Rich Cards (>= sm) */}
-      {goals.length > 0 ? (
+      {goals.length === 0 && loading ? (
+        <LoadingState message="Loading your savings goals..." />
+      ) : goals.length === 0 && error ? (
+        <div className="glass-card">
+          <EmptyState
+            title="Savings goals unavailable"
+            description={`Your goals could not be loaded (${error}). Reload the page to try again.`}
+          />
+        </div>
+      ) : goals.length > 0 ? (
         <motion.div
           variants={containerVariants}
           initial="hidden"
@@ -768,381 +781,390 @@ export default function SavingsGoalsPage({
       {/* Add Goal Modal */}
       <AnimatePresence>
         {showAddModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
-            <div
-              className="fixed inset-0 bg-slate-950/80 backdrop-blur-md"
-              onClick={closeAddModal}
-            />
-            <motion.div
-              ref={addGoalDialogRef}
-              tabIndex={-1}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="add-goal-modal-title"
-              initial={{ opacity: 0, scale: 0.95, y: 15 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="outline-none relative z-10 p-5 sm:p-7 rounded-3xl border border-white/15 bg-slate-900/95 backdrop-blur-2xl shadow-2xl w-full max-w-md space-y-5 max-h-[90vh] overflow-y-auto overscroll-contain"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <h3 id="add-goal-modal-title" className="text-xl sm:text-2xl font-bold text-slate-100">Add New Savings Goal</h3>
-                <button
-                  type="button"
-                  onClick={closeAddModal}
-                  disabled={isAddingGoal}
-                  aria-label="Close modal"
-                  className="min-w-[44px] min-h-[44px] -mr-2 -mt-2 flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-100 hover:bg-white/10 transition-colors cursor-pointer disabled:opacity-50"
-                >
-                  <X size={20} />
-                </button>
-              </div>
-              <form onSubmit={handleAddGoal} noValidate className="space-y-4">
-                {addGoalError && (
-                  <p role="alert" className="text-xs font-medium text-rose-300 bg-rose-500/15 border border-rose-500/30 rounded-xl px-3.5 py-2.5">
-                    {addGoalError}
-                  </p>
-                )}
-                <CustomInput
-                  label="Goal Name"
-                  placeholder="e.g. Emergency Reserve, New Car"
-                  value={newGoal.name}
-                  onChange={(e) => {
-                    setNewGoal({ ...newGoal, name: e.target.value });
-                    if (addGoalError) setAddGoalError('');
-                  }}
-                  required
-                />
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <CustomNumberInput
-                    currency={resolvedCurrency}
-                    label="Target Amount"
-                    placeholder="1000"
-                    min={0.01}
-                    step="0.01"
-                    value={newGoal.target_amount}
-                    onChange={(e) => {
-                      setNewGoal({ ...newGoal, target_amount: e.target.value });
-                      if (addGoalError) setAddGoalError('');
-                    }}
-                    required
-                  />
-                  <CustomNumberInput
-                    currency={resolvedCurrency}
-                    label="Initial Savings"
-                    placeholder="0"
-                    min={0}
-                    step="0.01"
-                    value={newGoal.current_amount}
-                    onChange={(e) => {
-                      setNewGoal({ ...newGoal, current_amount: e.target.value });
-                      if (addGoalError) setAddGoalError('');
-                    }}
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <CustomSelect
-                    label="Priority"
-                    options={priorityOptions}
-                    value={newGoal.priority}
-                    onChange={(val) => setNewGoal({ ...newGoal, priority: val })}
-                  />
-                  <CustomDatePicker
-                    label="Deadline"
-                    value={newGoal.deadline_date}
-                    onChange={(val) => setNewGoal({ ...newGoal, deadline_date: val })}
-                  />
-                </div>
-
-                <div className="flex gap-3 pt-2">
+          <ModalPortal key="add-goal">
+            <div className="fixed inset-0 z-[160] flex items-center justify-center p-3 sm:p-4">
+              <div
+                className="fixed inset-0 bg-slate-950/80 backdrop-blur-md"
+                onClick={closeAddModal}
+              />
+              <motion.div
+                ref={addGoalDialogRef}
+                tabIndex={-1}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="add-goal-modal-title"
+                initial={{ opacity: 0, scale: 0.95, y: 15 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: 15 }}
+                className="outline-none relative z-10 p-5 sm:p-7 rounded-3xl border border-white/15 bg-slate-900/95 backdrop-blur-2xl shadow-2xl w-full max-w-md space-y-5 max-h-[90dvh] overflow-y-auto overscroll-contain"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <h3 id="add-goal-modal-title" className="text-xl sm:text-2xl font-bold text-slate-100">Add New Savings Goal</h3>
                   <button
                     type="button"
                     onClick={closeAddModal}
                     disabled={isAddingGoal}
-                    className="flex-1 min-h-[44px] py-3 rounded-xl font-semibold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 transition-colors text-sm cursor-pointer disabled:opacity-50"
+                    aria-label="Close modal"
+                    className="min-w-[44px] min-h-[44px] -mr-2 -mt-2 flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-100 hover:bg-white/10 transition-colors cursor-pointer disabled:opacity-50"
                   >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={isAddingGoal}
-                    className="flex-1 min-h-[44px] py-3 rounded-xl font-semibold bg-purple-600 hover:bg-purple-500 text-white shadow-[0_0_20px_rgba(168,85,247,0.35)] transition-all text-sm cursor-pointer disabled:opacity-50"
-                  >
-                    {isAddingGoal ? 'Creating...' : 'Create Goal'}
+                    <X size={20} />
                   </button>
                 </div>
-              </form>
-            </motion.div>
-          </div>
+                <form onSubmit={handleAddGoal} noValidate className="space-y-4">
+                  <CustomInput
+                    label="Goal Name"
+                    placeholder="e.g. Emergency Reserve, New Car"
+                    value={newGoal.name}
+                    onChange={(e) => {
+                      setNewGoal({ ...newGoal, name: e.target.value });
+                      if (addGoalError) setAddGoalError('');
+                    }}
+                    required
+                  />
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <CustomNumberInput
+                      currency={resolvedCurrency}
+                      label="Target Amount"
+                      placeholder="1000"
+                      min={0.01}
+                      step="0.01"
+                      value={newGoal.target_amount}
+                      onChange={(e) => {
+                        setNewGoal({ ...newGoal, target_amount: e.target.value });
+                        if (addGoalError) setAddGoalError('');
+                      }}
+                      required
+                    />
+                    <CustomNumberInput
+                      currency={resolvedCurrency}
+                      label="Initial Savings"
+                      placeholder="0"
+                      min={0}
+                      step="0.01"
+                      value={newGoal.current_amount}
+                      onChange={(e) => {
+                        setNewGoal({ ...newGoal, current_amount: e.target.value });
+                        if (addGoalError) setAddGoalError('');
+                      }}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <CustomSelect
+                      label="Priority"
+                      options={priorityOptions}
+                      value={newGoal.priority}
+                      onChange={(val) => setNewGoal({ ...newGoal, priority: val })}
+                    />
+                    <CustomDatePicker
+                      label="Deadline"
+                      value={newGoal.deadline_date}
+                      onChange={(val) => setNewGoal({ ...newGoal, deadline_date: val })}
+                    />
+                  </div>
+
+                  {addGoalError && (
+                    <p role="alert" className="text-xs font-medium text-rose-300 bg-rose-500/15 border border-rose-500/30 rounded-xl px-3.5 py-2.5">
+                      {addGoalError}
+                    </p>
+                  )}
+
+                  <div className="flex gap-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={closeAddModal}
+                      disabled={isAddingGoal}
+                      className="flex-1 min-h-[44px] py-3 rounded-xl font-semibold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 transition-colors text-sm cursor-pointer disabled:opacity-50"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={isAddingGoal}
+                      className="flex-1 min-h-[44px] py-3 rounded-xl font-semibold bg-purple-600 hover:bg-purple-500 text-white shadow-[0_0_20px_rgba(168,85,247,0.35)] transition-all text-sm cursor-pointer disabled:opacity-50"
+                    >
+                      {isAddingGoal ? 'Creating...' : 'Create Goal'}
+                    </button>
+                  </div>
+                </form>
+              </motion.div>
+            </div>
+          </ModalPortal>
         )}
       </AnimatePresence>
 
       {/* Add Deposit Modal */}
       <AnimatePresence>
         {goalForDeposit && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
-            <div
-              className="fixed inset-0 bg-slate-950/80 backdrop-blur-md"
-              onClick={closeDepositModal}
-            />
-            <motion.div
-              ref={depositDialogRef}
-              tabIndex={-1}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="add-deposit-modal-title"
-              initial={{ opacity: 0, scale: 0.95, y: 15 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="outline-none relative z-10 p-5 sm:p-7 rounded-3xl border border-white/15 bg-slate-900/95 backdrop-blur-2xl shadow-2xl w-full max-w-md space-y-5 max-h-[90vh] overflow-y-auto overscroll-contain"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-3 text-purple-400 min-w-0">
-                  <div className="w-10 h-10 rounded-2xl bg-purple-500/15 border border-purple-500/20 flex items-center justify-center shrink-0">
-                    <PiggyBank size={22} />
+          <ModalPortal key="add-deposit">
+            <div className="fixed inset-0 z-[160] flex items-center justify-center p-3 sm:p-4">
+              <div
+                className="fixed inset-0 bg-slate-950/80 backdrop-blur-md"
+                onClick={closeDepositModal}
+              />
+              <motion.div
+                ref={depositDialogRef}
+                tabIndex={-1}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="add-deposit-modal-title"
+                initial={{ opacity: 0, scale: 0.95, y: 15 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: 15 }}
+                className="outline-none relative z-10 p-5 sm:p-7 rounded-3xl border border-white/15 bg-slate-900/95 backdrop-blur-2xl shadow-2xl w-full max-w-md space-y-5 max-h-[90dvh] overflow-y-auto overscroll-contain"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-3 text-purple-400 min-w-0">
+                    <div className="w-10 h-10 rounded-2xl bg-purple-500/15 border border-purple-500/20 flex items-center justify-center shrink-0">
+                      <PiggyBank size={22} />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 id="add-deposit-modal-title" className="text-xl font-bold text-slate-100">Add Deposit</h3>
+                      <p className="text-xs text-slate-400 truncate">
+                        Target goal: <span className="font-semibold text-slate-200">{goalForDeposit.name}</span>
+                      </p>
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <h3 id="add-deposit-modal-title" className="text-xl font-bold text-slate-100">Add Deposit</h3>
-                    <p className="text-xs text-slate-400 truncate">
-                      Target goal: <span className="font-semibold text-slate-200">{goalForDeposit.name}</span>
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={closeDepositModal}
-                  disabled={isDepositing}
-                  aria-label="Close modal"
-                  className="min-w-[44px] min-h-[44px] -mr-2 -mt-2 flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-100 hover:bg-white/10 transition-colors cursor-pointer shrink-0 disabled:opacity-50"
-                >
-                  <X size={20} />
-                </button>
-              </div>
-
-              {/* Progress Summary Card inside modal */}
-              <div className="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 space-y-2">
-                <div className="flex justify-between items-baseline text-xs gap-2">
-                  <span className="text-slate-400 font-medium">Current Funding</span>
-                  <span className="text-slate-200 font-bold tabular-nums">
-                    {formatCurrency(goalForDeposit.current_amount, depositCurrency)} / {formatCurrency(goalForDeposit.target_amount, depositCurrency)}
-                  </span>
-                </div>
-                <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-purple-500 to-teal-400 shadow-[0_0_10px_rgba(168,85,247,0.4)]"
-                    style={{
-                      width: `${getGoalProgress(goalForDeposit).clampedRenderPercent}%`,
-                    }}
-                  />
-                </div>
-              </div>
-
-              {depositError && (
-                <div role="alert" className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs">
-                  {depositError}
-                </div>
-              )}
-
-              <form onSubmit={handleConfirmDeposit} noValidate className="space-y-4">
-                <CustomNumberInput
-                  currency={depositCurrency}
-                  label={`Deposit Amount (${depositCurrency})`}
-                  placeholder="100"
-                  min={0.01}
-                  step="0.01"
-                  value={depositAmountInput}
-                  onChange={(e) => {
-                    setDepositAmountInput(e.target.value);
-                    if (depositError) setDepositError('');
-                  }}
-                  required
-                />
-
-                {/* Quick preset buttons */}
-                <div className="flex flex-wrap gap-2 pt-1">
-                  {[25, 50, 100, 250, 500].map((preset) => (
-                    <button
-                      key={preset}
-                      type="button"
-                      onClick={() => {
-                        setDepositAmountInput(String(preset));
-                        if (depositError) setDepositError('');
-                      }}
-                      className="min-h-[44px] sm:min-h-[36px] py-1.5 px-3 rounded-lg text-xs font-semibold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition-colors cursor-pointer"
-                    >
-                      +{depositSymbol}{preset}
-                    </button>
-                  ))}
-                  {Number(goalForDeposit.target_amount) > Number(goalForDeposit.current_amount) && (() => {
-                    const fillNeeded = roundMoney(Math.max(0, Number(goalForDeposit.target_amount) - Number(goalForDeposit.current_amount)));
-                    return (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setDepositAmountInput(String(fillNeeded));
-                          if (depositError) setDepositError('');
-                        }}
-                        className="min-h-[44px] sm:min-h-[36px] py-1.5 px-3 rounded-lg text-xs font-semibold bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 transition-colors cursor-pointer"
-                      >
-                        Fill Goal ({formatCurrency(fillNeeded, depositCurrency)})
-                      </button>
-                    );
-                  })()}
-                </div>
-
-                <div className="flex gap-3 pt-2">
                   <button
                     type="button"
                     onClick={closeDepositModal}
                     disabled={isDepositing}
-                    className="flex-1 min-h-[44px] py-3 rounded-xl font-semibold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 transition-colors text-sm cursor-pointer disabled:opacity-50"
+                    aria-label="Close modal"
+                    className="min-w-[44px] min-h-[44px] -mr-2 -mt-2 flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-100 hover:bg-white/10 transition-colors cursor-pointer shrink-0 disabled:opacity-50"
                   >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={isDepositing}
-                    className="flex-1 min-h-[44px] py-3 rounded-xl font-semibold bg-purple-600 hover:bg-purple-500 text-white shadow-[0_0_20px_rgba(168,85,247,0.35)] transition-all text-sm cursor-pointer disabled:opacity-50"
-                  >
-                    {isDepositing ? 'Saving...' : 'Confirm Deposit'}
+                    <X size={20} />
                   </button>
                 </div>
-              </form>
-            </motion.div>
-          </div>
+
+                {/* Progress Summary Card inside modal */}
+                <div className="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 space-y-2">
+                  <div className="flex justify-between items-baseline text-xs gap-2">
+                    <span className="text-slate-400 font-medium">Current Funding</span>
+                    <span className="text-slate-200 font-bold tabular-nums">
+                      {formatCurrency(goalForDeposit.current_amount, depositCurrency)} / {formatCurrency(goalForDeposit.target_amount, depositCurrency)}
+                    </span>
+                  </div>
+                  <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-purple-500 to-teal-400 shadow-[0_0_10px_rgba(168,85,247,0.4)]"
+                      style={{
+                        width: `${getGoalProgress(goalForDeposit).clampedRenderPercent}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+
+
+                <form onSubmit={handleConfirmDeposit} noValidate className="space-y-4">
+                  <CustomNumberInput
+                    currency={depositCurrency}
+                    label={`Deposit Amount (${depositCurrency})`}
+                    placeholder="100"
+                    min={0.01}
+                    step="0.01"
+                    value={depositAmountInput}
+                    onChange={(e) => {
+                      setDepositAmountInput(e.target.value);
+                      if (depositError) setDepositError('');
+                    }}
+                    required
+                  />
+
+                  {/* Quick preset buttons */}
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {[25, 50, 100, 250, 500].map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => {
+                          setDepositAmountInput(String(preset));
+                          if (depositError) setDepositError('');
+                        }}
+                        className="min-h-[44px] sm:min-h-[36px] py-1.5 px-3 rounded-lg text-xs font-semibold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition-colors cursor-pointer"
+                      >
+                        +{depositSymbol}{preset}
+                      </button>
+                    ))}
+                    {Number(goalForDeposit.target_amount) > Number(goalForDeposit.current_amount) && (() => {
+                      const fillNeeded = roundMoney(Math.max(0, Number(goalForDeposit.target_amount) - Number(goalForDeposit.current_amount)));
+                      return (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDepositAmountInput(String(fillNeeded));
+                            if (depositError) setDepositError('');
+                          }}
+                          className="min-h-[44px] sm:min-h-[36px] py-1.5 px-3 rounded-lg text-xs font-semibold bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 transition-colors cursor-pointer"
+                        >
+                          Fill Goal ({formatCurrency(fillNeeded, depositCurrency)})
+                        </button>
+                      );
+                    })()}
+                  </div>
+
+                  {depositError && (
+                    <div role="alert" className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs">
+                      {depositError}
+                    </div>
+                  )}
+
+                  <div className="flex gap-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={closeDepositModal}
+                      disabled={isDepositing}
+                      className="flex-1 min-h-[44px] py-3 rounded-xl font-semibold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 transition-colors text-sm cursor-pointer disabled:opacity-50"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={isDepositing}
+                      className="flex-1 min-h-[44px] py-3 rounded-xl font-semibold bg-purple-600 hover:bg-purple-500 text-white shadow-[0_0_20px_rgba(168,85,247,0.35)] transition-all text-sm cursor-pointer disabled:opacity-50"
+                    >
+                      {isDepositing ? 'Saving...' : 'Confirm Deposit'}
+                    </button>
+                  </div>
+                </form>
+              </motion.div>
+            </div>
+          </ModalPortal>
         )}
       </AnimatePresence>
 
       {/* Allocate Carry-Over Modal */}
       <AnimatePresence>
         {showAllocateModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
-            <div
-              className="fixed inset-0 bg-slate-950/80 backdrop-blur-md"
-              onClick={closeAllocateModal}
-            />
-            <motion.div
-              ref={allocateDialogRef}
-              tabIndex={-1}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="allocate-carry-over-title"
-              initial={{ opacity: 0, scale: 0.95, y: 15 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="outline-none relative z-10 p-5 sm:p-7 rounded-3xl border border-white/15 bg-slate-900/95 backdrop-blur-2xl shadow-2xl w-full max-w-md space-y-5 max-h-[90vh] overflow-y-auto overscroll-contain"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-3 text-teal-400 min-w-0">
-                  <div className="w-10 h-10 rounded-2xl bg-teal-500/15 border border-teal-500/20 flex items-center justify-center shrink-0">
-                    <Target size={22} />
+          <ModalPortal key="allocate-carry-over">
+            <div className="fixed inset-0 z-[160] flex items-center justify-center p-3 sm:p-4">
+              <div
+                className="fixed inset-0 bg-slate-950/80 backdrop-blur-md"
+                onClick={closeAllocateModal}
+              />
+              <motion.div
+                ref={allocateDialogRef}
+                tabIndex={-1}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="allocate-carry-over-title"
+                initial={{ opacity: 0, scale: 0.95, y: 15 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: 15 }}
+                className="outline-none relative z-10 p-5 sm:p-7 rounded-3xl border border-white/15 bg-slate-900/95 backdrop-blur-2xl shadow-2xl w-full max-w-md space-y-5 max-h-[90dvh] overflow-y-auto overscroll-contain"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-3 text-teal-400 min-w-0">
+                    <div className="w-10 h-10 rounded-2xl bg-teal-500/15 border border-teal-500/20 flex items-center justify-center shrink-0">
+                      <Target size={22} />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 id="allocate-carry-over-title" className="text-xl font-bold text-slate-100">Allocate Carry-Over</h3>
+                      <p className="text-xs text-slate-400 truncate">Distribute unused monthly balance</p>
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <h3 id="allocate-carry-over-title" className="text-xl font-bold text-slate-100">Allocate Carry-Over</h3>
-                    <p className="text-xs text-slate-400 truncate">Distribute unused monthly balance</p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={closeAllocateModal}
-                  disabled={isAllocating}
-                  aria-label="Close modal"
-                  className="min-w-[44px] min-h-[44px] -mr-2 -mt-2 flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-100 hover:bg-white/10 transition-colors cursor-pointer shrink-0 disabled:opacity-50"
-                >
-                  <X size={20} />
-                </button>
-              </div>
-
-              <div className="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-between text-sm">
-                <span className="text-slate-300 font-medium">Available Balance:</span>
-                <span className="text-teal-300 font-extrabold text-base tabular-nums">{formatCurrency(remainingCarryOver)}</span>
-              </div>
-
-              {allocateError && (
-                <div role="alert" className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs">
-                  {allocateError}
-                </div>
-              )}
-
-              <form onSubmit={handleConfirmAllocation} noValidate className="space-y-4">
-                <CustomSelect
-                  label="Select Goal"
-                  options={goalOptions}
-                  value={targetGoalId}
-                  onChange={(val) => {
-                    setTargetGoalId(val);
-                    const selected = goals.find((g) => String(g.id) === String(val));
-                    setAllocateAmount(String(getSuggestedGoalAllocation(selected, remainingCarryOver, resolvedCurrency, exchangeRates)));
-                    if (allocateError) setAllocateError('');
-                  }}
-                />
-
-                <CustomNumberInput
-                  currency={resolvedCurrency}
-                  label={`Allocation Amount (${resolvedCurrency})`}
-                  placeholder="Enter amount"
-                  min={0.01}
-                  step="0.01"
-                  value={allocateAmount}
-                  onChange={(e) => {
-                    setAllocateAmount(e.target.value);
-                    if (allocateError) setAllocateError('');
-                  }}
-                  required
-                />
-
-                {allocationPreview && (
-                  <p className="text-xs text-slate-400">{allocationPreview}</p>
-                )}
-
-                <div className="flex flex-wrap gap-2 pt-1">
-                  {[50, 100, 250].map((preset) => (
-                    <button
-                      key={preset}
-                      type="button"
-                      disabled={remainingCarryOver < preset}
-                      onClick={() => {
-                        setAllocateAmount(String(roundMoney(Math.min(remainingCarryOver, preset))));
-                        if (allocateError) setAllocateError('');
-                      }}
-                      className="min-h-[44px] sm:min-h-[36px] py-1.5 px-3 rounded-lg text-xs font-semibold bg-white/5 hover:bg-white/10 disabled:opacity-40 text-slate-300 border border-white/10 transition-colors cursor-pointer"
-                    >
-                      +{currencySymbol}{preset}
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAllocateAmount(String(remainingCarryOver));
-                      if (allocateError) setAllocateError('');
-                    }}
-                    className="min-h-[44px] sm:min-h-[36px] py-1.5 px-3 rounded-lg text-xs font-semibold bg-teal-500/15 hover:bg-teal-500/25 text-teal-300 border border-teal-500/30 transition-colors cursor-pointer"
-                  >
-                    Max ({formatCurrency(remainingCarryOver)})
-                  </button>
-                </div>
-
-                <div className="flex gap-3 pt-2">
                   <button
                     type="button"
                     onClick={closeAllocateModal}
                     disabled={isAllocating}
-                    className="flex-1 min-h-[44px] py-3 rounded-xl font-semibold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 transition-colors text-sm cursor-pointer disabled:opacity-50"
+                    aria-label="Close modal"
+                    className="min-w-[44px] min-h-[44px] -mr-2 -mt-2 flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-100 hover:bg-white/10 transition-colors cursor-pointer shrink-0 disabled:opacity-50"
                   >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={isAllocating}
-                    className="flex-1 min-h-[44px] py-3 rounded-xl font-semibold bg-teal-600 hover:bg-teal-500 text-white shadow-[0_0_20px_rgba(45,212,191,0.35)] transition-all text-sm cursor-pointer disabled:opacity-50"
-                  >
-                    {isAllocating ? 'Allocating...' : 'Allocate Amount'}
+                    <X size={20} />
                   </button>
                 </div>
-              </form>
-            </motion.div>
-          </div>
+
+                <div className="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-between text-sm">
+                  <span className="text-slate-300 font-medium">Available Balance:</span>
+                  <span className="text-teal-300 font-extrabold text-base tabular-nums">{formatCurrency(remainingCarryOver)}</span>
+                </div>
+
+
+                <form onSubmit={handleConfirmAllocation} noValidate className="space-y-4">
+                  <CustomSelect
+                    label="Select Goal"
+                    options={goalOptions}
+                    value={targetGoalId}
+                    onChange={(val) => {
+                      setTargetGoalId(val);
+                      const selected = goals.find((g) => String(g.id) === String(val));
+                      setAllocateAmount(String(getSuggestedGoalAllocation(selected, remainingCarryOver, resolvedCurrency, exchangeRates)));
+                      if (allocateError) setAllocateError('');
+                    }}
+                  />
+
+                  <CustomNumberInput
+                    currency={resolvedCurrency}
+                    label={`Allocation Amount (${resolvedCurrency})`}
+                    placeholder="Enter amount"
+                    min={0.01}
+                    step="0.01"
+                    value={allocateAmount}
+                    onChange={(e) => {
+                      setAllocateAmount(e.target.value);
+                      if (allocateError) setAllocateError('');
+                    }}
+                    required
+                  />
+
+                  {allocationPreview && (
+                    <p className="text-xs text-slate-400">{allocationPreview}</p>
+                  )}
+
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {[50, 100, 250].map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        disabled={remainingCarryOver < preset}
+                        onClick={() => {
+                          setAllocateAmount(String(roundMoney(Math.min(remainingCarryOver, preset))));
+                          if (allocateError) setAllocateError('');
+                        }}
+                        className="min-h-[44px] sm:min-h-[36px] py-1.5 px-3 rounded-lg text-xs font-semibold bg-white/5 hover:bg-white/10 disabled:opacity-40 text-slate-300 border border-white/10 transition-colors cursor-pointer"
+                      >
+                        +{currencySymbol}{preset}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAllocateAmount(String(remainingCarryOver));
+                        if (allocateError) setAllocateError('');
+                      }}
+                      className="min-h-[44px] sm:min-h-[36px] py-1.5 px-3 rounded-lg text-xs font-semibold bg-teal-500/15 hover:bg-teal-500/25 text-teal-300 border border-teal-500/30 transition-colors cursor-pointer"
+                    >
+                      Max ({formatCurrency(remainingCarryOver)})
+                    </button>
+                  </div>
+
+                  {allocateError && (
+                    <div role="alert" className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs">
+                      {allocateError}
+                    </div>
+                  )}
+
+                  <div className="flex gap-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={closeAllocateModal}
+                      disabled={isAllocating}
+                      className="flex-1 min-h-[44px] py-3 rounded-xl font-semibold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 transition-colors text-sm cursor-pointer disabled:opacity-50"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={isAllocating}
+                      className="flex-1 min-h-[44px] py-3 rounded-xl font-semibold bg-teal-600 hover:bg-teal-500 text-white shadow-[0_0_20px_rgba(45,212,191,0.35)] transition-all text-sm cursor-pointer disabled:opacity-50"
+                    >
+                      {isAllocating ? 'Allocating...' : 'Allocate Amount'}
+                    </button>
+                  </div>
+                </form>
+              </motion.div>
+            </div>
+          </ModalPortal>
         )}
       </AnimatePresence>
     </div>

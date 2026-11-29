@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useLayoutEffect, useId, useCallback } from
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, Check } from 'lucide-react';
+import { getPopoverPlacement } from '../../../utils/popoverPosition';
 
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
@@ -54,31 +55,10 @@ export function CustomSelect({
     if (!trigger) return;
     const rect = trigger.getBoundingClientRect();
     const estimatedHeight = Math.min(240, Math.max(52, options.length * 44 + 8));
-    const spaceBelow = window.innerHeight - rect.bottom - 10;
-    const spaceAbove = rect.top - 10;
-    const openUpward = spaceBelow < Math.min(estimatedHeight, 180) && spaceAbove > spaceBelow;
-    const available = Math.max(120, openUpward ? spaceAbove : spaceBelow);
-    const maxHeight = Math.min(240, available);
     const width = Math.min(rect.width, window.innerWidth - 20);
     const left = Math.max(10, Math.min(rect.left, window.innerWidth - width - 10));
 
-    if (openUpward) {
-      setMenuStyle({
-        bottom: window.innerHeight - rect.top + 6,
-        left,
-        width,
-        maxHeight,
-        openUpward: true,
-      });
-    } else {
-      setMenuStyle({
-        top: Math.max(10, Math.min(rect.bottom + 6, window.innerHeight - maxHeight - 10)),
-        left,
-        width,
-        maxHeight,
-        openUpward: false,
-      });
-    }
+    setMenuStyle({ ...getPopoverPlacement(rect, estimatedHeight, window), left, width });
   }, [options.length]);
 
   useIsomorphicLayoutEffect(() => {
@@ -112,6 +92,8 @@ export function CustomSelect({
     window.addEventListener('keydown', handleEscape, true);
     window.addEventListener('resize', updateMenuCoords);
     window.addEventListener('scroll', handleScroll, true);
+    window.visualViewport?.addEventListener('resize', updateMenuCoords);
+    window.visualViewport?.addEventListener('scroll', updateMenuCoords);
 
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
@@ -119,6 +101,8 @@ export function CustomSelect({
       window.removeEventListener('keydown', handleEscape, true);
       window.removeEventListener('resize', updateMenuCoords);
       window.removeEventListener('scroll', handleScroll, true);
+      window.visualViewport?.removeEventListener('resize', updateMenuCoords);
+      window.visualViewport?.removeEventListener('scroll', updateMenuCoords);
     };
   }, [isOpen, updateMenuCoords]);
 
@@ -192,7 +176,7 @@ export function CustomSelect({
             width: `${menuStyle.width}px`,
             maxHeight: `${menuStyle.maxHeight}px`,
           }}
-          className="z-[9999] rounded-xl border border-white/15 bg-slate-900/95 backdrop-blur-xl shadow-2xl overflow-y-auto overscroll-contain py-1"
+          className="z-[200] rounded-xl border border-white/15 bg-slate-900/95 backdrop-blur-xl shadow-2xl overflow-y-auto overscroll-contain py-1"
         >
           {options.length === 0 ? (
             <div className="px-3.5 py-2.5 text-xs text-slate-400">No options available</div>

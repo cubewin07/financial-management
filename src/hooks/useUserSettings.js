@@ -19,6 +19,9 @@ function useUserSettings({ userId = 'local-owner' } = {}) {
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+  // The account the state above belongs to, and the one whose saved row has actually been read.
+  const [ownerId, setOwnerId] = useState(userId);
+  const [hydratedUserId, setHydratedUserId] = useState(null);
   const activeUserRef = useRef(userId);
   const requestIdRef = useRef(0);
 
@@ -67,6 +70,7 @@ function useUserSettings({ userId = 'local-owner' } = {}) {
           carry_over: Number(data?.carry_over ?? DEFAULT_SETTINGS.carry_over),
           category_limits: data?.category_limits ?? DEFAULT_SETTINGS.category_limits,
         });
+        setHydratedUserId(targetUserId);
         setError('');
       } catch (err) {
         if (activeUserRef.current !== targetUserId || reqId !== requestIdRef.current) {
@@ -86,6 +90,8 @@ function useUserSettings({ userId = 'local-owner' } = {}) {
   useEffect(() => {
     activeUserRef.current = userId;
     requestIdRef.current += 1;
+    setOwnerId(userId);
+    setHydratedUserId(null);
     setSettings(DEFAULT_SETTINGS);
     setError('');
     setIsLoading(Boolean(userId));
@@ -160,6 +166,12 @@ function useUserSettings({ userId = 'local-owner' } = {}) {
       return { data };
     }
 
+    // The saved row is newer than any load still in flight.
+    requestIdRef.current += 1;
+    setHydratedUserId(targetUserId);
+    setIsLoading(false);
+    setError('');
+
     setSettings((prev) => ({
       ...prev,
       ...data,
@@ -174,7 +186,16 @@ function useUserSettings({ userId = 'local-owner' } = {}) {
     return { data };
   };
 
-  return { settings, isLoading, error, updateUserSettings, reloadSettings: () => loadSettings(true) };
+  const isStale = ownerId !== userId;
+
+  return {
+    settings: isStale ? DEFAULT_SETTINGS : settings,
+    isLoading: isStale || isLoading,
+    error: isStale ? '' : error,
+    isHydrated: !isStale && Boolean(userId) && hydratedUserId === userId,
+    updateUserSettings,
+    reloadSettings: () => loadSettings(true),
+  };
 }
 
 export default useUserSettings;

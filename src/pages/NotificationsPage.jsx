@@ -7,7 +7,7 @@ import { formatCurrency } from '../utils/finance';
 export default function NotificationsPage({ subscriptions = [], defaultCurrency = 'NZD' }) {
   const resolvedCurrency = defaultCurrency || 'NZD';
   const today = startOfDay(new Date());
-  const alerts = getUpcomingBillingAlerts(subscriptions || [], { today, daysAhead: 30, maxDaysUntilDue: 30 });
+  const alerts = getUpcomingBillingAlerts(subscriptions || [], { today, daysAhead: 0, maxDaysUntilDue: 30 });
 
   const convertedAlerts = alerts.filter((sub) => !sub.conversion_missing);
   const missingConversionCount = alerts.length - convertedAlerts.length;
@@ -26,7 +26,7 @@ export default function NotificationsPage({ subscriptions = [], defaultCurrency 
             Notifications
           </h2>
           <p className="text-xs sm:text-sm text-[var(--on-surface-variant)] mt-1">
-            Upcoming subscription renewals within their reminder window over the next 30 days.
+            Subscription renewals due within 30 days whose reminder window has opened.
           </p>
         </div>
 
@@ -134,7 +134,7 @@ export default function NotificationsPage({ subscriptions = [], defaultCurrency 
             </div>
             <h3 className="text-headline-md text-[var(--on-surface)]">All caught up!</h3>
             <p className="text-sm text-[var(--on-surface-variant)] mt-1 max-w-sm">
-              No upcoming subscription renewals or reminder alerts within the next 30 days.
+              No subscription renewals are inside their reminder window right now.
             </p>
             <Link
               to="/subscriptions"
