@@ -7,7 +7,6 @@ import useComments from './hooks/useComments';
 import useSubscriptions from './hooks/useSubscriptions';
 import useUserSettings from './hooks/useUserSettings';
 import useSavingsGoals from './hooks/useSavingsGoals';
-import { supabase } from './lib/supabaseClient';
 import AddExpenseModal from './components/AddExpenseModal';
 import PasswordRecoveryModal from './components/auth/PasswordRecoveryModal';
 import DashboardPage from './pages/DashboardPage';
@@ -31,14 +30,13 @@ import {
   getCurrentMonthExpenses,
   getFinanceSummary,
   getExpensesForPeriod,
-  roundCurrency,
   sortExpenses,
-  getLocalDateString,
 } from './utils/finance';
 import { getTotalSubscriptionBurden, mergeSubscriptionOccurrences } from './utils/subscriptions';
 import { withConvertedAmounts, withConvertedGoalAmounts } from './utils/exchangeRates';
 import { allocateCarryOverToGoal } from './utils/carryOver';
 import useExchangeRates from './hooks/useExchangeRates';
+import useExpenses from './hooks/useExpenses';
 
 import useMembership from './hooks/useMembership';
 import useReceiptQueue from './hooks/useReceiptQueue';
@@ -53,11 +51,15 @@ function App() {
   const [customRange, setCustomRange] = useState({ start: '', end: '' });
   const [selectedExpense, setSelectedExpense] = useState(null);
   
-  const [supabaseExpenses, setSupabaseExpenses] = useState([]);
-  const [expensesLoading, setExpensesLoading] = useState(true);
-  const [supabaseError, setSupabaseError] = useState('');
 
   const authUserId = session?.user?.id || '';
+  const {
+    expenses: supabaseExpenses,
+    loading: expensesLoading,
+    error: supabaseError,
+    addExpenses,
+    deleteExpense,
+  } = useExpenses({ userId: authUserId });
   const {
     myReviewers,
     revieweeCandidates,
@@ -86,6 +88,7 @@ function App() {
     settings: userSettings,
     isLoading: userSettingsLoading,
     error: userSettingsError,
+    isHydrated: userSettingsHydrated,
     updateUserSettings,
   } = useUserSettings({
     userId: authUserId,
@@ -109,6 +112,8 @@ function App() {
     addGoal: handleAddGoal,
     deleteGoal: handleDeleteGoal,
     addDeposit: handleAddDeposit,
+    loading: savingsGoalsLoading,
+    loadError: savingsGoalsLoadError,
     error: savingsGoalsError,
   } = useSavingsGoals({
     userId: authUserId,
@@ -239,112 +244,10 @@ function App() {
 
 
 
-  useEffect(() => {
-    if (!authUserId) {
-      setSupabaseExpenses([]);
-      setSupabaseError('');
-      setExpensesLoading(false);
-      return;
-    }
-
-    let isMounted = true;
-
-    const loadExpenses = async () => {
-      setExpensesLoading(true);
-
-      try {
-        const { data, error } = await supabase
-          .from('expenses')
-          .select('id,user_id,amount,category,date,note,created_at')
-          .eq('user_id', authUserId)
-          .order('date', { ascending: false })
-          .order('created_at', { ascending: false });
-
-        if (!isMounted) return;
-
-        if (error) {
-          setSupabaseError(error.message);
-          setSupabaseExpenses([]);
-          return;
-        }
-
-        const normalizedExpenses = (data || []).map((expense) => ({
-          ...expense,
-          amount: Number.isFinite(Number(expense.amount)) ? Number(expense.amount) : 0,
-          note: expense.note || '',
-        }));
-
-        setSupabaseExpenses(sortExpenses(normalizedExpenses));
-        setSupabaseError('');
-      } catch (err) {
-        if (!isMounted) return;
-        setSupabaseError(err.message || 'Unable to load expenses');
-        setSupabaseExpenses([]);
-      } finally {
-        if (isMounted) {
-          setExpensesLoading(false);
-        }
-      }
-    };
-
-    loadExpenses();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [authUserId]);
-
   const handleAddExpense = async (expenseOrExpenses) => {
-    const isArray = Array.isArray(expenseOrExpenses);
-    const expensesArray = isArray ? expenseOrExpenses : [expenseOrExpenses];
-
-    const userId = session?.user?.id;
-
-    if (!userId) {
-      const msg = 'Sign in before adding an expense.';
-      setSupabaseError(msg);
-      throw new Error(msg);
-    }
-
-    const rowsToInsert = expensesArray.map((expense) => {
-      const rawAmount = Number(expense?.amount);
-      const amount = Number.isFinite(rawAmount) ? roundCurrency(rawAmount) : 0;
-      const category = String(expense?.category || '').trim();
-      if (amount <= 0 || !category) {
-        const msg = 'Expense amount greater than 0 and category are required.';
-        setSupabaseError(msg);
-        throw new Error(msg);
-      }
-
-      return {
-        user_id: userId,
-        amount,
-        category,
-        date: (expense.date && expense.date !== 'Today') ? expense.date : getLocalDateString(),
-        note: expense.note?.trim() || null,
-      };
-    });
-
-    const { data, error } = await supabase
-      .from('expenses')
-      .insert(rowsToInsert)
-      .select('id,user_id,amount,category,date,note,created_at');
-
-    if (error) {
-      setSupabaseError(error.message);
-      throw error;
-    }
-
-    const normalizedExpenses = (data || []).map((row) => ({
-      ...row,
-      amount: Number(row.amount),
-      note: row.note || '',
-    }));
-
-    setSupabaseExpenses((current) => sortExpenses([...normalizedExpenses, ...current]));
-    setSupabaseError('');
+    const added = await addExpenses(expenseOrExpenses);
     setAddExpenseOpen(false);
-    return normalizedExpenses;
+    return added;
   };
 
   const {
@@ -383,27 +286,9 @@ function App() {
   };
 
   const handleDeleteExpense = async (expenseId) => {
-    const userId = session?.user?.id;
-
-    if (!userId) {
-      setSupabaseError('Sign in before deleting an expense.');
-      return;
+    if (await deleteExpense(expenseId)) {
+      setSelectedExpense((current) => (current?.id === expenseId ? null : current));
     }
-
-    const { error } = await supabase
-      .from('expenses')
-      .delete()
-      .eq('id', expenseId)
-      .eq('user_id', userId);
-
-    if (error) {
-      setSupabaseError(error.message);
-      return;
-    }
-
-    setSupabaseExpenses((current) => current.filter((expense) => expense.id !== expenseId));
-    setSelectedExpense((current) => (current?.id === expenseId ? null : current));
-    setSupabaseError('');
   };
 
   const handleAddSubscription = async (input) => {
@@ -573,10 +458,14 @@ function App() {
               previousCarryOver={previousCarryOver}
               defaultCurrency={userSettings?.default_currency}
               exchangeRates={exchangeRates}
+              loading={savingsGoalsLoading}
+              error={savingsGoalsLoadError}
             />
           } />
           <Route path="/settings" element={
             <BudgetSettingsPage
+              loading={userSettingsLoading}
+              error={userSettingsHydrated ? '' : userSettingsError}
               baseBudget={monthlyBudget}
               userSettings={userSettings}
               onSaveUserSettings={updateUserSettings}

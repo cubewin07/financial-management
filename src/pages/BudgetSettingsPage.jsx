@@ -171,7 +171,11 @@ export default function BudgetSettingsPage({
   categoryLimits = {},
   onSaveCategoryLimits,
   defaultCurrency = 'NZD',
+  loading = false,
+  error = '',
 }) {
+  // Until the saved values arrive the form holds zeros, and saving would overwrite the real budget.
+  const isSaveBlocked = loading || Boolean(error);
   const confirm = useConfirm();
   const initialBaseline = getHydratedIncomeBaseline(userSettings, defaultCurrency);
   const [saveFailed, setSaveFailed] = useState(false);
@@ -359,7 +363,7 @@ export default function BudgetSettingsPage({
 
   const handleSaveAll = async (e) => {
     if (e) e.preventDefault();
-    if (isSaving) return;
+    if (isSaving || isSaveBlocked) return;
 
     const validFixed = parseNonNegativeNumber(fixedBudget);
     const validSalary = parseNonNegativeNumber(salaryAllocation);
@@ -448,7 +452,7 @@ export default function BudgetSettingsPage({
           <button
             type="button"
             onClick={handleSaveAll}
-            disabled={isSaving}
+            disabled={isSaving || isSaveBlocked}
             className="flex-1 sm:flex-initial min-h-[44px] py-2.5 px-4 sm:px-5 rounded-xl font-bold bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white shadow-[0_0_20px_rgba(168,85,247,0.35)] transition-all text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer shrink-0"
           >
             <Save size={16} />
@@ -456,6 +460,17 @@ export default function BudgetSettingsPage({
           </button>
         </div>
       </div>
+
+      {isSaveBlocked && (
+        <p
+          role={error ? 'alert' : 'status'}
+          className="rounded-2xl border border-amber-500/30 bg-amber-500/15 p-3.5 text-xs sm:text-sm text-amber-200"
+        >
+          {error
+            ? `Your saved settings could not be loaded (${error}). Saving is disabled; reload the page to try again.`
+            : 'Loading your saved settings…'}
+        </p>
+      )}
 
       {/* Save Notification Toast */}
       <AnimatePresence>
@@ -847,7 +862,7 @@ export default function BudgetSettingsPage({
           <button
             type="button"
             onClick={handleSaveAll}
-            disabled={isSaving}
+            disabled={isSaving || isSaveBlocked}
             className="w-full sm:w-auto min-h-[44px] py-2.5 px-6 rounded-xl font-bold bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white shadow-[0_0_20px_rgba(168,85,247,0.35)] transition-all text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer"
           >
             <Save size={16} />

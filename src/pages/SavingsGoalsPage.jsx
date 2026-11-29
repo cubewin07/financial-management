@@ -12,6 +12,7 @@ import {
 import { convertCurrency } from '../utils/exchangeRates';
 import { getSuggestedGoalAllocation } from '../utils/carryOver';
 import EmptyState from '../components/shell/EmptyState';
+import LoadingState from '../components/shell/LoadingState';
 import { CustomInput, CustomNumberInput, CustomSelect, CustomDatePicker } from '../components/ui/forms';
 import { useConfirm } from '../context/ConfirmationContext';
 
@@ -32,6 +33,8 @@ export default function SavingsGoalsPage({
   previousCarryOver = 0,
   defaultCurrency = 'NZD',
   exchangeRates,
+  loading = false,
+  error = '',
 }) {
   const confirm = useConfirm();
   const resolvedCurrency = defaultCurrency || 'NZD';
@@ -517,7 +520,16 @@ export default function SavingsGoalsPage({
       )}
 
       {/* Goals Display: Mobile Row View (< sm) vs Desktop Rich Cards (>= sm) */}
-      {goals.length > 0 ? (
+      {goals.length === 0 && loading ? (
+        <LoadingState message="Loading your savings goals..." />
+      ) : goals.length === 0 && error ? (
+        <div className="glass-card">
+          <EmptyState
+            title="Savings goals unavailable"
+            description={`Your goals could not be loaded (${error}). Reload the page to try again.`}
+          />
+        </div>
+      ) : goals.length > 0 ? (
         <motion.div
           variants={containerVariants}
           initial="hidden"
