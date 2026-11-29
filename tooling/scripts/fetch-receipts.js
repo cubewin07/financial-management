@@ -5,9 +5,9 @@
  *
  * Downloads pending receipts from Supabase Storage to local scratch disk:
  * - Queries public.receipt_queue WHERE status = 'pending'
+ * - Claims each row by moving it from 'pending' to 'processing', skipping rows claimed elsewhere
  * - Downloads binary blobs from 'receipts' bucket via HTTPS
- * - Saves images to scratch/receipts/{receiptId}.webp
- * - Updates queue row status to 'processing'
+ * - Saves images to scratch/receipts/{receiptId}.webp (releases the claim if that fails)
  * - Outputs JSON manifest for Antigravity Agent multimodal inspection (view_file)
  */
 
@@ -136,28 +136,41 @@ async function main() {
   const downloadedManifest = [];
 
   for (const row of queueRows) {
+    let claimed = false;
     try {
       const ext = path.extname(row.file_path) || '.webp';
       const localFileName = `${row.id}${ext}`;
       const localFilePath = path.resolve(scratchDir, localFileName);
+
+      // Claim first: only one fetcher can move a row out of 'pending'
+      const { data: claim, error: claimError } = await supabase
+        .from('receipt_queue')
+        .update({ status: 'processing' })
+        .eq('id', row.id)
+        .eq('status', 'pending')
+        .select('id')
+        .maybeSingle();
+
+      if (claimError) {
+        console.error(`[CLAIM ERROR] Receipt ${row.id}: ${claimError.message}`);
+        continue;
+      }
+      if (!claim) {
+        console.error(`[SKIPPED] Receipt ${row.id} is no longer pending.`);
+        continue;
+      }
+      claimed = true;
 
       const { data: fileBlob, error: downloadError } = await supabase.storage
         .from('receipts')
         .download(row.file_path);
 
       if (downloadError) {
-        console.error(`[DOWNLOAD ERROR] Receipt ${row.id}: ${downloadError.message}`);
-        continue;
+        throw new Error(`Download failed: ${downloadError.message}`);
       }
 
       const buffer = Buffer.from(await fileBlob.arrayBuffer());
       fs.writeFileSync(localFilePath, buffer);
-
-      // Update queue status to 'processing'
-      await supabase
-        .from('receipt_queue')
-        .update({ status: 'processing' })
-        .eq('id', row.id);
 
       downloadedManifest.push({
         id: row.id,
@@ -169,6 +182,16 @@ async function main() {
       });
     } catch (err) {
       console.error(`[PROCESS ERROR] Receipt ${row.id}: ${err.message}`);
+      if (claimed) {
+        const { error: releaseError } = await supabase
+          .from('receipt_queue')
+          .update({ status: 'pending' })
+          .eq('id', row.id)
+          .eq('status', 'processing');
+        if (releaseError) {
+          console.error(`[RELEASE ERROR] Receipt ${row.id} is stuck in 'processing': ${releaseError.message}`);
+        }
+      }
     }
   }
 

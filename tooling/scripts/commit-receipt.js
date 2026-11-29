@@ -8,6 +8,7 @@
  * - Automatically purges original image from Supabase Storage (0 MB cloud storage retained)
  * - Automatically deletes local scratch image (zero disk bloat)
  * - Flags receipt as 'failed' if --error is passed
+ * - Keeps the image and exits 1 unless every database write is confirmed
  */
 
 import fs from 'fs';
@@ -42,6 +43,12 @@ function loadEnv() {
       });
     }
   }
+}
+
+function isCalendarDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(value);
 }
 
 function parseArgs() {
@@ -149,16 +156,28 @@ async function main() {
     process.exit(1);
   }
 
+  // A write that RLS filters to 0 rows returns no error, so confirm the row came back
+  async function updateReceipt(values) {
+    const { data, error } = await supabase
+      .from('receipt_queue')
+      .update(values)
+      .eq('id', options.id)
+      .select('id');
+    if (error) return error.message;
+    return data?.length ? null : 'no row was updated';
+  }
+
   // Handle error flag if agent was unable to read the image
   if (options.error) {
-    await supabase
-      .from('receipt_queue')
-      .update({
-        status: 'failed',
-        error_message: options.error,
-        processed_at: new Date().toISOString(),
-      })
-      .eq('id', options.id);
+    const flagError = await updateReceipt({
+      status: 'failed',
+      error_message: options.error,
+      processed_at: new Date().toISOString(),
+    });
+    if (flagError) {
+      console.error(JSON.stringify({ error: `Update failed: ${flagError}. Image kept for retry.` }));
+      process.exit(1);
+    }
 
     // Purge storage even on error flag (Zero Cloud Storage Creep)
     const { storagePurged, storagePurgeError, localCleaned } = await purgeStorageAndScratch(record, options.id);
@@ -219,7 +238,7 @@ async function main() {
       errors.push(`${prefix}: Missing or empty "vendor" string (e.g. "Woolworths Chartwell").`);
     }
 
-    if (!docket.date || typeof docket.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(docket.date.trim())) {
+    if (typeof docket.date !== 'string' || !isCalendarDate(docket.date.trim())) {
       errors.push(
         `${prefix}: "date" must be an ISO date string formatted as "YYYY-MM-DD" (e.g. "2026-09-16"). Received: "${docket.date}"`
       );
@@ -247,7 +266,7 @@ async function main() {
         }
 
         const amount = Number(it.amount);
-        if (isNaN(amount) || amount <= 0) {
+        if (!Number.isFinite(amount) || amount <= 0) {
           errors.push(
             `${itemPrefix} ("${label || 'Unnamed'}"): Invalid "amount". Expected a positive number, received: ${it.amount}`
           );
@@ -277,7 +296,7 @@ async function main() {
       const note = rawNote && rawNote.toLowerCase() !== label.toLowerCase() ? rawNote : label;
       const amount = Math.round(Number(it.amount) * 100) / 100;
       const category = it.category || 'Other';
-      const date = it.date && /^\d{4}-\d{2}-\d{2}$/.test(it.date) ? it.date : docket.date.trim();
+      const date = isCalendarDate(it.date) ? it.date : docket.date.trim();
 
       return {
         item: label,
@@ -296,7 +315,7 @@ async function main() {
     return {
       vendor: docket.vendor.trim(),
       date: docket.date.trim(),
-      total: docket.total && typeof docket.total === 'number' && docket.total > 0
+      total: Number.isFinite(docket.total) && docket.total > 0
         ? Math.round(docket.total * 100) / 100
         : calculatedTotal,
       items: normalizedItems,
@@ -323,22 +342,7 @@ async function main() {
   const now = new Date().toISOString();
   const parentDocket = docketList[0];
 
-  // 3. Update primary receipt_queue record
-  const { error: updateError } = await supabase
-    .from('receipt_queue')
-    .update({
-      status: 'ready_for_review',
-      extracted_data: parentDocket,
-      processed_at: now,
-    })
-    .eq('id', options.id);
-
-  if (updateError) {
-    console.error(JSON.stringify({ error: `Update failed: ${updateError.message}` }));
-    process.exit(1);
-  }
-
-  // 3b. Insert sibling records if multi-docket split
+  // 3. Insert sibling records if multi-docket split. They go first, so a failure changes nothing.
   let siblingIds = [];
   if (docketList.length > 1) {
     const siblingRows = docketList.slice(1).map((d) => ({
@@ -354,11 +358,30 @@ async function main() {
       .insert(siblingRows)
       .select('id');
 
-    if (insertError) {
-      console.error(JSON.stringify({ error: `Sibling insert failed: ${insertError.message}` }));
-    } else if (insertedSiblings) {
-      siblingIds = insertedSiblings.map((s) => s.id);
+    if (insertError || insertedSiblings?.length !== siblingRows.length) {
+      const reason = insertError?.message || 'not every row was inserted';
+      console.error(JSON.stringify({ error: `Sibling insert failed: ${reason}. Image kept for retry.` }));
+      process.exit(1);
     }
+    siblingIds = insertedSiblings.map((s) => s.id);
+  }
+
+  // 3b. Update primary receipt_queue record
+  const updateError = await updateReceipt({
+    status: 'ready_for_review',
+    extracted_data: parentDocket,
+    processed_at: now,
+  });
+
+  if (updateError) {
+    if (siblingIds.length > 0) {
+      const { error: rollbackError } = await supabase.from('receipt_queue').delete().in('id', siblingIds);
+      if (rollbackError) {
+        console.error(`[ROLLBACK ERROR] Remove duplicate sibling rows ${siblingIds.join(', ')}: ${rollbackError.message}`);
+      }
+    }
+    console.error(JSON.stringify({ error: `Update failed: ${updateError}. Image kept for retry.` }));
+    process.exit(1);
   }
 
   // 4 & 5. Zero Cloud Storage Creep: Purge image from Supabase Storage & local scratch

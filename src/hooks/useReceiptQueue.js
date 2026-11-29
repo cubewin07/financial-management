@@ -4,6 +4,10 @@ import { supabase } from '../lib/supabaseClient';
 import { shouldTriggerVisibilitySync } from '../lib/connectionHealth';
 import { computeReadyReceiptsTotal, formatStorageMb, getLocalDateString, roundCurrency } from '../utils/finance';
 
+// Longer than any real upload takes, so an older 'uploading' row was abandoned
+const STALE_UPLOAD_MS = 15 * 60 * 1000;
+const ABANDONED_UPLOAD_MESSAGE = 'Upload did not finish. Please dismiss this and upload the receipt again.';
+
 function normalizeReceiptDate(rawDate, fallbackDate = null) {
   for (const candidate of [rawDate, fallbackDate]) {
     if (typeof candidate === 'string') {
@@ -29,14 +33,23 @@ export default function useReceiptQueue({ userId, onExpensesAdded }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [isApproving, setIsApproving] = useState(false);
+  const [skippedNotice, setSkippedNotice] = useState(null);
   const activeUserRef = useRef(userId);
   const inFlightIdsRef = useRef(new Set());
+  const dismissingIdsRef = useRef(new Set());
   const approvingAllRef = useRef(false);
+
+  const syncIsApproving = useCallback(() => {
+    setIsApproving(approvingAllRef.current || inFlightIdsRef.current.size > 0);
+  }, []);
 
   useEffect(() => {
     activeUserRef.current = userId;
     inFlightIdsRef.current.clear();
+    dismissingIdsRef.current.clear();
     approvingAllRef.current = false;
+    setIsApproving(false);
+    setSkippedNotice(null);
     setQueueItems([]);
     setError(null);
     setLoading(Boolean(userId));
@@ -65,8 +78,27 @@ export default function useReceiptQueue({ userId, onExpensesAdded }) {
         throw queryError;
       }
 
-      setQueueItems(data || []);
+      const staleBefore = Date.now() - STALE_UPLOAD_MS;
+      const isAbandoned = (item) =>
+        item.status === 'uploading' && Date.parse(item.created_at) < staleBefore;
+      const abandonedIds = (data || []).filter(isAbandoned).map((item) => item.id);
+
+      setQueueItems((data || []).map((item) =>
+        isAbandoned(item)
+          ? { ...item, status: 'failed', error_message: ABANDONED_UPLOAD_MESSAGE }
+          : item
+      ));
       setError(null);
+
+      if (abandonedIds.length > 0) {
+        // Flag rather than delete; dismissing the notice removes the row and any stored file
+        const { error: staleError } = await supabase
+          .from('receipt_queue')
+          .update({ status: 'failed', error_message: ABANDONED_UPLOAD_MESSAGE })
+          .in('id', abandonedIds)
+          .eq('status', 'uploading');
+        if (staleError) console.warn('Could not flag abandoned uploads:', staleError);
+      }
     } catch (err) {
       if (activeUserRef.current !== targetUserId) return;
       console.error('Failed to load receipt queue:', err);
@@ -156,7 +188,13 @@ export default function useReceiptQueue({ userId, onExpensesAdded }) {
   const approveReceipt = useCallback(
     async (receiptId, modifiedItems) => {
       const lockKey = String(receiptId);
-      if (approvingAllRef.current || inFlightIdsRef.current.has(lockKey)) return false;
+      if (
+        approvingAllRef.current ||
+        inFlightIdsRef.current.has(lockKey) ||
+        dismissingIdsRef.current.has(lockKey)
+      ) {
+        return false;
+      }
 
       const target = readyReceipts.find((r) => String(r.id) === lockKey);
       if (!target) return false;
@@ -189,8 +227,9 @@ export default function useReceiptQueue({ userId, onExpensesAdded }) {
         throw new Error('No valid expense items found in receipt to approve.');
       }
 
+      const ownerId = userId;
       inFlightIdsRef.current.add(lockKey);
-      setIsApproving(true);
+      syncIsApproving();
       try {
         const { data: claimed, error: claimError } = await supabase
           .from('receipt_queue')
@@ -203,7 +242,7 @@ export default function useReceiptQueue({ userId, onExpensesAdded }) {
           throw new Error(`Could not lock receipt for approval: ${claimError.message}`);
         }
         if (!claimed?.length) {
-          void fetchQueue();
+          if (activeUserRef.current === ownerId) void fetchQueue();
           throw new Error('This receipt was already approved or dismissed.');
         }
 
@@ -221,32 +260,44 @@ export default function useReceiptQueue({ userId, onExpensesAdded }) {
         }
 
         // Only remove once confirmed saved
-        setQueueItems((prev) => prev.filter((r) => String(r.id) !== lockKey));
-        setError(null);
+        if (activeUserRef.current === ownerId) {
+          setQueueItems((prev) => prev.filter((r) => String(r.id) !== lockKey));
+          setError(null);
+        }
         return true;
       } catch (err) {
         console.error('Error approving receipt:', err);
-        setError(err.message);
+        if (activeUserRef.current === ownerId) setError(err.message);
         throw err;
       } finally {
-        inFlightIdsRef.current.delete(lockKey);
-        setIsApproving(false);
+        if (activeUserRef.current === ownerId) {
+          inFlightIdsRef.current.delete(lockKey);
+          syncIsApproving();
+        }
       }
     },
-    [readyReceipts, onExpensesAdded, fetchQueue]
+    [userId, readyReceipts, onExpensesAdded, fetchQueue, syncIsApproving]
   );
 
   // 1-Tap Approve All ready receipts
   const approveAll = useCallback(async () => {
-    if (readyReceipts.length === 0 || approvingAllRef.current || inFlightIdsRef.current.size > 0) {
+    if (
+      readyReceipts.length === 0 ||
+      approvingAllRef.current ||
+      inFlightIdsRef.current.size > 0 ||
+      dismissingIdsRef.current.size > 0
+    ) {
       return false;
     }
 
+    const ownerId = userId;
     approvingAllRef.current = true;
-    setIsApproving(true);
+    syncIsApproving();
+    setSkippedNotice(null);
     try {
       const itemsByReceiptId = new Map();
       const receiptIds = [];
+      const skippedVendors = [];
 
       for (const receipt of readyReceipts) {
         const vendor = receipt.extracted_data?.vendor || 'Receipt';
@@ -278,6 +329,8 @@ export default function useReceiptQueue({ userId, onExpensesAdded }) {
         if (validItems.length > 0) {
           itemsByReceiptId.set(String(receipt.id), validItems);
           receiptIds.push(receipt.id);
+        } else {
+          skippedVendors.push(vendor);
         }
       }
 
@@ -298,7 +351,7 @@ export default function useReceiptQueue({ userId, onExpensesAdded }) {
         throw new Error(`Could not claim receipts for batch approval: ${batchClaimError.message}`);
       }
       if (!claimed?.length) {
-        void fetchQueue();
+        if (activeUserRef.current === ownerId) void fetchQueue();
         throw new Error('These receipts were already approved or dismissed.');
       }
 
@@ -323,33 +376,56 @@ export default function useReceiptQueue({ userId, onExpensesAdded }) {
         }
       }
 
-      setQueueItems((prev) => prev.filter((r) => !claimedIdSet.has(String(r.id))));
-      setError(null);
+      if (activeUserRef.current === ownerId) {
+        setQueueItems((prev) => prev.filter((r) => !claimedIdSet.has(String(r.id))));
+        setError(null);
+        if (skippedVendors.length > 0) {
+          setSkippedNotice(
+            `Not approved, no line items with an amount: ${skippedVendors.join(', ')}. Open Review to add items.`
+          );
+        }
+      }
       return true;
     } catch (err) {
       console.error('Error in approveAll:', err);
-      setError(err.message);
+      if (activeUserRef.current === ownerId) setError(err.message);
       throw err;
     } finally {
-      approvingAllRef.current = false;
-      setIsApproving(false);
+      if (activeUserRef.current === ownerId) {
+        approvingAllRef.current = false;
+        syncIsApproving();
+      }
     }
-  }, [readyReceipts, onExpensesAdded, fetchQueue]);
+  }, [userId, readyReceipts, onExpensesAdded, fetchQueue, syncIsApproving]);
 
-  // Dismiss / drop a receipt queue item (delete DB row first, then purge storage best-effort)
-  const dismissReceipt = useCallback(async (receiptId) => {
+  // Delete a receipt queue row first, then purge storage best-effort
+  const removeReceipt = useCallback(async (receiptId, failureLabel) => {
+    const lockKey = String(receiptId);
+    if (
+      approvingAllRef.current ||
+      inFlightIdsRef.current.has(lockKey) ||
+      dismissingIdsRef.current.has(lockKey)
+    ) {
+      return false;
+    }
+
+    const ownerId = userId;
+    dismissingIdsRef.current.add(lockKey);
     try {
-      const target = queueItems.find((r) => String(r.id) === String(receiptId));
-      const { error: dismissError } = await supabase
+      const target = queueItems.find((r) => String(r.id) === lockKey);
+      const { error: deleteError } = await supabase
         .from('receipt_queue')
         .delete()
         .eq('id', receiptId);
 
-      if (dismissError) {
-        throw dismissError;
+      if (deleteError) {
+        throw deleteError;
       }
 
-      setQueueItems((prev) => prev.filter((r) => String(r.id) !== String(receiptId)));
+      if (activeUserRef.current === ownerId) {
+        setQueueItems((prev) => prev.filter((r) => String(r.id) !== lockKey));
+        setError(null);
+      }
 
       if (target?.file_path) {
         try {
@@ -363,42 +439,25 @@ export default function useReceiptQueue({ userId, onExpensesAdded }) {
       }
       return true;
     } catch (err) {
-      console.error('Failed to dismiss receipt:', err);
-      setError(err.message);
+      console.error(failureLabel, err);
+      if (activeUserRef.current === ownerId) setError(err.message);
       throw err;
+    } finally {
+      if (activeUserRef.current === ownerId) dismissingIdsRef.current.delete(lockKey);
     }
-  }, [queueItems]);
+  }, [userId, queueItems]);
+
+  // Dismiss / drop a receipt queue item
+  const dismissReceipt = useCallback(
+    (receiptId) => removeReceipt(receiptId, 'Failed to dismiss receipt:'),
+    [removeReceipt]
+  );
 
   // Permanently delete or dismiss a failed receipt item
-  const dismissFailedReceipt = useCallback(async (receiptId) => {
-    try {
-      const target = queueItems.find((r) => String(r.id) === String(receiptId));
-      const { error: delError } = await supabase
-        .from('receipt_queue')
-        .delete()
-        .eq('id', receiptId);
-
-      if (delError) throw delError;
-
-      setQueueItems((prev) => prev.filter((r) => String(r.id) !== String(receiptId)));
-
-      if (target?.file_path) {
-        try {
-          const { error: storageErr } = await supabase.storage.from('receipts').remove([target.file_path]);
-          if (storageErr) {
-            console.warn('Storage purge on dismissal warning:', storageErr);
-          }
-        } catch (storageErr) {
-          console.warn('Storage purge on dismissal warning:', storageErr);
-        }
-      }
-      return true;
-    } catch (err) {
-      console.error('Failed to delete failed receipt record:', err);
-      setError(err.message);
-      throw err;
-    }
-  }, [queueItems]);
+  const dismissFailedReceipt = useCallback(
+    (receiptId) => removeReceipt(receiptId, 'Failed to delete failed receipt record:'),
+    [removeReceipt]
+  );
 
   const pendingStorageBytes = useMemo(() => {
     return queueItems.reduce((sum, item) => {
@@ -414,7 +473,10 @@ export default function useReceiptQueue({ userId, onExpensesAdded }) {
     return formatStorageMb(pendingStorageBytes);
   }, [pendingCount, pendingStorageBytes]);
 
-  const clearError = useCallback(() => setError(null), []);
+  const clearError = useCallback(() => {
+    setError(null);
+    setSkippedNotice(null);
+  }, []);
 
   return {
     queueItems,
@@ -425,7 +487,8 @@ export default function useReceiptQueue({ userId, onExpensesAdded }) {
     pendingStorageBytes,
     pendingStorageSize,
     loading,
-    error,
+    // The skipped-receipt notice outlives the background refreshes that reset load errors
+    error: error || skippedNotice,
     clearError,
     isApproving,
     approveReceipt,

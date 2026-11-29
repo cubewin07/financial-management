@@ -176,6 +176,9 @@ export function createSupabase(respond) {
     storage: {
       from: (bucket) => ({
         remove: (paths) => run({ table: bucket, action: 'storage.remove', payload: paths, filters: {} }),
+        upload: (path, body, options) =>
+          run({ table: bucket, action: 'storage.upload', payload: { path, body, options }, filters: {} }),
+        download: (path) => run({ table: bucket, action: 'storage.download', payload: path, filters: {} }),
         createSignedUrls: async () => ({ data: [], error: null }),
         createSignedUrl: async () => ({ data: null, error: null }),
       }),
