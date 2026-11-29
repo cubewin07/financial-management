@@ -103,7 +103,8 @@ export default function SubscriptionCard({ subscription, onClick, onToggle, onUp
       {/* ========================================================
           MOBILE COMPACT VIEW (< sm) — Optimized for iPhone / Mobile
           ======================================================== */}
-      <div className="sm:hidden flex items-center justify-between px-3.5 py-2.5 gap-2 relative z-10 pointer-events-none">
+      <div className="sm:hidden px-3.5 py-2.5 relative z-10 pointer-events-none">
+        <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
           {logoUrl && !imgError ? (
             <img
@@ -123,7 +124,7 @@ export default function SubscriptionCard({ subscription, onClick, onToggle, onUp
           )}
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 min-w-0">
-              <h3 className="text-xs font-bold text-slate-100 truncate">{name}</h3>
+              <h3 className="text-xs font-bold text-slate-100 min-w-0 break-words line-clamp-2">{name}</h3>
               {!active && (
                 <span className="text-[9px] uppercase font-bold text-slate-400 bg-slate-800 px-1.5 py-px rounded border border-white/10 shrink-0">
                   Off
@@ -135,33 +136,14 @@ export default function SubscriptionCard({ subscription, onClick, onToggle, onUp
                 </span>
               )}
             </div>
-            <div className="flex items-center gap-1.5 text-[11px] mt-0.5 truncate">
+            <div className="text-[11px] mt-0.5">
               <span className="font-extrabold text-[var(--secondary)] shrink-0">{formattedDate}</span>
-              <span className="text-slate-400 font-semibold truncate">
-                · {subscription.conversion_missing ? `${billedText} (No FX)` : `${formatCurrency(monthlyCost, budgetCurrency)}/m`}
-              </span>
             </div>
           </div>
         </div>
 
-        {/* Mobile Quick Action Buttons: Skip + Toggle (>=44px tap targets) */}
+        {/* Mobile status toggle (>=44px tap target) */}
         <div className="flex items-center gap-1 shrink-0 pointer-events-auto -mr-1.5">
-          {active && onUpdate && (
-            <button
-              type="button"
-              onClick={handleSkipNext}
-              disabled={isPending}
-              className="min-h-[44px] min-w-[44px] px-2.5 rounded-xl text-[10px] uppercase font-bold tracking-wider text-purple-300 hover:bg-purple-500/15 transition-all flex items-center justify-center gap-1 active:scale-95 cursor-pointer disabled:opacity-50"
-              title={`Skip next ${frequency === 'weekly' ? 'week' : 'cycle'}`}
-              aria-label={`Skip next billing cycle for ${name}`}
-            >
-              <span className="px-2 py-1 rounded-md bg-purple-500/20 border border-purple-400/30 flex items-center gap-1">
-                <FastForward className="w-2.5 h-2.5" />
-                Skip
-              </span>
-            </button>
-          )}
-
           <button
             type="button"
             role="switch"
@@ -183,6 +165,29 @@ export default function SubscriptionCard({ subscription, onClick, onToggle, onUp
               />
             </span>
           </button>
+        </div>
+        </div>
+
+        {/* Second line: full cost + Skip, indented to line up with the name */}
+        <div className="flex flex-wrap items-center justify-between gap-x-2 pl-[46px] -mb-1.5">
+          <span className="text-[11px] text-slate-400 font-semibold">
+            {subscription.conversion_missing ? `${billedText} (No FX)` : `${formatCurrency(monthlyCost, budgetCurrency)}/m`}
+          </span>
+          {active && onUpdate && (
+            <button
+              type="button"
+              onClick={handleSkipNext}
+              disabled={isPending}
+              className="pointer-events-auto ml-auto -mr-1.5 min-h-[44px] min-w-[44px] px-2.5 rounded-xl text-[10px] uppercase font-bold tracking-wider text-purple-300 hover:bg-purple-500/15 transition-all flex items-center justify-center gap-1 active:scale-95 cursor-pointer disabled:opacity-50"
+              title={`Skip next ${frequency === 'weekly' ? 'week' : 'cycle'}`}
+              aria-label={`Skip next billing cycle for ${name}`}
+            >
+              <span className="px-2 py-1 rounded-md bg-purple-500/20 border border-purple-400/30 flex items-center gap-1">
+                <FastForward className="w-2.5 h-2.5" />
+                Skip
+              </span>
+            </button>
+          )}
         </div>
       </div>
 

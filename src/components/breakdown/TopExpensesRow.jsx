@@ -176,7 +176,7 @@ function TopExpensesRow({
         return (
           <div
             key={expense.id || index}
-            className="flex items-center justify-between p-3 sm:p-3.5 rounded-xl bg-[color-mix(in_srgb,var(--surface-container-high)_50%,transparent)] border border-white/5 hover:border-white/15 transition-all group/item gap-2.5 sm:gap-3"
+            className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-3 sm:p-3.5 rounded-xl bg-[color-mix(in_srgb,var(--surface-container-high)_50%,transparent)] border border-white/5 hover:border-white/15 transition-all group/item gap-1.5 sm:gap-3"
           >
             <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
               <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[var(--primary-container)] text-[var(--on-primary)] flex items-center justify-center font-bold text-xs shrink-0 tabular-nums">
@@ -184,7 +184,7 @@ function TopExpensesRow({
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 sm:gap-2">
-                  <p className="text-sm font-medium text-[var(--on-surface)] truncate">
+                  <p className="text-sm font-medium text-[var(--on-surface)] min-w-0 break-words line-clamp-2 sm:line-clamp-1">
                     {displayTitle}
                   </p>
                   {expense.isGrouped && (
@@ -193,7 +193,7 @@ function TopExpensesRow({
                     </span>
                   )}
                 </div>
-                <div className="flex items-center gap-1.5 sm:gap-2 text-xs text-[var(--on-surface-variant)] mt-0.5 truncate">
+                <div className="flex flex-wrap items-center gap-x-1.5 sm:gap-x-2 text-xs text-[var(--on-surface-variant)] mt-0.5">
                   <span>{expense.category}</span>
                   <span>•</span>
                   <span>{dateStr}</span>
@@ -201,7 +201,7 @@ function TopExpensesRow({
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            <div className="flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2.5 pl-[38px] sm:pl-0 shrink-0">
               {/* Action Buttons */}
               <div className="flex items-center gap-1 sm:gap-1.5 opacity-100 sm:opacity-80 sm:group-hover/item:opacity-100 transition-opacity">
                 {onOpenComments && (

@@ -35,7 +35,7 @@ export default function DayOfWeekChart({ expenses = [], defaultCurrency = 'NZD',
   return (
     <div className="glass-card p-4 sm:p-6 flex flex-col justify-between space-y-5 sm:space-y-6">
       <div>
-        <div className="flex items-start justify-between gap-2 mb-3 sm:mb-4">
+        <div className="flex flex-wrap items-start justify-between gap-2 mb-3 sm:mb-4">
           <div className="min-w-0">
             <h2 className="text-base sm:text-headline-md font-headline-md text-[var(--on-surface)]">
               Time &amp; Day Patterns
@@ -52,7 +52,7 @@ export default function DayOfWeekChart({ expenses = [], defaultCurrency = 'NZD',
         </div>
 
         {/* Day-of-Week Distribution Chart */}
-        <div className="grid grid-cols-7 gap-1 sm:gap-3 items-end h-36 pt-2">
+        <div className="grid grid-cols-7 gap-1 sm:gap-3 items-end h-28 sm:h-36 pt-2">
           {pattern.map((item) => {
             const heightPercent = item.total > 0 ? Math.max(8, Math.round((item.total / maxSpend) * 100)) : 0;
             const isWeekend = item.day === 'Sat' || item.day === 'Sun';
@@ -73,7 +73,7 @@ export default function DayOfWeekChart({ expenses = [], defaultCurrency = 'NZD',
                 {item.total > 0 ? (
                   <div
                     title={formatCurrency(item.total, defaultCurrency)}
-                    className={`text-[10px] font-bold text-slate-200 transition-opacity truncate max-w-full bg-slate-900/90 px-1 py-0.5 rounded border border-white/10 shrink-0 tabular-nums ${
+                    className={`hidden sm:block text-[10px] font-bold text-slate-200 transition-opacity truncate max-w-full bg-slate-900/90 px-1 py-0.5 rounded border border-white/10 shrink-0 tabular-nums ${
                       isSelected
                         ? 'opacity-100'
                         : 'opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-visible:opacity-100'
@@ -82,7 +82,7 @@ export default function DayOfWeekChart({ expenses = [], defaultCurrency = 'NZD',
                     {formatCompactCurrency(item.total, defaultCurrency)}
                   </div>
                 ) : (
-                  <div className="h-4" />
+                  <div className="hidden sm:block h-4" />
                 )}
 
                 <div className="w-full bg-white/5 rounded-t-lg overflow-hidden flex flex-col justify-end h-20 relative">
