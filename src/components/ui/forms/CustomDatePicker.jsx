@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { format, parseISO, isValid, addMonths, subMonths } from 'date-fns';
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { getPopoverPlacement } from '../../../utils/popoverPosition';
 
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
@@ -70,33 +71,28 @@ export function CustomDatePicker({
     if (buttonRef.current) {
       const rect = buttonRef.current.getBoundingClientRect();
       const width = Math.min(312, window.innerWidth - 20);
-      const height = popoverRef.current?.offsetHeight || 390;
-      const spaceBelow = window.innerHeight - rect.bottom - 10;
-      const spaceAbove = rect.top - 10;
-      const openUpward = spaceBelow < height && spaceAbove > spaceBelow;
-      const maxHeight = Math.max(200, Math.min(440, openUpward ? spaceAbove : spaceBelow));
-
+      // scrollHeight is the full content height even while maxHeight is clipping it (+2 for borders)
+      const content = popoverRef.current?.scrollHeight;
+      const height = content ? Math.min(480, content + 2) : 450;
       const left = Math.max(10, Math.min(rect.right - width, window.innerWidth - width - 10));
 
-      if (openUpward) {
-        setCoords({
-          bottom: window.innerHeight - rect.top + 6,
-          left,
-          width,
-          maxHeight,
-          openUpward: true,
-        });
-      } else {
-        setCoords({
-          top: Math.max(10, Math.min(rect.bottom + 6, window.innerHeight - maxHeight - 10)),
-          left,
-          width,
-          maxHeight,
-          openUpward: false,
-        });
-      }
+      setCoords({ ...getPopoverPlacement(rect, height, window, { minHeight: 200 }), left, width });
     }
   };
+
+  // Move keyboard and screen-reader focus into the calendar when it opens
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const frameId = requestAnimationFrame(() => {
+      const popover = popoverRef.current;
+      const target =
+        popover?.querySelector('[aria-pressed="true"]') ||
+        popover?.querySelector('[aria-current="date"]') ||
+        popover?.querySelector('button');
+      target?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frameId);
+  }, [isOpen]);
 
   useIsomorphicLayoutEffect(() => {
     if (!isOpen) return undefined;
@@ -120,12 +116,16 @@ export function CustomDatePicker({
     document.addEventListener('touchstart', handleClickOutside, { passive: true });
     window.addEventListener('resize', updateCoords);
     window.addEventListener('scroll', handleScroll, true);
+    window.visualViewport?.addEventListener('resize', updateCoords);
+    window.visualViewport?.addEventListener('scroll', updateCoords);
 
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('touchstart', handleClickOutside);
       window.removeEventListener('resize', updateCoords);
       window.removeEventListener('scroll', handleScroll, true);
+      window.visualViewport?.removeEventListener('resize', updateCoords);
+      window.visualViewport?.removeEventListener('scroll', updateCoords);
     };
   }, [isOpen]);
 
@@ -276,7 +276,7 @@ export function CustomDatePicker({
                   width: `${coords.width}px`,
                   maxHeight: `${coords.maxHeight}px`,
                 }}
-                className="z-[9999] p-3.5 rounded-2xl border border-cyan-400/30 bg-slate-950/[0.98] backdrop-blur-2xl shadow-[0_12px_45px_rgba(0,0,0,0.85)] text-slate-100 select-none overflow-y-auto overscroll-contain"
+                className="z-[200] p-3.5 rounded-2xl border border-cyan-400/30 bg-slate-950/[0.98] backdrop-blur-2xl shadow-[0_12px_45px_rgba(0,0,0,0.85)] text-slate-100 select-none overflow-y-auto overscroll-contain"
               >
                 {/* Quick Presets Bar */}
                 <div className="flex items-center gap-1.5 pb-2 mb-2.5 border-b border-white/10 text-xs">
@@ -352,7 +352,7 @@ export function CustomDatePicker({
                         aria-label={format(dateObj, 'EEEE, MMMM d, yyyy')}
                         aria-pressed={isSelected}
                         aria-current={isToday ? 'date' : undefined}
-                        className={`min-h-[40px] sm:min-h-[32px] rounded-lg text-xs font-semibold flex items-center justify-center transition-all cursor-pointer ${isSelected
+                        className={`min-h-[44px] sm:min-h-[32px] rounded-lg text-xs font-semibold flex items-center justify-center transition-all cursor-pointer ${isSelected
                             ? 'bg-gradient-to-r from-cyan-400 to-teal-400 text-slate-950 font-extrabold shadow-[0_0_12px_rgba(0,238,252,0.5)] scale-105'
                             : isToday
                               ? 'border border-cyan-400/60 text-cyan-300 font-bold bg-cyan-500/10 hover:bg-cyan-500/25'
