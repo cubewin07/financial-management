@@ -9,6 +9,8 @@ import {
   getGoalProgress,
   getGoalsTotals,
 } from '../utils/finance';
+import { convertCurrency } from '../utils/exchangeRates';
+import { getSuggestedGoalAllocation } from '../utils/carryOver';
 import EmptyState from '../components/shell/EmptyState';
 import { CustomInput, CustomNumberInput, CustomSelect, CustomDatePicker } from '../components/ui/forms';
 import { useConfirm } from '../context/ConfirmationContext';
@@ -29,6 +31,7 @@ export default function SavingsGoalsPage({
   onAllocateCarryOver,
   previousCarryOver = 0,
   defaultCurrency = 'NZD',
+  exchangeRates,
 }) {
   const confirm = useConfirm();
   const resolvedCurrency = defaultCurrency || 'NZD';
@@ -67,6 +70,10 @@ export default function SavingsGoalsPage({
     depositGoalId !== null && depositGoalId !== undefined
       ? goals.find((g) => String(g.id) === String(depositGoalId)) || null
       : null;
+  const currencyOf = (goal) => goal?.currency || resolvedCurrency;
+  const depositCurrency = currencyOf(goalForDeposit);
+  const depositSymbol = getCurrencySymbol(depositCurrency);
+  const unconvertedCount = goals.filter((g) => g.conversion_missing).length;
 
   const closeAddModal = () => {
     if (isAddingGoal) return;
@@ -170,7 +177,7 @@ export default function SavingsGoalsPage({
     if (!goal) return;
     const isConfirmed = await confirm({
       title: 'Delete Savings Goal',
-      message: `Are you sure you want to delete "${goal.name}" with target amount of ${formatCurrency(goal.target_amount)}?`,
+      message: `Are you sure you want to delete "${goal.name}" with target amount of ${formatCurrency(goal.target_amount, currencyOf(goal))}?`,
       description: 'This action cannot be undone.',
       confirmText: 'Delete Goal',
       cancelText: 'Cancel',
@@ -244,12 +251,7 @@ export default function SavingsGoalsPage({
     setTargetGoalId(initialGoalId);
 
     const selected = goals.find((g) => String(g.id) === String(initialGoalId));
-    const needed = selected
-      ? Math.max(0, roundMoney(Number(selected.target_amount || 0) - Number(selected.current_amount || 0)))
-      : remainingCarryOver;
-    const suggested = roundMoney(Math.min(remainingCarryOver, needed > 0 ? needed : remainingCarryOver));
-
-    setAllocateAmount(String(suggested));
+    setAllocateAmount(String(getSuggestedGoalAllocation(selected, remainingCarryOver, resolvedCurrency, exchangeRates)));
     setAllocateError('');
     setShowAllocateModal(true);
   };
@@ -303,6 +305,16 @@ export default function SavingsGoalsPage({
   };
 
   const { saved: totalSavings, target: totalTarget, remaining: totalRemaining, percent: fundedPercent } = getGoalsTotals(goals);
+
+  // Carry-over is in the budget currency, so show what a foreign-currency goal will receive.
+  let allocationPreview = '';
+  const allocationGoal = goals.find((g) => String(g.id) === String(targetGoalId));
+  if (allocationGoal && currencyOf(allocationGoal) !== resolvedCurrency && Number(allocateAmount) > 0) {
+    const received = convertCurrency(allocateAmount, resolvedCurrency, currencyOf(allocationGoal), exchangeRates);
+    allocationPreview = received === null
+      ? `No exchange rate for ${currencyOf(allocationGoal)}.`
+      : `${allocationGoal.name} receives ≈ ${formatCurrency(received, currencyOf(allocationGoal))}`;
+  }
 
   const getPriorityBadge = (priority) => {
     switch (priority) {
@@ -386,6 +398,12 @@ export default function SavingsGoalsPage({
               </span>
             )}
           </div>
+
+          {unconvertedCount > 0 && (
+            <p className="text-[11px] text-amber-300">
+              {unconvertedCount} goal{unconvertedCount === 1 ? '' : 's'} left out of totals: no exchange rate.
+            </p>
+          )}
 
           <div className="space-y-1.5 pt-2 border-t border-white/10">
             <div className="flex justify-between items-center text-xs">
@@ -507,6 +525,9 @@ export default function SavingsGoalsPage({
           className="space-y-3 sm:space-y-0 sm:grid sm:gap-4 sm:grid-cols-2 lg:grid-cols-3"
         >
           {goals.map((goal) => {
+            const goalCurrency = currencyOf(goal);
+            const goalSymbol = getCurrencySymbol(goalCurrency);
+            const isForeign = goalCurrency !== resolvedCurrency;
             const current = Number(goal.current_amount) || 0;
             const target = Number(goal.target_amount) || 0;
             const { rawValue, clampedRenderPercent } = getGoalProgress(goal);
@@ -535,12 +556,12 @@ export default function SavingsGoalsPage({
                     : `${diffMonths} mo${diffMonths === 1 ? '' : 's'} left`;
               paceText = isCompleted
                 ? surplus > 0
-                  ? `Funded +${formatCurrency(surplus)} over target`
+                  ? `Funded +${formatCurrency(surplus, goalCurrency)} over target`
                   : 'Goal completed! 🎉'
                 : isOverdue
-                  ? `Deadline passed • ${formatCurrency(remaining)} short`
+                  ? `Deadline passed • ${formatCurrency(remaining, goalCurrency)} short`
                   : target > 0
-                    ? `Save ~${formatCurrency(monthlyNeeded)}/mo`
+                    ? `Save ~${formatCurrency(monthlyNeeded, goalCurrency)}/mo`
                     : null;
             }
 
@@ -577,9 +598,9 @@ export default function SavingsGoalsPage({
                   {/* Financial Figures & Progress */}
                   <div className="flex items-baseline justify-between gap-2 text-xs">
                     <div className="min-w-0">
-                      <span className="text-base font-black text-slate-100 tabular-nums">{formatCurrency(current)}</span>
+                      <span className="text-base font-black text-slate-100 tabular-nums">{formatCurrency(current, goalCurrency)}</span>
                       {target > 0 && (
-                        <span className="text-slate-400 text-[11px] ml-1">/ {formatCurrency(target)}</span>
+                        <span className="text-slate-400 text-[11px] ml-1">/ {formatCurrency(target, goalCurrency)}</span>
                       )}
                     </div>
                     <div className="text-right shrink-0">
@@ -587,10 +608,10 @@ export default function SavingsGoalsPage({
                         {target <= 0
                           ? 'No target'
                           : surplus > 0
-                            ? `+${formatCurrency(surplus)} extra`
+                            ? `+${formatCurrency(surplus, goalCurrency)} extra`
                             : isCompleted
                               ? 'Complete!'
-                              : `${formatCurrency(remaining)} left`}
+                              : `${formatCurrency(remaining, goalCurrency)} left`}
                       </span>
                     </div>
                   </div>
@@ -651,19 +672,19 @@ export default function SavingsGoalsPage({
                     <div className="space-y-1.5">
                       <div className="flex justify-between items-baseline gap-2">
                         <div className="min-w-0">
-                          <span className="text-2xl font-black text-slate-100 tabular-nums">{formatCurrency(current)}</span>
+                          <span className="text-2xl font-black text-slate-100 tabular-nums">{formatCurrency(current, goalCurrency)}</span>
                           {target > 0 && (
-                            <span className="text-xs font-semibold text-slate-400 ml-1">/ {formatCurrency(target)}</span>
+                            <span className="text-xs font-semibold text-slate-400 ml-1">/ {formatCurrency(target, goalCurrency)}</span>
                           )}
                         </div>
                         <span className={`text-xs font-bold shrink-0 ${isCompleted ? 'text-teal-300' : 'text-purple-300'}`}>
                           {target <= 0
                             ? 'No target'
                             : surplus > 0
-                              ? `+${formatCurrency(surplus)} over`
+                              ? `+${formatCurrency(surplus, goalCurrency)} over`
                               : isCompleted
                                 ? '🎉 Complete'
-                                : `${formatCurrency(remaining)} to go`}
+                                : `${formatCurrency(remaining, goalCurrency)} to go`}
                         </span>
                       </div>
 
@@ -679,6 +700,11 @@ export default function SavingsGoalsPage({
                         <span className="text-[11px] text-teal-300 font-medium">{paceText || ''}</span>
                         <span className="font-bold text-slate-200">{target > 0 ? `${displayPercent}%` : '—'}</span>
                       </div>
+                      {isForeign && !goal.conversion_missing && (
+                        <p className="text-[11px] text-slate-400">
+                          ≈ {formatCurrency(goal.base_current_amount)} of {formatCurrency(goal.base_target_amount)}
+                        </p>
+                      )}
                     </div>
                   </div>
 
@@ -690,18 +716,18 @@ export default function SavingsGoalsPage({
                         disabled={quickDepositingId !== null}
                         onClick={() => handleDirectDeposit(goal.id, 50)}
                         className="py-1.5 px-2.5 rounded-lg bg-white/5 hover:bg-purple-500/20 disabled:opacity-50 text-slate-300 hover:text-purple-200 border border-white/10 hover:border-purple-500/30 text-xs font-bold transition-all cursor-pointer"
-                        title={`Add ${currencySymbol}50 deposit`}
+                        title={`Add ${goalSymbol}50 deposit`}
                       >
-                        +{currencySymbol}50
+                        +{goalSymbol}50
                       </button>
                       <button
                         type="button"
                         disabled={quickDepositingId !== null}
                         onClick={() => handleDirectDeposit(goal.id, 100)}
                         className="py-1.5 px-2.5 rounded-lg bg-white/5 hover:bg-purple-500/20 disabled:opacity-50 text-slate-300 hover:text-purple-200 border border-white/10 hover:border-purple-500/30 text-xs font-bold transition-all cursor-pointer"
-                        title={`Add ${currencySymbol}100 deposit`}
+                        title={`Add ${goalSymbol}100 deposit`}
                       >
-                        +{currencySymbol}100
+                        +{goalSymbol}100
                       </button>
                     </div>
 
@@ -899,7 +925,7 @@ export default function SavingsGoalsPage({
                 <div className="flex justify-between items-baseline text-xs gap-2">
                   <span className="text-slate-400 font-medium">Current Funding</span>
                   <span className="text-slate-200 font-bold tabular-nums">
-                    {formatCurrency(goalForDeposit.current_amount)} / {formatCurrency(goalForDeposit.target_amount)}
+                    {formatCurrency(goalForDeposit.current_amount, depositCurrency)} / {formatCurrency(goalForDeposit.target_amount, depositCurrency)}
                   </span>
                 </div>
                 <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
@@ -920,8 +946,8 @@ export default function SavingsGoalsPage({
 
               <form onSubmit={handleConfirmDeposit} noValidate className="space-y-4">
                 <CustomNumberInput
-                  currency={resolvedCurrency}
-                  label={`Deposit Amount (${resolvedCurrency})`}
+                  currency={depositCurrency}
+                  label={`Deposit Amount (${depositCurrency})`}
                   placeholder="100"
                   min={0.01}
                   step="0.01"
@@ -945,7 +971,7 @@ export default function SavingsGoalsPage({
                       }}
                       className="min-h-[44px] sm:min-h-[36px] py-1.5 px-3 rounded-lg text-xs font-semibold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition-colors cursor-pointer"
                     >
-                      +{currencySymbol}{preset}
+                      +{depositSymbol}{preset}
                     </button>
                   ))}
                   {Number(goalForDeposit.target_amount) > Number(goalForDeposit.current_amount) && (() => {
@@ -959,7 +985,7 @@ export default function SavingsGoalsPage({
                         }}
                         className="min-h-[44px] sm:min-h-[36px] py-1.5 px-3 rounded-lg text-xs font-semibold bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 transition-colors cursor-pointer"
                       >
-                        Fill Goal ({formatCurrency(fillNeeded)})
+                        Fill Goal ({formatCurrency(fillNeeded, depositCurrency)})
                       </button>
                     );
                   })()}
@@ -1047,10 +1073,7 @@ export default function SavingsGoalsPage({
                   onChange={(val) => {
                     setTargetGoalId(val);
                     const selected = goals.find((g) => String(g.id) === String(val));
-                    const needed = selected
-                      ? Math.max(0, roundMoney(Number(selected.target_amount || 0) - Number(selected.current_amount || 0)))
-                      : remainingCarryOver;
-                    setAllocateAmount(String(roundMoney(Math.min(remainingCarryOver, needed > 0 ? needed : remainingCarryOver))));
+                    setAllocateAmount(String(getSuggestedGoalAllocation(selected, remainingCarryOver, resolvedCurrency, exchangeRates)));
                     if (allocateError) setAllocateError('');
                   }}
                 />
@@ -1068,6 +1091,10 @@ export default function SavingsGoalsPage({
                   }}
                   required
                 />
+
+                {allocationPreview && (
+                  <p className="text-xs text-slate-400">{allocationPreview}</p>
+                )}
 
                 <div className="flex flex-wrap gap-2 pt-1">
                   {[50, 100, 250].map((preset) => (

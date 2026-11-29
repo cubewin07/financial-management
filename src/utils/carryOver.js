@@ -6,6 +6,7 @@ import {
   startOfMonth,
   subMonths,
 } from 'date-fns';
+import { convertCurrency } from './exchangeRates.js';
 
 export const MONTHLY_SNAPSHOTS_STORAGE_KEY = 'finance-monthly-snapshots';
 
@@ -269,3 +270,75 @@ export function getNextMonthKey(month) {
   return getMonthKey(addMonths(monthKeyToDate(month), 1));
 }
 
+
+/**
+ * How much carry-over (budget currency) to suggest for a goal: enough to finish it, up to what is available.
+ */
+export function getSuggestedGoalAllocation(goal, carryOver, budgetCurrency, rates) {
+  const available = Math.max(0, roundCurrency(carryOver));
+  const goalCurrency = goal?.currency || budgetCurrency;
+  const needed = roundCurrency(toFiniteAmount(goal?.target_amount) - toFiniteAmount(goal?.current_amount));
+  if (needed <= 0) return available;
+
+  let suggested = convertCurrency(needed, goalCurrency, budgetCurrency, rates);
+  if (suggested === null) return available;
+  // Rounding down to a cent could leave the goal just short, so round up instead.
+  if (convertCurrency(suggested, budgetCurrency, goalCurrency, rates) < needed) {
+    suggested = roundCurrency(suggested + 0.01);
+  }
+  return Math.min(available, suggested);
+}
+
+/**
+ * Moves carry-over (budget currency) into a savings goal (its own currency).
+ * The money leaves carry-over first and is put back if the deposit fails, so it is never counted twice or lost.
+ */
+export async function allocateCarryOverToGoal({
+  amount,
+  goal,
+  carryOver,
+  budgetCurrency,
+  rates,
+  ratesReady,
+  takeFromCarryOver,
+  depositToGoal,
+  refundToCarryOver,
+}) {
+  const transferAmount = roundCurrency(amount);
+  if (transferAmount <= 0) {
+    throw new Error('Allocation amount must be greater than zero.');
+  }
+  if (transferAmount > carryOver) {
+    throw new Error('Allocation amount exceeds available carry-over.');
+  }
+  if (!goal) {
+    throw new Error('Savings goal not found.');
+  }
+
+  const goalCurrency = goal.currency || budgetCurrency;
+  if (goalCurrency !== budgetCurrency && !ratesReady) {
+    throw new Error('Exchange rates are still loading. Please try again in a moment.');
+  }
+  const depositAmount = convertCurrency(transferAmount, budgetCurrency, goalCurrency, rates);
+  if (depositAmount === null) {
+    throw new Error(`No exchange rate from ${budgetCurrency} to ${goalCurrency}.`);
+  }
+  if (depositAmount <= 0) {
+    throw new Error(`Amount is too small to convert into ${goalCurrency}.`);
+  }
+
+  if ((await takeFromCarryOver(transferAmount)) === false) {
+    throw new Error('Could not update your carry-over balance. Please try again.');
+  }
+  try {
+    await depositToGoal(goal.id, depositAmount);
+  } catch (err) {
+    const refunded = await refundToCarryOver(transferAmount);
+    if (!refunded) {
+      throw new Error(
+        `${err?.message || 'Deposit failed.'} Could not confirm refund to your carry-over reserve — please refresh before retrying.`
+      );
+    }
+    throw err;
+  }
+}

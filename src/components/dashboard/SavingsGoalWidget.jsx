@@ -103,7 +103,7 @@ export default function SavingsGoalWidget({ goals = [], defaultCurrency }) {
 
                   <div className="flex items-center justify-between gap-2 text-xs mb-1.5 text-[var(--on-surface-variant)] tabular-nums">
                     <span className="font-semibold text-slate-200 truncate">
-                      {formatCurrency(current, defaultCurrency || 'NZD')} / {formatCurrency(target, defaultCurrency || 'NZD')}
+                      {formatCurrency(current, goal.currency || defaultCurrency || 'NZD')} / {formatCurrency(target, goal.currency || defaultCurrency || 'NZD')}
                     </span>
                     <span className="font-extrabold text-white shrink-0">{percent}%</span>
                   </div>

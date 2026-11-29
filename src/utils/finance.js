@@ -244,8 +244,9 @@ export function getGoalsTotals(goals = []) {
   let cappedSaved = 0;
 
   for (const goal of goals || []) {
-    const goalSaved = Math.max(0, Number(goal?.current_amount) || 0);
-    const goalTarget = Math.max(0, Number(goal?.target_amount) || 0);
+    // base_* are the budget-currency values (see withConvertedGoalAmounts).
+    const goalSaved = Math.max(0, Number(goal?.base_current_amount ?? goal?.current_amount) || 0);
+    const goalTarget = Math.max(0, Number(goal?.base_target_amount ?? goal?.target_amount) || 0);
     saved += goalSaved;
     target += goalTarget;
     cappedSaved += Math.min(goalSaved, goalTarget);

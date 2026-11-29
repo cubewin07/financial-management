@@ -61,3 +61,25 @@ export function withConvertedAmounts(subscriptions = [], baseCurrency = 'NZD', r
     };
   });
 }
+
+/**
+ * Adds `base_current_amount` and `base_target_amount` (in the budget currency) to each savings goal.
+ * Stored amounts stay in the goal's own currency. A currency with no rate counts as 0, never as 1:1.
+ */
+export function withConvertedGoalAmounts(goals = [], baseCurrency = 'NZD', rates = FALLBACK_RATES) {
+  const normalizedBase = normalizeCurrency(baseCurrency) || 'NZD';
+
+  return (goals || []).map((goal) => {
+    const currency = normalizeCurrency(goal?.currency) || normalizedBase;
+    const current = convertCurrency(goal?.current_amount, currency, normalizedBase, rates);
+    const target = convertCurrency(goal?.target_amount, currency, normalizedBase, rates);
+    const missing = current === null || target === null;
+    return {
+      ...goal,
+      currency,
+      base_current_amount: missing ? 0 : current,
+      base_target_amount: missing ? 0 : target,
+      conversion_missing: missing,
+    };
+  });
+}

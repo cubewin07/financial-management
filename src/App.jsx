@@ -36,7 +36,8 @@ import {
   getLocalDateString,
 } from './utils/finance';
 import { getTotalSubscriptionBurden, mergeSubscriptionOccurrences } from './utils/subscriptions';
-import { withConvertedAmounts } from './utils/exchangeRates';
+import { withConvertedAmounts, withConvertedGoalAmounts } from './utils/exchangeRates';
+import { allocateCarryOverToGoal } from './utils/carryOver';
 import useExchangeRates from './hooks/useExchangeRates';
 
 import useMembership from './hooks/useMembership';
@@ -112,6 +113,10 @@ function App() {
   } = useSavingsGoals({
     userId: authUserId,
   });
+  const convertedGoals = useMemo(
+    () => withConvertedGoalAmounts(savingsGoals, budgetCurrency, exchangeRates),
+    [savingsGoals, budgetCurrency, exchangeRates],
+  );
 
   const monthlyBudget = Number(userSettings?.monthly_budget) || 0;
 
@@ -147,32 +152,18 @@ function App() {
       exchangeRatesReady,
   });
 
-  const handleAllocateCarryOver = async (goalId, amount) => {
-    const rawAmount = Number(amount);
-    const transferAmount = Number.isFinite(rawAmount) ? roundCurrency(rawAmount) : 0;
-    if (transferAmount <= 0) {
-      throw new Error('Allocation amount must be greater than zero.');
-    }
-    if (transferAmount > carryOver) {
-      throw new Error('Allocation amount exceeds available carry-over.');
-    }
-
-    // Take it from carry-over first, and put it back if the deposit fails, so money is never counted twice or lost.
-    if ((await allocateCarryOver(transferAmount)) === false) {
-      throw new Error('Could not update your carry-over balance. Please try again.');
-    }
-    try {
-      await handleAddDeposit(goalId, transferAmount);
-    } catch (err) {
-      const refunded = await refundCarryOver(transferAmount);
-      if (!refunded) {
-        throw new Error(
-          `${err?.message || 'Deposit failed.'} Could not confirm refund to your carry-over reserve — please refresh before retrying.`
-        );
-      }
-      throw err;
-    }
-  };
+  const handleAllocateCarryOver = (goalId, amount) =>
+    allocateCarryOverToGoal({
+      amount,
+      goal: convertedGoals.find((goal) => String(goal.id) === String(goalId)),
+      carryOver,
+      budgetCurrency,
+      rates: exchangeRates,
+      ratesReady: exchangeRatesReady,
+      takeFromCarryOver: allocateCarryOver,
+      depositToGoal: handleAddDeposit,
+      refundToCarryOver: refundCarryOver,
+    });
 
   const {
     expenseComments,
@@ -519,7 +510,7 @@ function App() {
               onOpenComments={(expense) => setSelectedExpense(expense)}
               commentCounts={commentCounts}
               subscriptions={subscriptions}
-              savingsGoals={savingsGoals}
+              savingsGoals={convertedGoals}
               defaultCurrency={userSettings?.default_currency}
               receiptQueue={{
                 readyReceipts,
@@ -574,13 +565,14 @@ function App() {
           } />
           <Route path="/savings" element={
             <SavingsGoalsPage
-              goals={savingsGoals}
+              goals={convertedGoals}
               onAddGoal={handleAddGoal}
               onDeleteGoal={handleDeleteGoal}
               onAddDeposit={handleAddDeposit}
               onAllocateCarryOver={handleAllocateCarryOver}
               previousCarryOver={previousCarryOver}
               defaultCurrency={userSettings?.default_currency}
+              exchangeRates={exchangeRates}
             />
           } />
           <Route path="/settings" element={
