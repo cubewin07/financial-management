@@ -241,6 +241,7 @@ export default function AddSubscriptionModal({ onClose, onAdd, defaultCurrency =
                     min={0}
                     max={30}
                     step={1}
+                    showStepper={false}
                   />
                 </div>
                 <span>days prior (0 = same day)</span>
