@@ -82,7 +82,7 @@ export default function SubscriptionCard({ subscription, onClick, onToggle, onUp
   return (
     <div className={`glass-card relative overflow-hidden group transition-all duration-300 rounded-2xl sm:rounded-3xl ${
       active 
-        ? 'hover:border-[var(--primary)]/40 hover:shadow-[0_0_30px_rgba(208,188,255,0.12)] bg-gradient-to-br from-white/[0.03] to-transparent' 
+        ? 'hover:border-[color-mix(in_srgb,var(--primary)_40%,transparent)] hover:shadow-[0_0_30px_rgba(208,188,255,0.12)] bg-gradient-to-br from-white/[0.03] to-transparent' 
         : 'opacity-60 border-white/5 bg-slate-950/40'
     }`}>
       {/* Background ambient glow (desktop only) */}
@@ -244,7 +244,7 @@ export default function SubscriptionCard({ subscription, onClick, onToggle, onUp
           <div className="flex items-center justify-between gap-2 min-h-[26px]">
             <div className="flex items-center gap-2 flex-wrap">
               {active ? (
-                <span className="text-[10px] uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-[var(--primary)]/15 text-[var(--primary)] font-extrabold border border-[var(--primary)]/30 flex items-center gap-1">
+                <span className="text-[10px] uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-[color-mix(in_srgb,var(--primary)_15%,transparent)] text-[var(--primary)] font-extrabold border border-[color-mix(in_srgb,var(--primary)_30%,transparent)] flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary)] shadow-[0_0_5px_var(--primary)]" />
                   Active
                 </span>

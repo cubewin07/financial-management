@@ -77,13 +77,13 @@ export default function NotificationsPage({ subscriptions = [], defaultCurrency 
               <Link
                 key={sub.id}
                 to="/subscriptions"
-                className="glass-card p-3.5 sm:p-5 rounded-2xl flex items-center justify-between gap-3 hover:border-[var(--primary)]/40 transition-all group min-h-[60px]"
+                className="glass-card p-3.5 sm:p-5 rounded-2xl flex items-center justify-between gap-3 hover:border-[color-mix(in_srgb,var(--primary)_40%,transparent)] transition-all group min-h-[60px]"
               >
                 <div className="flex items-center gap-3 sm:gap-4 min-w-0">
                   <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center shrink-0 ${
                     isUrgent
                       ? 'bg-rose-500/15 text-rose-300 border border-rose-500/25'
-                      : 'bg-[rgba(255,176,202,0.15)] text-[var(--tertiary)] border border-[var(--tertiary)]/20'
+                      : 'bg-[rgba(255,176,202,0.15)] text-[var(--tertiary)] border border-[color-mix(in_srgb,var(--tertiary)_20%,transparent)]'
                   }`}>
                     <Bell size={18} className="sm:w-5 sm:h-5" />
                   </div>
@@ -95,7 +95,7 @@ export default function NotificationsPage({ subscriptions = [], defaultCurrency 
                       <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border shrink-0 ${
                         isUrgent
                           ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
-                          : 'bg-[var(--secondary)]/10 text-[var(--secondary)] border-[var(--secondary)]/20'
+                          : 'bg-[color-mix(in_srgb,var(--secondary)_10%,transparent)] text-[var(--secondary)] border-[color-mix(in_srgb,var(--secondary)_20%,transparent)]'
                       }`}>
                         {urgencyText}
                       </span>

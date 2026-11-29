@@ -276,7 +276,7 @@ export function CustomDatePicker({
                   width: `${coords.width}px`,
                   maxHeight: `${coords.maxHeight}px`,
                 }}
-                className="z-[9999] p-3.5 rounded-2xl border border-cyan-400/30 bg-slate-950/98 backdrop-blur-2xl shadow-[0_12px_45px_rgba(0,0,0,0.85)] text-slate-100 select-none overflow-y-auto overscroll-contain"
+                className="z-[9999] p-3.5 rounded-2xl border border-cyan-400/30 bg-slate-950/[0.98] backdrop-blur-2xl shadow-[0_12px_45px_rgba(0,0,0,0.85)] text-slate-100 select-none overflow-y-auto overscroll-contain"
               >
                 {/* Quick Presets Bar */}
                 <div className="flex items-center gap-1.5 pb-2 mb-2.5 border-b border-white/10 text-xs">

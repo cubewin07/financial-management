@@ -141,7 +141,7 @@ function SubscriptionsPage({
             <p className="text-[10px] sm:text-xs uppercase font-extrabold tracking-wider sm:tracking-widest text-slate-400 truncate">
               Monthly <span className="hidden sm:inline">obligation</span>
             </p>
-            <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-[var(--primary)]/10 text-[var(--primary)] border border-[var(--primary)]/20 shrink-0">
+            <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-[var(--primary)] border border-[color-mix(in_srgb,var(--primary)_20%,transparent)] shrink-0">
               <CreditCard className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
           </div>
@@ -166,7 +166,7 @@ function SubscriptionsPage({
             <p className="text-[10px] sm:text-xs uppercase font-extrabold tracking-wider sm:tracking-widest text-slate-400 truncate">
               Budget impact
             </p>
-            <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-[var(--tertiary)]/10 text-[var(--tertiary)] border border-[var(--tertiary)]/20 shrink-0">
+            <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-[color-mix(in_srgb,var(--tertiary)_10%,transparent)] text-[var(--tertiary)] border border-[color-mix(in_srgb,var(--tertiary)_20%,transparent)] shrink-0">
               <PieChart className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
           </div>
@@ -205,7 +205,7 @@ function SubscriptionsPage({
             <p className="text-[10px] sm:text-xs uppercase font-extrabold tracking-wider sm:tracking-widest text-slate-400">
               Active subscriptions
             </p>
-            <div className="hidden sm:flex p-2 rounded-xl bg-[var(--secondary)]/10 text-[var(--secondary)] border border-[var(--secondary)]/20">
+            <div className="hidden sm:flex p-2 rounded-xl bg-[color-mix(in_srgb,var(--secondary)_10%,transparent)] text-[var(--secondary)] border border-[color-mix(in_srgb,var(--secondary)_20%,transparent)]">
               <CheckCircle2 className="w-4 h-4" />
             </div>
           </div>

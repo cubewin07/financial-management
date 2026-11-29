@@ -176,7 +176,7 @@ function TopExpensesRow({
         return (
           <div
             key={expense.id || index}
-            className="flex items-center justify-between p-3 sm:p-3.5 rounded-xl bg-[var(--surface-container-high)]/50 border border-white/5 hover:border-white/15 transition-all group/item gap-2.5 sm:gap-3"
+            className="flex items-center justify-between p-3 sm:p-3.5 rounded-xl bg-[color-mix(in_srgb,var(--surface-container-high)_50%,transparent)] border border-white/5 hover:border-white/15 transition-all group/item gap-2.5 sm:gap-3"
           >
             <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
               <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[var(--primary-container)] text-[var(--on-primary)] flex items-center justify-center font-bold text-xs shrink-0 tabular-nums">

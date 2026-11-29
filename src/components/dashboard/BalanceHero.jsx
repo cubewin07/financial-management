@@ -96,7 +96,7 @@ export default function BalanceHero({
                 onClick();
               }}
               aria-label="Open spending breakdown"
-              className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 p-2 sm:p-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-[var(--on-surface-variant)] group-hover:text-white group-hover:bg-[var(--primary)]/20 transition-all shadow-sm flex items-center justify-center cursor-pointer"
+              className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 p-2 sm:p-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-[var(--on-surface-variant)] group-hover:text-white group-hover:bg-[color-mix(in_srgb,var(--primary)_20%,transparent)] transition-all shadow-sm flex items-center justify-center cursor-pointer"
             >
               <ArrowUpRight size={16} className="sm:w-[18px] sm:h-[18px]" />
             </button>

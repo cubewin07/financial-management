@@ -189,7 +189,7 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency }) 
             transition={{ duration: 0.18 }}
             className="flex items-center gap-3 min-w-0"
           >
-            <span className="hidden sm:flex w-9 h-9 shrink-0 rounded-xl items-center justify-center bg-gradient-to-tr from-[var(--primary)]/25 to-[var(--tertiary)]/10 border border-[var(--primary)]/30 text-[var(--primary)] shadow-[0_0_18px_rgba(208,188,255,0.18)]">
+            <span className="hidden sm:flex w-9 h-9 shrink-0 rounded-xl items-center justify-center bg-gradient-to-tr from-[color-mix(in_srgb,var(--primary)_25%,transparent)] to-[color-mix(in_srgb,var(--tertiary)_10%,transparent)] border border-[color-mix(in_srgb,var(--primary)_30%,transparent)] text-[var(--primary)] shadow-[0_0_18px_rgba(208,188,255,0.18)]">
               <PageIcon size={18} />
             </span>
             <div className="min-w-0">
@@ -308,7 +308,7 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency }) 
                         )}
                       </div>
                       {hasAlerts && (
-                        <span className="text-label-sm px-2 py-0.5 rounded-full bg-[var(--tertiary)]/20 text-[var(--tertiary)] font-bold">
+                        <span className="text-label-sm px-2 py-0.5 rounded-full bg-[color-mix(in_srgb,var(--tertiary)_20%,transparent)] text-[var(--tertiary)] font-bold">
                           {alerts.length} new
                         </span>
                       )}

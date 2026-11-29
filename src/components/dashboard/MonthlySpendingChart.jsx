@@ -18,7 +18,7 @@ export default function MonthlySpendingChart({ data = [], defaultCurrency }) {
           <h3 className="text-headline-md text-[var(--on-surface)] font-bold tracking-tight truncate">Spending by Category</h3>
           <p className="text-overline text-[var(--outline)]">Monthly Breakdown</p>
         </div>
-        <span className="badge-pill bg-[var(--primary)]/10 text-[var(--primary)] border border-[var(--primary)]/20 font-semibold shrink-0">
+        <span className="badge-pill bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-[var(--primary)] border border-[color-mix(in_srgb,var(--primary)_20%,transparent)] font-semibold shrink-0">
           {data?.length || 0} Categories
         </span>
       </div>

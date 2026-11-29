@@ -45,10 +45,10 @@ export default function AddExpenseModal({ open, onClose, onAddExpense, userId, o
             role="dialog"
             aria-modal="true"
             aria-labelledby="add-expense-modal-title"
-            className="outline-none w-full max-w-2xl glass-card rounded-2xl p-4 sm:p-8 max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto overscroll-contain border border-[var(--outline-variant)]/40 shadow-2xl transition-all duration-300"
+            className="outline-none w-full max-w-2xl glass-card rounded-2xl p-4 sm:p-8 max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto overscroll-contain border border-[color-mix(in_srgb,var(--outline-variant)_40%,transparent)] shadow-2xl transition-all duration-300"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="mb-4 sm:mb-6 flex items-start sm:items-center justify-between gap-3 sm:gap-4 border-b border-[var(--outline-variant)]/40 pb-3 sm:pb-4">
+            <div className="mb-4 sm:mb-6 flex items-start sm:items-center justify-between gap-3 sm:gap-4 border-b border-[color-mix(in_srgb,var(--outline-variant)_40%,transparent)] pb-3 sm:pb-4">
               <div>
                 <h2 id="add-expense-modal-title" className="text-lg sm:text-headline-md font-semibold text-[var(--on-surface)]">
                   Add Expense

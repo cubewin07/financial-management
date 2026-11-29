@@ -10,7 +10,7 @@ export function LoadingState({ message = 'Loading financial data...' }) {
       exit={{ opacity: 0, scale: 0.98 }}
       className="glass-card p-8 flex flex-col items-center justify-center text-center min-h-[220px]"
     >
-      <div className="w-12 h-12 rounded-full border-3 border-[rgba(208,188,255,0.2)] border-t-[var(--primary)] animate-spin mb-4 shadow-[0_0_15px_rgba(208,188,255,0.3)]" />
+      <div className="w-12 h-12 rounded-full border-[3px] border-[rgba(208,188,255,0.2)] border-t-[var(--primary)] animate-spin mb-4 shadow-[0_0_15px_rgba(208,188,255,0.3)]" />
       <p className="text-body-md text-[var(--on-surface-variant)] font-medium">{message}</p>
     </motion.div>
   );
