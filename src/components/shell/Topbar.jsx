@@ -68,6 +68,7 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency }) 
   const reduce = useReducedMotion();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
+  const bellButtonRef = useRef(null);
   const panelRef = useRef(null);
   const [panelPos, setPanelPos] = useState({ top: 64, right: 16 });
 
@@ -140,6 +141,9 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency }) 
 
   useEffect(() => {
     if (!isOpen) return undefined;
+    const focusTimer = requestAnimationFrame(() => {
+      panelRef.current?.focus();
+    });
     function handleClickOutside(event) {
       const inTrigger = dropdownRef.current?.contains(event.target);
       const inPanel = panelRef.current?.contains(event.target);
@@ -151,12 +155,14 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency }) 
       if (event.key === 'Escape') {
         event.stopPropagation();
         setIsOpen(false);
+        bellButtonRef.current?.focus();
       }
     }
     document.addEventListener('mousedown', handleClickOutside);
     document.addEventListener('touchstart', handleClickOutside, { passive: true });
     document.addEventListener('keydown', handleKey);
     return () => {
+      cancelAnimationFrame(focusTimer);
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('touchstart', handleClickOutside);
       document.removeEventListener('keydown', handleKey);
@@ -242,11 +248,12 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency }) 
         {/* Notification bell & dropdown */}
         <div className="relative">
           <button
+            ref={bellButtonRef}
             type="button"
             onClick={() => setIsOpen((prev) => !prev)}
             className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[var(--on-surface-variant)] hover:text-[var(--on-surface)] hover:bg-[rgba(255,255,255,0.05)] transition-colors relative cursor-pointer"
             aria-label="Notifications"
-            aria-haspopup="true"
+            aria-haspopup="dialog"
             aria-expanded={isOpen}
             aria-controls="topbar-notifications-panel"
           >
@@ -282,6 +289,9 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency }) 
                   <motion.div
                     ref={panelRef}
                     id="topbar-notifications-panel"
+                    role="dialog"
+                    aria-label="Notifications"
+                    tabIndex={-1}
                     initial={{ opacity: 0, y: -8, scale: 0.96 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: -8, scale: 0.97 }}

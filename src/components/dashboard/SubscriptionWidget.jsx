@@ -28,7 +28,7 @@ function SubscriptionWidgetLogo({ logoUrl, name, displayColor, displayInitials }
 
   return (
     <div
-      className="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-label-sm text-white shadow-[0_0_12px_rgba(208,188,255,0.25)] border border-white/20"
+      className="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-label-sm text-slate-950 shadow-[0_0_12px_rgba(208,188,255,0.25)] border border-white/20"
       style={{ backgroundColor: displayColor }}
     >
       {displayInitials}

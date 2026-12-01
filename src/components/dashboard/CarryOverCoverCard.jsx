@@ -58,7 +58,7 @@ export default function CarryOverCoverCard({ remaining = 0, budget = 0, reserve 
   };
 
   return (
-    <form onSubmit={handleSubmit} className="glass-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-end gap-3">
+    <form noValidate onSubmit={handleSubmit} className="glass-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-end gap-3">
       <div className="flex items-start gap-3 flex-1 min-w-0">
         <div className="p-2 rounded-xl bg-teal-500/15 text-teal-300 border border-teal-500/30 shrink-0">
           <ArrowRightLeft size={18} />

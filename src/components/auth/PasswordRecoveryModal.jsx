@@ -20,7 +20,9 @@ function clearRecoveryUrlParams() {
     if (url.hash && url.hash.includes('type=recovery')) {
       const hashParams = new URLSearchParams(url.hash.replace(/^#/, ''));
       if (hashParams.get('type') === 'recovery') {
-        hashParams.delete('type');
+        for (const key of ['type', 'access_token', 'refresh_token', 'expires_at', 'expires_in', 'token_type']) {
+          hashParams.delete(key);
+        }
         const nextHash = hashParams.toString();
         url.hash = nextHash ? `#${nextHash}` : '';
         changed = true;
@@ -117,6 +119,7 @@ export default function PasswordRecoveryModal() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="password-recovery-title"
+        noValidate
         onSubmit={handleSubmit}
         className="w-full max-w-md glass-card rounded-2xl p-6 space-y-4 max-h-[90dvh] overflow-y-auto overscroll-contain focus:outline-none"
       >

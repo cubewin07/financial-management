@@ -57,7 +57,7 @@ export default function ReceiptReviewDrawer({
     onClose?.();
   };
   const dialogRef = useModalDialog(
-    isOpen && receipts.length > 0 && !isConfirming && !isSubmitting,
+    isOpen && receipts.length > 0,
     safeClose,
   );
 

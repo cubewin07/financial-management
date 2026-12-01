@@ -50,6 +50,7 @@ export async function loadHook(relativeToSrc) {
 export async function renderPage(relativeToSrc, props) {
   const exports = await bundle(relativeToSrc, {
     ConfirmationContext: 'export const useConfirm = () => async () => true;',
+    supabaseClient: 'export const supabase = new Proxy({}, { get: (_t, key) => globalThis.__SUPABASE__?.[key] });',
   });
   const { StaticRouter } = require('react-router');
   return ReactDOMServer.renderToStaticMarkup(

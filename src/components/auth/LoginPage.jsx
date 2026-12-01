@@ -195,7 +195,6 @@ export default function LoginPage({ onDatabaseError }) {
                   onClick={() => switchMode('signin')}
                   onKeyDown={(e) => handleAuthTabKeyDown(e, 'signin')}
                   className="relative min-h-[44px] py-2.5 text-xs sm:text-sm font-semibold rounded-xl flex items-center justify-center gap-1.5 cursor-pointer select-none transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70 focus-visible:ring-inset"
-                  aria-label="Switch to Sign In"
                 >
                   {authMode === 'signin' && (
                     <motion.div
@@ -229,7 +228,6 @@ export default function LoginPage({ onDatabaseError }) {
                   onClick={() => switchMode('signup')}
                   onKeyDown={(e) => handleAuthTabKeyDown(e, 'signup')}
                   className="relative min-h-[44px] py-2.5 text-xs sm:text-sm font-semibold rounded-xl flex items-center justify-center gap-1.5 cursor-pointer select-none transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70 focus-visible:ring-inset"
-                  aria-label="Switch to Register"
                 >
                   {authMode === 'signup' && (
                     <motion.div
@@ -294,7 +292,7 @@ export default function LoginPage({ onDatabaseError }) {
         </AnimatePresence>
 
         {/* Form Fields with Smooth Expansion/Collapsing */}
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form noValidate onSubmit={handleSubmit} className="space-y-4">
           <CustomInput
             label="Email Address"
             type="email"
@@ -318,7 +316,7 @@ export default function LoginPage({ onDatabaseError }) {
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
                 transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                className="overflow-hidden"
+                className="overflow-hidden px-1 -mx-1 pb-1 -mb-1"
               >
                 <div className="pt-0.5">
                   <CustomInput
@@ -345,7 +343,7 @@ export default function LoginPage({ onDatabaseError }) {
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
                 transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-                className="overflow-hidden"
+                className="overflow-hidden px-1 -mx-1 pb-1 -mb-1"
               >
                 <div className="pt-0.5">
                   <CustomInput

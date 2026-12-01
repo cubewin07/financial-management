@@ -447,6 +447,7 @@ export default function ExpenseForm({ onSubmit, onCancel, userId = 'local-owner'
         {mode === 'manual' && (
           <motion.form
             key="manual"
+            noValidate
             initial={reduceMotion ? false : { opacity: 0, x: -14, filter: 'blur(3px)' }}
             animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: 14, filter: 'blur(3px)' }}

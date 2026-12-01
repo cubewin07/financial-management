@@ -177,7 +177,7 @@ export default function CategoryLimitsModal({
               </div>
 
               {/* Category Limit Inputs Scrollable Area */}
-              <form onSubmit={handleSave} className="flex flex-col flex-1 min-h-0 pt-3 sm:pt-4">
+              <form noValidate onSubmit={handleSave} className="flex flex-col flex-1 min-h-0 pt-3 sm:pt-4">
                 <div className="flex-1 overflow-y-auto space-y-2.5 sm:space-y-3 pr-1 overscroll-contain">
                   {allCategoryNames.map((catName) => {
                     const val = limitsState[catName] ?? '';

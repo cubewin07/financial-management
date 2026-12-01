@@ -8,6 +8,7 @@ export default function ErrorState({
 }) {
   return (
     <motion.div
+      role="alert"
       initial={{ opacity: 0, scale: 0.96 }}
       animate={{ opacity: 1, scale: 1 }}
       className="glass-card p-8 rounded-2xl flex flex-col items-center justify-center text-center max-w-md mx-auto w-full relative overflow-hidden my-4 border-[rgba(255,180,171,0.3)] shadow-[0_0_30px_rgba(255,180,171,0.15)]"
