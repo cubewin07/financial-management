@@ -130,6 +130,7 @@ export default function CandidateReport({
     addCommentToExpense,
     getMonthComments,
     saveReviewerMonthComment,
+    refreshComments,
     error: commentsError,
   } = useComments({ userId: candidate?.owner_user_id });
 
@@ -259,7 +260,7 @@ export default function CandidateReport({
   }, [selectedExpense, periodExpenses, getExpenseComments, currentUserId]);
 
   if (reportError) return <ErrorState message={reportError} onRetry={refreshReport} />;
-  if (commentsError) return <ErrorState message={`Could not load review comments: ${commentsError}`} onRetry={() => window.location.reload()} />;
+  if (commentsError) return <ErrorState message={`Could not load review comments: ${commentsError}`} onRetry={refreshComments} />;
 
   const isFirstReportLoad = reportLoading && (allExpenses || []).length === 0;
   const reportTabs = isDesktop

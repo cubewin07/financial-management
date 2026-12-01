@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { differenceInCalendarMonths, isValid, startOfMonth } from 'date-fns';
 import { supabase } from '../lib/supabaseClient';
+import { shouldTriggerVisibilitySync } from '../lib/connectionHealth';
 import {
   fetchCandidateBudgetSettings,
   resolveCandidateBudgetSettings,
@@ -60,9 +61,11 @@ export default function useCandidateReport({
   const { rates } = useExchangeRates();
   const [userSettings, setUserSettings] = useState(null);
   const activeCandidateIdRef = useRef(candidateOwnerId);
+  const requestIdRef = useRef(0);
 
   useEffect(() => {
     activeCandidateIdRef.current = candidateOwnerId;
+    requestIdRef.current += 1;
     // Clear previous candidate data immediately on ID change to avoid stale cross-budget rendering
     setRawExpenses([]);
     setSubscriptions([]);
@@ -73,6 +76,7 @@ export default function useCandidateReport({
 
   const fetchCandidateData = useCallback(async () => {
     const targetId = candidateOwnerId;
+    const reqId = ++requestIdRef.current;
     if (!targetId) {
       setRawExpenses([]);
       setSubscriptions([]);
@@ -102,8 +106,8 @@ export default function useCandidateReport({
         fetchCandidateBudgetSettings(targetId),
       ]);
 
-      // If user switched candidate while request was in-flight, discard stale result
-      if (activeCandidateIdRef.current !== targetId) {
+      // If user switched candidate or a newer refresh started while in-flight, discard stale result
+      if (activeCandidateIdRef.current !== targetId || reqId !== requestIdRef.current) {
         return;
       }
 
@@ -121,11 +125,11 @@ export default function useCandidateReport({
       setSubscriptions(subsData || []);
       setUserSettings(settingsData || null);
     } catch (err) {
-      if (activeCandidateIdRef.current === targetId) {
+      if (activeCandidateIdRef.current === targetId && reqId === requestIdRef.current) {
         setError(err?.message || 'Failed to load candidate financial report.');
       }
     } finally {
-      if (activeCandidateIdRef.current === targetId) {
+      if (activeCandidateIdRef.current === targetId && reqId === requestIdRef.current) {
         setLoading(false);
       }
     }
@@ -133,7 +137,27 @@ export default function useCandidateReport({
 
   useEffect(() => {
     fetchCandidateData();
-  }, [fetchCandidateData]);
+
+    if (!candidateOwnerId || typeof document === 'undefined' || typeof window === 'undefined') {
+      return undefined;
+    }
+
+    const handleSync = () => {
+      if (
+        document.visibilityState === 'visible' &&
+        shouldTriggerVisibilitySync(`candidateReport:${candidateOwnerId}`)
+      ) {
+        fetchCandidateData();
+      }
+    };
+    document.addEventListener('visibilitychange', handleSync);
+    window.addEventListener('focus', handleSync);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleSync);
+      window.removeEventListener('focus', handleSync);
+    };
+  }, [fetchCandidateData, candidateOwnerId]);
 
   const defaultCurrency = userSettings?.default_currency || 'NZD';
   const subscriptions = useMemo(
