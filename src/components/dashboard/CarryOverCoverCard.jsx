@@ -13,8 +13,8 @@ export default function CarryOverCoverCard({ remaining = 0, budget = 0, reserve 
   const [error, setError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
-  // No budget set and nothing spent is not the same as running out.
-  const isOutOfBudget = remaining < 0 || (remaining === 0 && budget > 0);
+  // Only surface once a positive budget is exhausted or exceeded.
+  const isOutOfBudget = budget > 0 && remaining <= 0;
   const isVisible = isOutOfBudget && safeReserve > 0 && Boolean(onAllocate);
 
   useEffect(() => {

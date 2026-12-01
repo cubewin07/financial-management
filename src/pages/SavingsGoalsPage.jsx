@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { differenceInCalendarDays, isValid, parseISO, startOfDay } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
 import useModalDialog from '../hooks/useModalDialog';
-import { Target, Plus, CheckCircle2, PiggyBank, Trash2, X } from 'lucide-react';
+import { Target, Plus, PiggyBank, Trash2, X } from 'lucide-react';
 import {
   formatCurrency as baseFormatCurrency,
   getCurrencySymbol,
@@ -451,8 +451,6 @@ export default function SavingsGoalsPage({
           <p className="text-xs text-slate-300 leading-relaxed">
             {remainingCarryOver > 0
               ? `You have ${formatCurrency(remainingCarryOver)} of unused budget ready to boost your goals!`
-              : normalizedPreviousCarryOver > 0
-              ? `All ${formatCurrency(normalizedPreviousCarryOver)} carry-over funds successfully allocated.`
               : 'No positive carry-over balance available from the previous cycle.'}
           </p>
 
@@ -470,11 +468,6 @@ export default function SavingsGoalsPage({
               <span className="text-[11px] text-teal-300/90 font-medium">
                 Create a savings goal below to allocate {formatCurrency(remainingCarryOver)}.
               </span>
-            ) : normalizedPreviousCarryOver > 0 ? (
-              <div className="flex items-center gap-1.5 text-teal-400 text-xs font-semibold">
-                <CheckCircle2 size={15} />
-                <span>Carry-over fully allocated!</span>
-              </div>
             ) : (
               <span className="text-[11px] text-slate-400 italic">No carry-over to distribute.</span>
             )}
@@ -552,30 +545,40 @@ export default function SavingsGoalsPage({
             // Calculate required monthly contribution pace & remaining time
             let paceText = null;
             let timeRemainingText = null;
+            let paceToneClass = 'text-teal-300';
             const parsedDeadline = goal.deadline_date ? parseISO(goal.deadline_date) : null;
             const hasValidDeadline = Boolean(parsedDeadline && isValid(parsedDeadline));
             if (hasValidDeadline) {
               const today = startOfDay(new Date());
               const daysLeft = differenceInCalendarDays(parsedDeadline, today);
               const isOverdue = daysLeft < 0;
+              const isDueToday = daysLeft === 0;
               const diffMonths = Math.max(1, Math.ceil(Math.max(1, daysLeft) / 30));
               const monthlyNeeded = remaining > 0 ? Math.max(0.01, Math.ceil((remaining / diffMonths) * 100) / 100) : 0;
               timeRemainingText = isCompleted
                 ? null
                 : isOverdue
                   ? 'Deadline passed'
-                  : daysLeft <= 30
-                    ? `${Math.max(1, daysLeft)} day${daysLeft <= 1 ? '' : 's'} left`
-                    : `${diffMonths} mo${diffMonths === 1 ? '' : 's'} left`;
+                  : isDueToday
+                    ? 'Due today'
+                    : daysLeft <= 30
+                      ? `${daysLeft} day${daysLeft === 1 ? '' : 's'} left`
+                      : `${diffMonths} mo${diffMonths === 1 ? '' : 's'} left`;
               paceText = isCompleted
                 ? surplus > 0
                   ? `Funded +${formatCurrency(surplus, goalCurrency)} over target`
                   : 'Goal completed! 🎉'
                 : isOverdue
                   ? `Deadline passed • ${formatCurrency(remaining, goalCurrency)} short`
-                  : target > 0
-                    ? `Save ~${formatCurrency(monthlyNeeded, goalCurrency)}/mo`
-                    : null;
+                  : isDueToday
+                    ? (remaining > 0 ? `Due today • ${formatCurrency(remaining, goalCurrency)} left` : 'Due today')
+                    : target > 0
+                      ? `Save ~${formatCurrency(monthlyNeeded, goalCurrency)}/mo`
+                      : null;
+              if (!isCompleted) {
+                if (isOverdue) paceToneClass = 'text-rose-300';
+                else if (isDueToday) paceToneClass = 'text-amber-300';
+              }
             }
 
             return (
@@ -639,7 +642,7 @@ export default function SavingsGoalsPage({
 
                   {/* Action & Pace Footer */}
                   <div className="flex items-center justify-between gap-2 pt-0.5 text-[11px] text-slate-400">
-                    <span className="text-teal-300 font-medium truncate">
+                    <span className={`${paceToneClass} font-medium truncate`}>
                       {paceText || (target > 0 ? `${displayPercent}% saved` : 'Open goal')}
                     </span>
                     <button
@@ -710,7 +713,7 @@ export default function SavingsGoalsPage({
                       </div>
 
                       <div className="flex items-center justify-between text-xs text-slate-400 pt-0.5">
-                        <span className="text-[11px] text-teal-300 font-medium">{paceText || ''}</span>
+                        <span className={`text-[11px] ${paceToneClass} font-medium`}>{paceText || ''}</span>
                         <span className="font-bold text-slate-200">{target > 0 ? `${displayPercent}%` : '—'}</span>
                       </div>
                       {isForeign && !goal.conversion_missing && (

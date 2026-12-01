@@ -27,16 +27,19 @@ export default function BulkReviewForm({
   const categoryOptions = CATEGORIES.map((cat) => ({ label: cat, value: cat }));
 
   const updateItem = (id, field, value) => {
+    if (isSaving) return;
     if (onClearError) onClearError();
     setItems((current) => current.map((item) => (item.id === id ? { ...item, [field]: value } : item)));
   };
 
   const removeItem = (id) => {
+    if (isSaving) return;
     if (onClearError) onClearError();
     setItems((current) => current.filter((item) => item.id !== id));
   };
 
   const addItem = () => {
+    if (isSaving) return;
     if (onClearError) onClearError();
     nextIdRef.current += 1;
     setItems((current) => [
@@ -57,8 +60,9 @@ export default function BulkReviewForm({
         <h3 className="text-lg sm:text-xl font-bold text-slate-100">Review Scanned Items</h3>
         <button
           type="button"
+          disabled={isSaving}
           onClick={addItem}
-          className="min-h-[44px] sm:min-h-[34px] px-3.5 py-2 sm:py-1.5 rounded-xl sm:rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-purple-200 transition-colors flex items-center gap-1.5 shrink-0"
+          className="min-h-[44px] sm:min-h-[34px] px-3.5 py-2 sm:py-1.5 rounded-xl sm:rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-purple-200 transition-colors flex items-center gap-1.5 shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <Plus className="w-3.5 h-3.5" />
           <span>Add Row</span>
@@ -71,7 +75,7 @@ export default function BulkReviewForm({
         </p>
       )}
 
-      <div className="space-y-3 sm:space-y-4 max-h-[50dvh] sm:max-h-[50vh] overflow-y-auto pr-1 sm:pr-2 overscroll-contain">
+      <div className="space-y-3 sm:space-y-4 sm:max-h-[50vh] sm:overflow-y-auto sm:pr-2 sm:overscroll-contain">
         {items.map((item, idx) => (
           <div key={item.id} className="p-3.5 sm:p-4 rounded-2xl border border-white/10 bg-slate-900/60 backdrop-blur-md flex flex-col gap-3 group">
             <div className="flex items-center justify-between gap-2 pb-1 border-b border-white/[0.06]">
@@ -80,9 +84,10 @@ export default function BulkReviewForm({
               </span>
               <button
                 type="button"
+                disabled={isSaving}
                 onClick={() => removeItem(item.id)}
                 aria-label={`Remove item ${idx + 1}`}
-                className="min-w-[44px] min-h-[44px] sm:min-w-[32px] sm:min-h-[32px] flex items-center justify-center text-slate-400 hover:text-red-400 transition-colors rounded-lg hover:bg-white/10"
+                className="min-w-[44px] min-h-[44px] sm:min-w-[32px] sm:min-h-[32px] flex items-center justify-center text-slate-400 hover:text-red-400 transition-colors rounded-lg hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -97,24 +102,28 @@ export default function BulkReviewForm({
                 showStepper={false}
                 min={0}
                 placeholder="0.00"
+                disabled={isSaving}
               />
               <CustomSelect
                 label="Category"
                 options={categoryOptions}
                 value={item.category}
                 onChange={(val) => updateItem(item.id, 'category', val)}
+                disabled={isSaving}
               />
               <CustomDatePicker
                 label="Date"
                 value={item.date}
                 onChange={(val) => updateItem(item.id, 'date', val)}
                 required
+                disabled={isSaving}
               />
               <CustomInput
                 label="Note"
                 value={item.note}
                 placeholder="What was this for?"
                 onChange={(e) => updateItem(item.id, 'note', e.target.value)}
+                disabled={isSaving}
               />
             </div>
           </div>
