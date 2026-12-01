@@ -168,7 +168,7 @@ export default function MobileBottomNav({ onAddExpense, unreadFeedbackCount = 0,
             to="/"
             end
             className={({ isActive }) =>
-              `flex flex-col items-center justify-center flex-1 py-1 transition-all ${
+              `min-h-[44px] flex flex-col items-center justify-center flex-1 py-1 transition-all ${
                 isActive ? 'text-[var(--primary)]' : 'text-[var(--on-surface-variant)] hover:text-[var(--on-surface)]'
               }`
             }
@@ -193,7 +193,7 @@ export default function MobileBottomNav({ onAddExpense, unreadFeedbackCount = 0,
           <NavLink
             to="/breakdown"
             className={({ isActive }) =>
-              `flex flex-col items-center justify-center flex-1 py-1 transition-all ${
+              `min-h-[44px] flex flex-col items-center justify-center flex-1 py-1 transition-all ${
                 isActive ? 'text-[var(--primary)]' : 'text-[var(--on-surface-variant)] hover:text-[var(--on-surface)]'
               }`
             }
@@ -233,7 +233,7 @@ export default function MobileBottomNav({ onAddExpense, unreadFeedbackCount = 0,
           <NavLink
             to="/subscriptions"
             className={({ isActive }) =>
-              `flex flex-col items-center justify-center flex-1 py-1 transition-all ${
+              `min-h-[44px] flex flex-col items-center justify-center flex-1 py-1 transition-all ${
                 isActive ? 'text-[var(--primary)]' : 'text-[var(--on-surface-variant)] hover:text-[var(--on-surface)]'
               }`
             }
@@ -259,7 +259,7 @@ export default function MobileBottomNav({ onAddExpense, unreadFeedbackCount = 0,
             type="button"
             aria-expanded={isMoreOpen}
             onClick={() => setIsMoreOpen(!isMoreOpen)}
-            className={`flex flex-col items-center justify-center flex-1 py-1 transition-all ${
+            className={`min-h-[44px] flex flex-col items-center justify-center flex-1 py-1 transition-all ${
               isMoreActive || isMoreOpen ? 'text-[var(--primary)]' : 'text-[var(--on-surface-variant)] hover:text-[var(--on-surface)]'
             }`}
             aria-label="More navigation options"

@@ -526,7 +526,7 @@ export default function NotFoundPage() {
   return (
     <div
       ref={wrapRef}
-      className="relative flex-1 -mt-4 sm:-mt-6 lg:-mt-10 -mx-4 sm:-mx-6 lg:-mx-10 -mb-24 sm:-mb-24 lg:-mb-10 min-h-[calc(100vh-4rem)] flex flex-col items-center justify-center p-4 pb-28 sm:p-6 sm:pb-28 lg:p-6 overflow-hidden z-10"
+      className="relative flex-1 -mt-4 sm:-mt-6 lg:-mt-10 -mx-4 sm:-mx-6 lg:-mx-10 -mb-24 sm:-mb-24 lg:-mb-10 min-h-[calc(100dvh-4rem)] flex flex-col items-center justify-center p-4 pb-28 sm:p-6 sm:pb-28 lg:p-6 overflow-hidden"
     >
       <StarField mouse={mouse} warpRef={warpRef} reduce={reduce} />
 
@@ -711,7 +711,7 @@ export default function NotFoundPage() {
       <AnimatePresence>
         {warping && (
           <motion.div
-            className="fixed inset-0 z-50 bg-[var(--primary)] pointer-events-none"
+            className="fixed inset-0 z-[200] bg-[var(--primary)] pointer-events-none"
             initial={{ opacity: 0 }}
             animate={{ opacity: [0, 0, 0.9] }}
             transition={{ duration: 1.2, times: [0, 0.6, 1] }}

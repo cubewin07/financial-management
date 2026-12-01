@@ -302,7 +302,10 @@ function SpendingBreakdownPage({
             {activeTab !== 'transactions' && (
               <button
                 type="button"
-                onClick={() => setActiveTab('transactions')}
+                onClick={() => {
+                  setActiveTab('transactions');
+                  window.scrollTo?.({ top: 0, behavior: 'smooth' });
+                }}
                 className="min-h-[44px] sm:min-h-0 px-3.5 sm:px-3 py-2 sm:py-1 rounded-xl bg-purple-500/30 hover:bg-purple-500/40 text-white font-semibold transition-colors text-xs cursor-pointer"
               >
                 View
@@ -610,6 +613,35 @@ function SpendingBreakdownPage({
             </div>
 
             <TransactionVerdict expenses={expenses} defaultCurrency={defaultCurrency} />
+          </div>
+        </div>
+      )}
+
+      {/* Sticky mobile jump chip when a category is selected far down the Overview tab */}
+      {selectedCategory && activeTab !== 'transactions' && (
+        <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] inset-x-4 z-30 lg:hidden flex items-center justify-between gap-2 px-3.5 py-2 rounded-2xl bg-[#1f1730]/95 backdrop-blur-xl border border-purple-400/40 shadow-[0_12px_32px_rgba(0,0,0,0.6)] text-xs">
+          <span className="text-purple-100 font-semibold truncate">
+            Filtered: <strong className="text-white">{selectedCategory}</strong>
+          </span>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('transactions');
+                window.scrollTo?.({ top: 0, behavior: 'smooth' });
+              }}
+              className="min-h-[44px] px-3 rounded-xl bg-purple-500 hover:bg-purple-400 text-white font-bold cursor-pointer"
+            >
+              View
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedCategory(null)}
+              aria-label="Clear category filter"
+              className="min-h-[44px] px-3 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 font-semibold cursor-pointer"
+            >
+              Clear
+            </button>
           </div>
         </div>
       )}

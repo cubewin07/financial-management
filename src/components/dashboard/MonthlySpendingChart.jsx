@@ -53,7 +53,7 @@ export default function MonthlySpendingChart({ data = [], defaultCurrency }) {
                   axisLine={false}
                   tickLine={false}
                   tick={{ fill: 'var(--on-surface-variant)', fontSize: 11, fontWeight: 500 }}
-                  width={48}
+                  width={56}
                   tickFormatter={(value) => formatCompactCurrency(value, defaultCurrency)}
                 />
                 <Tooltip
@@ -75,7 +75,15 @@ export default function MonthlySpendingChart({ data = [], defaultCurrency }) {
                     return null;
                   }}
                 />
-                <Bar dataKey="value" radius={[6, 6, 0, 0]}>
+                <Bar
+                  dataKey="value"
+                  radius={[6, 6, 0, 0]}
+                  onClick={(_barData, index) => {
+                    if (typeof index === 'number') {
+                      setSelectedIndex((prev) => (prev === index ? null : index));
+                    }
+                  }}
+                >
                   {data.map((entry, index) => (
                     <Cell
                       key={`cell-${entry.name || index}`}

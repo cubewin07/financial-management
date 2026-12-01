@@ -1,0 +1,89 @@
+// Mobile UX density, chart controls & shell polish (Issue #46).
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { renderPage } from './helpers/harness.js';
+
+const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+
+console.log('--- Running mobile polish & chart tests ---');
+
+{
+  const dashSrc = read('src/pages/DashboardPage.jsx');
+  assert.match(dashSrc, /flex flex-col/, 'DashboardPage uses flex-col for responsive mobile ordering');
+  const verdictOrder = dashSrc.match(/order-(\d+) sm:order-none">\s*<VerdictBlock/)?.[1];
+  const heroOrder = dashSrc.match(/order-(\d+) sm:order-none[^"]*">\s*<div[^>]*>\s*<BalanceHero/)?.[1];
+  assert.ok(verdictOrder && heroOrder, 'VerdictBlock and BalanceHero have responsive mobile order classes');
+  assert.ok(Number(heroOrder) < Number(verdictOrder), 'BalanceHero appears before VerdictBlock on mobile');
+
+  const goalsHtml = await renderPage('components/dashboard/SavingsGoalWidget.jsx', {
+    goals: [{ id: 1, name: 'Emergency Fund', target_amount: 1000, current_amount: 250, priority: 'high' }],
+  });
+  assert.match(goalsHtml, /sm:hidden/, 'SavingsGoalWidget renders condensed mobile rows');
+  assert.match(goalsHtml, /hidden sm:block/, 'SavingsGoalWidget preserves detailed desktop cards');
+  console.log('✓ Dashboard prioritizes BalanceHero on mobile and condenses SavingsGoalWidget');
+}
+
+{
+  const breakdownSrc = read('src/pages/SpendingBreakdownPage.jsx');
+  assert.match(
+    breakdownSrc,
+    /selectedCategory && activeTab !== 'transactions'[\s\S]*?lg:hidden/,
+    'SpendingBreakdownPage shows a mobile jump chip when a category filter is selected off-screen',
+  );
+
+  const metricHtml = await renderPage('components/SummaryMetricCard.jsx', {
+    featured: true,
+    label: 'Budget Remaining',
+    value: '$1,234.56',
+    hint: '14 transactions recorded',
+  });
+  const labelClass = metricHtml.match(/<span class="([^"]*)"[^>]*>Budget Remaining/)?.[1] || '';
+  const hintClass = metricHtml.match(/<span class="([^"]*)"[^>]*>14 transactions recorded/)?.[1] || '';
+  assert.ok(!labelClass.split(/\s+/).includes('truncate'), 'SummaryMetricCard label wraps instead of truncating');
+  assert.ok(!hintClass.split(/\s+/).includes('truncate'), 'SummaryMetricCard hint wraps instead of truncating');
+  console.log('✓ SpendingBreakdownPage adds mobile filter jump chip and SummaryMetricCard avoids clipping');
+}
+
+{
+  const monthlyChartSrc = read('src/components/dashboard/MonthlySpendingChart.jsx');
+  const yAxisWidth = Number(monthlyChartSrc.match(/<YAxis[\s\S]*?width=\{(\d+)\}/)?.[1] || 0);
+  assert.ok(yAxisWidth >= 56, `MonthlySpendingChart YAxis width (${yAxisWidth}) must be >= 56`);
+  assert.match(monthlyChartSrc, /<Bar[\s\S]*?onClick=/, 'MonthlySpendingChart wires Bar onClick to toggle category selection');
+
+  const dailyTrendSrc = read('src/components/breakdown/DailyTrendChart.jsx');
+  assert.doesNotMatch(
+    dailyTrendSrc,
+    /if \(showProjection && projectedTrend && projectedTrend\.length > 0\)/,
+    'DailyTrendChart decouples future Ideal Budget & Prev Month dates from showProjection',
+  );
+  console.log('✓ MonthlySpendingChart widens YAxis + supports bar taps; DailyTrendChart decouples runway from Forecast');
+}
+
+{
+  const notFoundSrc = read('src/pages/NotFoundPage.jsx');
+  assert.match(notFoundSrc, /100dvh/, 'NotFoundPage uses dynamic viewport height (dvh)');
+  assert.doesNotMatch(
+    notFoundSrc,
+    /<div\s+ref=\{wrapRef\}\s+className="[^"]*\bz-10\b/,
+    'NotFoundPage wrapper must not trap warp flash in a z-10 stacking context',
+  );
+  assert.match(notFoundSrc, /fixed inset-0 z-\[200\]/, 'NotFoundPage warp flash sits above Topbar and MobileBottomNav');
+
+  const navHtml = await renderPage('components/shell/MobileBottomNav.jsx', {});
+  const tabMatches = [...navHtml.matchAll(/<(?:a|button)[^>]*class="([^"]*flex flex-col items-center justify-center[^"]*)"/g)];
+  assert.equal(tabMatches.length, 4, 'MobileBottomNav renders 4 tab links/buttons');
+  for (const [, cls] of tabMatches) {
+    assert.ok(cls.split(/\s+/).includes('min-h-[44px]'), 'each MobileBottomNav tab has min-h-[44px]');
+  }
+
+  const indexCss = read('src/index.css');
+  assert.match(
+    indexCss,
+    /@media \(max-width:\s*639px\)\s*\{\s*@supports \(-webkit-touch-callout:\s*none\)/,
+    'index.css scopes 16px iOS input font-size rule to < 640px mobile viewports',
+  );
+  console.log('✓ NotFoundPage stacking/dvh, MobileBottomNav 44px targets, and index.css media scoping verified');
+}
+
+console.log('All mobile polish & chart tests passed!');
+process.exit(0);

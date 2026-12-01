@@ -59,22 +59,27 @@ function DailyTrendChart({ actualTrend, projectedTrend, previousMonthTrend, defa
     };
   });
 
-  if (showProjection && projectedTrend && projectedTrend.length > 0) {
+  if (projectedTrend && projectedTrend.length > 0) {
     projectedTrend.forEach((item) => {
       const dayNum = item.isoDate ? parseInt(item.isoDate.slice(8, 10), 10) : 1;
       const idealVal = idealAt(Number.isFinite(dayNum) ? dayNum : 1);
       const existing = combinedData.find((d) => d.isoDate === item.isoDate);
 
       if (existing) {
-        existing.Projected = item.total;
+        if (showProjection) {
+          existing.Projected = item.total;
+        }
       } else {
-        combinedData.push({
+        const entry = {
           date: item.date,
           isoDate: item.isoDate,
-          Projected: item.total,
           'Prev Month': prevMonthLookup.get(item.date) ?? null,
           'Ideal Budget': idealVal,
-        });
+        };
+        if (showProjection) {
+          entry.Projected = item.total;
+        }
+        combinedData.push(entry);
       }
     });
   }

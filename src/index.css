@@ -93,12 +93,14 @@ textarea {
   font: inherit;
 }
 
-/* iOS Safari zooms the page when a focused field is under 16px. */
-@supports (-webkit-touch-callout: none) {
-  input,
-  select,
-  textarea {
-    font-size: 16px !important;
+/* iOS Safari zooms the page when a focused field is under 16px on phone screens. */
+@media (max-width: 639px) {
+  @supports (-webkit-touch-callout: none) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
   }
 }
 
