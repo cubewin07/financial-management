@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
+import { format, isValid, parseISO } from 'date-fns';
 import { Send, Sparkles, CheckCircle2, AlertCircle } from 'lucide-react';
 import { CustomTextarea } from '../ui/forms';
+import { isValidMonthKey } from '../../utils/carryOver';
 import { CARD, FOCUS } from './styles';
 
 const QUICK_PROMPTS = [
@@ -9,12 +11,19 @@ const QUICK_PROMPTS = [
   { label: 'Goal progress', text: 'Solid progress towards your monthly savings goal!' },
 ];
 
+function formatTargetMonth(monthKey) {
+  if (!isValidMonthKey(monthKey)) return '';
+  const parsed = parseISO(`${monthKey}-01`);
+  return isValid(parsed) ? format(parsed, 'MMMM yyyy') : '';
+}
+
 export default function AdviceComposer({
   onSubmit,
   suggestedNote = '',
   disabled = false,
   name = '',
   embedded = false,
+  monthKey = '',
 }) {
   const [draft, setDraft] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -61,16 +70,25 @@ export default function AdviceComposer({
 
   const Container = embedded ? 'div' : 'section';
   const containerClass = embedded ? 'space-y-4 pb-2' : `${CARD} p-5 sm:p-6 space-y-4`;
+  const targetMonthLabel = formatTargetMonth(monthKey);
 
   return (
     <Container className={containerClass} aria-label={embedded ? undefined : 'Leave Monthly Advice'}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         {!embedded && (
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-            Leave Monthly Advice
-          </h3>
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              Leave Monthly Advice
+            </h3>
+            {targetMonthLabel && (
+              <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-500/10 text-cyan-300 border border-cyan-400/25">
+                {targetMonthLabel}
+              </span>
+            )}
+          </div>
         )}
         <span className="text-[11px] text-slate-400">
+          {embedded && targetMonthLabel ? `For ${targetMonthLabel} · ` : ''}
           Shown on {name ? `${name}'s` : "the owner's"} dashboard.
         </span>
       </div>

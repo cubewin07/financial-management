@@ -12,6 +12,7 @@ import {
   isRecurringExpense,
 } from '../../utils/finance';
 import { getMonthRecurringBreakdown } from '../../utils/subscriptions';
+import { isValidMonthKey } from '../../utils/carryOver';
 import {
   classifyPace,
   findOutliers,
@@ -237,15 +238,17 @@ export default function CandidateReport({
   const adviceBounds = useMemo(() => {
     const months = [
       currentMonthKey,
-      ...(allExpenses || []).map((e) => e?.date?.slice(0, 7)).filter(Boolean),
+      ...(allExpenses || []).map((e) => e?.date?.slice(0, 7)),
       ...Object.keys(monthComments || {}),
-    ].sort();
+    ]
+      .filter(isValidMonthKey)
+      .sort();
     return { minMonthKey: months[0] || currentMonthKey, maxMonthKey: currentMonthKey };
   }, [allExpenses, monthComments, currentMonthKey]);
 
   const filterByCategory = (cat) => {
     handleTabChange('transactions');
-    setFilterState((prev) => ({ ...prev, categoryFilter: cat }));
+    setFilterState({ filterType: 'all', categoryFilter: cat, searchQuery: '' });
   };
 
   const handleStartReview = () => {
@@ -434,6 +437,7 @@ export default function CandidateReport({
                       onSubmit={(text) => saveReviewerMonthComment(currentMonthKey, text, 'reviewer')}
                       suggestedNote={suggestedNote}
                       name={candidateName}
+                      monthKey={currentMonthKey}
                     />
                   )}
                   <AdviceHistory
@@ -482,6 +486,7 @@ export default function CandidateReport({
                 onSubmit={(text) => saveReviewerMonthComment(currentMonthKey, text, 'reviewer')}
                 suggestedNote={suggestedNote}
                 name={candidateName}
+                monthKey={currentMonthKey}
               />
             </aside>
           </div>
@@ -495,6 +500,7 @@ export default function CandidateReport({
         onSubmit={(text) => saveReviewerMonthComment(currentMonthKey, text, 'reviewer')}
         suggestedNote={suggestedNote}
         name={candidateName}
+        monthKey={currentMonthKey}
       />
 
       {/* Expense Comment Drawer with One-Tap Quick Replies and Next Unreviewed */}
