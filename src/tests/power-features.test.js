@@ -16,6 +16,7 @@ import {
   roundCurrency,
 } from '../utils/finance.js';
 import { getBudgetAlerts } from '../utils/budgetAlerts.js';
+import { getIncomeForMonth, getIncomeHistory, sortIncomeEntries } from '../utils/incomeLog.js';
 import { describeDue, getPlannedBillsDueThisMonth, sortPlannedBills } from '../utils/plannedBills.js';
 import { buildMerchantMemory, getFrequentMerchants, normalizeMerchant, suggestCategory } from '../utils/merchantMemory.js';
 
@@ -147,6 +148,21 @@ const sample = [
   assert.equal(describeDue(0), 'Due today');
   assert.equal(describeDue(10), 'Due in 10 days');
   console.log('✓ planned bills sort by due date and count toward this month');
+}
+
+{
+  const now = new Date(2026, 11, 10, 12);
+  const entries = [
+    { id: 1, amount: 2100, received_on: '2026-11-14', source: 'Salary' },
+    { id: 2, amount: 340.5, received_on: '2026-11-28', source: 'Tutoring' },
+    { id: 3, amount: 2100, received_on: '2026-12-05', source: 'Salary' },
+  ];
+  assert.equal(getIncomeForMonth(entries, '2026-11'), 2440.5);
+  const history = getIncomeHistory(entries, 2400, { months: 3, now });
+  assert.deepEqual(history.map((m) => m.month), ['2026-10', '2026-11', '2026-12'], 'oldest first, ending this month');
+  assert.deepEqual(history.map((m) => m.difference), [-2400, 40.5, -300]);
+  assert.deepEqual(sortIncomeEntries(entries).map((e) => e.id), [3, 2, 1]);
+  console.log('✓ income log compares received income with what the budget expects');
 }
 
 console.log('All power feature tests passed!');

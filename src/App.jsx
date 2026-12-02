@@ -245,6 +245,7 @@ function App() {
   }, [categoryLimits, snapshots, currentMonth]);
 
   const plannedBills = useUserRows('planned_bills', authUserId, { orderBy: 'due_date', ascending: true });
+  const incomeLog = useUserRows('income_entries', authUserId, { orderBy: 'received_on' });
   const plannedBillsDue = useMemo(() => getPlannedBillsDueThisMonth(plannedBills.rows).total, [plannedBills.rows]);
 
   const budgetAlerts = useMemo(() => {
@@ -521,6 +522,7 @@ function App() {
               categoryLimits={currentCategoryLimits}
               onSaveCategoryLimits={updateCategoryLimits}
               defaultCurrency={userSettings?.default_currency}
+              incomeLog={incomeLog}
             />
           } />
           <Route path="/review-hub" element={reviewerHubPage} />
