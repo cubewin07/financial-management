@@ -22,6 +22,7 @@ const InvestmentsPage = lazy(() => import('./pages/InvestmentsPage'));
 const NotificationsPage = lazy(() => import('./pages/NotificationsPage'));
 const TransactionsPage = lazy(() => import('./pages/TransactionsPage'));
 const MonthReportPage = lazy(() => import('./pages/MonthReportPage'));
+const SplitsPage = lazy(() => import('./pages/SplitsPage'));
 const ReviewerHubPage = lazy(() => import('./pages/ReviewerHubPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
@@ -248,6 +249,7 @@ function App() {
 
   const plannedBills = useUserRows('planned_bills', authUserId, { orderBy: 'due_date', ascending: true });
   const incomeLog = useUserRows('income_entries', authUserId, { orderBy: 'received_on' });
+  const expenseSplits = useUserRows('expense_splits', authUserId, { orderBy: 'date' });
   const plannedBillsDue = useMemo(() => getPlannedBillsDueThisMonth(plannedBills.rows).total, [plannedBills.rows]);
 
   const budgetAlerts = useMemo(() => {
@@ -273,6 +275,27 @@ function App() {
     const added = await addExpenses(expenseOrExpenses);
     setAddExpenseOpen(false);
     return added;
+  };
+
+  // A shared cost records only the user's share as an expense; the rest becomes a balance.
+  const handleAddSplit = async ({ description, person, total, myShare, balance, category, date }) => {
+    let expenseId = null;
+    if (myShare > 0) {
+      try {
+        const [added] = await addExpenses({ amount: myShare, category, date, note: `${description} (split with ${person})` });
+        expenseId = added?.id ?? null;
+      } catch {
+        return null; // useExpenses reports the error
+      }
+    }
+    return expenseSplits.add({ description, person, total, amount: balance, date, expense_id: expenseId });
+  };
+
+  const handleSettleSplits = async (ids) => {
+    const settledAt = new Date().toISOString();
+    for (const id of ids) {
+      if (!(await expenseSplits.update(id, { settled_at: settledAt }))) return;
+    }
   };
 
   // Paying a planned bill records it as today's expense, then drops it from the plan.
@@ -474,6 +497,16 @@ function App() {
               defaultCurrency={budgetCurrency}
               canShare={myReviewers.length > 0}
               onShare={(month, body) => saveReviewerMonthComment(month, body, 'owner')}
+            />
+          } />
+          <Route path="/splits" element={
+            <SplitsPage
+              splits={expenseSplits.rows}
+              error={expenseSplits.error || supabaseError}
+              onAddSplit={handleAddSplit}
+              onSettle={handleSettleSplits}
+              onRemove={expenseSplits.remove}
+              defaultCurrency={budgetCurrency}
             />
           } />
           <Route path="/subscriptions" element={

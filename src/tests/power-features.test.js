@@ -16,6 +16,7 @@ import {
   roundCurrency,
 } from '../utils/finance.js';
 import { getBudgetAlerts } from '../utils/budgetAlerts.js';
+import { getKnownPeople, getOpenSplitIds, getSplitBalances, planSplit } from '../utils/splits.js';
 import { buildMonthReport, formatMonthReportSummary, getReportMonths } from '../utils/monthReport.js';
 import { getNetWorthChange, getNetWorthSeries, shouldRecordNetWorth } from '../utils/netWorth.js';
 import { getIncomeForMonth, getIncomeHistory, sortIncomeEntries } from '../utils/incomeLog.js';
@@ -219,6 +220,30 @@ const sample = [
   assert.match(summary, /^November 2026 report\nSpent \$825\.00 of \$800\.00, \$25\.00 over budget\./);
   assert.match(summary, /Over limit: Shopping \(\$260\.00 of \$200\.00\)/);
   console.log('✓ month report sums the month against its budget, limits, income and net worth');
+}
+
+{
+  assert.deepEqual(planSplit({ total: 90, myShare: 30, paidBy: 'me' }), { myShare: 30, balance: 60 }, 'they owe the rest');
+  assert.deepEqual(planSplit({ total: 90, myShare: 30, paidBy: 'them' }), { myShare: 30, balance: -30 }, 'I owe my share');
+  assert.deepEqual(planSplit({ total: 50, myShare: 0, paidBy: 'me' }), { myShare: 0, balance: 50 }, 'covering someone fully');
+  assert.ok(planSplit({ total: 50, myShare: 60 }).error, 'share above the total');
+  assert.ok(planSplit({ total: 50, myShare: 50, paidBy: 'me' }).error, 'nothing owed');
+  assert.ok(planSplit({ total: 0, myShare: 0 }).error);
+  const splits = [
+    { id: 1, person: 'Sam', amount: 60 },
+    { id: 2, person: 'sam ', amount: -25 },
+    { id: 3, person: 'Ana', amount: -40 },
+    { id: 4, person: 'Sam', amount: 100, settled_at: '2026-11-30T00:00:00Z' },
+    { id: 5, person: 'Lee', amount: 20 },
+    { id: 6, person: 'Lee', amount: -20 },
+  ];
+  assert.deepEqual(getSplitBalances(splits), [
+    { person: 'Ana', balance: -40, count: 1 },
+    { person: 'Sam', balance: 35, count: 2 },
+  ], 'names match loosely, settled rows and zero balances drop out');
+  assert.deepEqual(getOpenSplitIds(splits, 'SAM'), [1, 2]);
+  assert.deepEqual(getKnownPeople(splits), ['Sam', 'Ana', 'Lee']);
+  console.log('✓ splits record your share and keep a balance per person');
 }
 
 console.log('All power feature tests passed!');

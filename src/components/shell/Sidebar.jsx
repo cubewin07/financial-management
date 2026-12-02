@@ -1,4 +1,4 @@
-import { LayoutDashboard, CreditCard, PieChart, TrendingUp, Target, Sliders, LogOut, Wallet, Plus, Users, ListFilter, FileText } from 'lucide-react';
+import { LayoutDashboard, CreditCard, PieChart, TrendingUp, Target, Sliders, LogOut, Wallet, Plus, Users, ListFilter, FileText, HandCoins } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { supabase } from '../../lib/supabaseClient';
@@ -43,6 +43,7 @@ export default function Sidebar({
     {
       label: 'Share',
       items: [
+        { name: 'Split Expenses', path: '/splits', icon: HandCoins },
         {
           name: 'Review Hub',
           path: '/review-hub',
