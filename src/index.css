@@ -43,6 +43,52 @@ body {
   color: var(--text-primary);
   letter-spacing: -0.01em;
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Entrance motion. `animate-in` is used across pages; it rises and fades content in once. */
+@keyframes enter-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-in,
+.page-enter {
+  animation: enter-rise var(--dur-slow) var(--ease-out) both;
+}
+
+/* Children of .stagger-children enter one after another */
+.stagger-children > * {
+  animation: enter-rise var(--dur-slow) var(--ease-out) both;
+}
+
+.stagger-children > *:nth-child(2) { animation-delay: 40ms; }
+.stagger-children > *:nth-child(3) { animation-delay: 80ms; }
+.stagger-children > *:nth-child(4) { animation-delay: 120ms; }
+.stagger-children > *:nth-child(5) { animation-delay: 160ms; }
+.stagger-children > *:nth-child(6) { animation-delay: 200ms; }
+.stagger-children > *:nth-child(n + 7) { animation-delay: 240ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-in,
+  .page-enter,
+  .stagger-children > * {
+    animation: none;
+  }
+
+  .card-interactive:hover,
+  .btn-primary:hover:not(:disabled) {
+    transform: none;
+  }
 }
 
 * {
