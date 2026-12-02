@@ -15,6 +15,7 @@ import {
   getOneOffThreshold,
   roundCurrency,
 } from '../utils/finance.js';
+import { getBudgetAlerts } from '../utils/budgetAlerts.js';
 import { buildMerchantMemory, getFrequentMerchants, normalizeMerchant, suggestCategory } from '../utils/merchantMemory.js';
 
 console.log('--- Running power feature tests ---');
@@ -107,6 +108,29 @@ const sample = [
   assert.deepEqual(getFrequentMerchants(memory, 'ub').map((m) => m.label), ['Uber']);
   assert.deepEqual(getFrequentMerchants(memory, 'uber'), [], 'an exact match is not offered back');
   console.log('✓ merchant memory suggests categories and frequent descriptions');
+}
+
+{
+  const now = new Date(2026, 11, 20, 12);
+  const month = [
+    { id: 1, date: '2026-12-02', amount: 300, category: 'Food', note: 'Groceries' },
+    { id: 2, date: '2026-12-10', amount: 120, category: 'Transport', note: 'Fuel' },
+    { id: 3, date: '2026-12-15', amount: 30, category: 'Food', note: 'Lunch' },
+  ];
+  const ids = (alerts) => alerts.map((a) => `${a.level}:${a.id}`);
+  assert.deepEqual(
+    ids(getBudgetAlerts({ monthExpenses: month, monthlyBudget: 400, categoryLimits: { food: 300, transport: 140 }, now })),
+    ['over:budget-over', 'over:category-Food', 'warning:category-Transport'],
+    'over-budget alerts come before warnings',
+  );
+  assert.deepEqual(ids(getBudgetAlerts({ monthExpenses: month, monthlyBudget: 500, now })), ['warning:budget-warning'], '90% used');
+  const steady = Array.from({ length: 20 }, (_, i) => ({ id: 50 + i, date: `2026-12-${String(i + 1).padStart(2, '0')}`, amount: 25, category: 'Food' }));
+  assert.deepEqual(ids(getBudgetAlerts({ monthExpenses: steady, monthlyBudget: 700, now })), ['warning:budget-pace'], '$25 a day heads past 700');
+  assert.deepEqual(getBudgetAlerts({ monthExpenses: month, monthlyBudget: 2000, now }), [], 'comfortably under');
+  assert.deepEqual(getBudgetAlerts({ monthExpenses: month, monthlyBudget: 0, now }), [], 'no budget, no budget alerts');
+  const over = getBudgetAlerts({ monthExpenses: month, monthlyBudget: 400, currency: 'NZD', now })[0];
+  assert.match(over.detail, /\$450\.00 of \$400\.00, \$50\.00 over/);
+  console.log('✓ budget alerts flag spent budgets, category limits and an over-budget pace');
 }
 
 console.log('All power feature tests passed!');

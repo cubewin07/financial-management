@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom';
 import { differenceInCalendarDays, startOfDay } from 'date-fns';
-import { Bell, Calendar, CheckCircle2, ArrowRight } from 'lucide-react';
+import { AlertTriangle, Bell, Calendar, CheckCircle2, ArrowRight } from 'lucide-react';
 import { getBillingAmount, getUpcomingBillingAlerts, formatNextBilling } from '../utils/subscriptions';
 import { formatCurrency } from '../utils/finance';
 import PageHeader from '../components/shell/PageHeader';
 
-export default function NotificationsPage({ subscriptions = [], defaultCurrency = 'NZD' }) {
+export default function NotificationsPage({ subscriptions = [], defaultCurrency = 'NZD', budgetAlerts = [] }) {
   const resolvedCurrency = defaultCurrency || 'NZD';
   const today = startOfDay(new Date());
   const alerts = getUpcomingBillingAlerts(subscriptions || [], { today, daysAhead: 0, maxDaysUntilDue: 30 });
@@ -21,7 +21,7 @@ export default function NotificationsPage({ subscriptions = [], defaultCurrency 
       <PageHeader
         eyebrow="Activity center"
         title="Notifications"
-        description="Subscription renewals due within 30 days whose reminder window has opened."
+        description="Budget limits you are close to or past, and subscription renewals due within 30 days."
         actions={
           alerts.length > 0 ? (
             <div className="glass-card px-4 py-2.5 flex items-center justify-between sm:justify-end gap-4 shrink-0">
@@ -45,7 +45,39 @@ export default function NotificationsPage({ subscriptions = [], defaultCurrency 
         }
       />
 
+      {budgetAlerts.length > 0 && (
+        <section className="space-y-2.5 max-w-3xl" aria-labelledby="budget-alerts-heading">
+          <h2 id="budget-alerts-heading" className="card-eyebrow">Budget</h2>
+          {budgetAlerts.map((alert) => {
+            const isOver = alert.level === 'over';
+            return (
+              <Link
+                key={alert.id}
+                to={alert.to}
+                className={`glass-card p-3.5 sm:p-5 rounded-2xl flex items-center justify-between gap-3 transition-all group min-h-[60px] ${
+                  isOver ? 'hover:border-rose-400/40' : 'hover:border-amber-300/40'
+                }`}
+              >
+                <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                  <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center shrink-0 border ${
+                    isOver ? 'bg-rose-500/15 text-rose-300 border-rose-500/25' : 'bg-amber-400/15 text-amber-300 border-amber-400/25'
+                  }`}>
+                    <AlertTriangle size={18} className="sm:w-5 sm:h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-sm sm:text-base font-bold text-[var(--on-surface)]">{alert.title}</h3>
+                    <p className="text-xs text-[var(--on-surface-variant)] mt-1 tabular-nums">{alert.detail}</p>
+                  </div>
+                </div>
+                <ArrowRight size={15} className="text-slate-500 group-hover:text-[var(--primary)] transition-colors hidden sm:block shrink-0" />
+              </Link>
+            );
+          })}
+        </section>
+      )}
+
       <div className="space-y-2.5 sm:space-y-4 max-w-3xl">
+        {budgetAlerts.length > 0 && <h2 className="card-eyebrow">Renewals</h2>}
         {alerts.length > 0 ? (
           alerts.map((sub) => {
             const daysUntil = sub.nextBilling
@@ -121,6 +153,8 @@ export default function NotificationsPage({ subscriptions = [], defaultCurrency 
               </Link>
             );
           })
+        ) : budgetAlerts.length > 0 ? (
+          <p className="text-sm text-[var(--on-surface-variant)]">No renewals due in the next 30 days.</p>
         ) : (
           <div className="glass-card p-8 sm:p-12 rounded-3xl text-center flex flex-col items-center justify-center min-h-[240px]">
             <div className="w-12 h-12 rounded-full bg-[rgba(211,251,255,0.1)] text-[var(--secondary)] flex items-center justify-center mb-3">

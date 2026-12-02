@@ -16,6 +16,7 @@ import {
   TrendingUp,
   Users,
   ListFilter,
+  AlertTriangle,
 } from 'lucide-react';
 import { getBillingAmount, getUpcomingBillingAlerts, formatNextBilling } from '../../utils/subscriptions';
 import { formatCurrency, formatMonthLabel } from '../../utils/finance';
@@ -64,7 +65,7 @@ function dueTone(d) {
 /* ------------------------------------------------------------------ *
  *  Component
  * ------------------------------------------------------------------ */
-export default function Topbar({ onMenuClick, subscriptions, defaultCurrency }) {
+export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, budgetAlerts = [] }) {
   const location = useLocation();
   const reduce = useReducedMotion();
   const [isOpen, setIsOpen] = useState(false);
@@ -80,7 +81,8 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency }) 
   const alerts = [
     ...getUpcomingBillingAlerts(subscriptions || [], { today: now, daysAhead: 0, maxDaysUntilDue: 30 }),
   ].sort((a, b) => (daysUntil(a.nextBilling) ?? Infinity) - (daysUntil(b.nextBilling) ?? Infinity));
-  const hasAlerts = alerts.length > 0;
+  const notificationCount = alerts.length + budgetAlerts.length;
+  const hasAlerts = notificationCount > 0;
   const nextBill = alerts[0];
   const nextBillDays = nextBill ? daysUntil(nextBill.nextBilling) : null;
 
@@ -278,7 +280,7 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency }) 
                   />
                 )}
                 <span className="relative min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--secondary-container)] text-slate-900 text-[10px] font-bold flex items-center justify-center shadow-[0_0_8px_rgba(0,238,252,0.8)]">
-                  {alerts.length > 9 ? '9+' : alerts.length}
+                  {notificationCount > 9 ? '9+' : notificationCount}
                 </span>
               </span>
             )}
@@ -308,7 +310,7 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency }) 
                     <div className="flex items-center justify-between mb-3 pb-2 border-b border-[var(--outline-variant)]">
                       <div>
                         <h3 className="text-label-md font-bold text-[var(--on-surface)]">Notifications</h3>
-                        {hasAlerts && (
+                        {alerts.length > 0 && (
                           <p className="text-label-sm text-[var(--on-surface-variant)]">
                             {convertedAlerts.length === 0 && missingConversionCount > 0
                               ? `${missingConversionCount} pending FX rate`
@@ -321,14 +323,32 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency }) 
                       </div>
                       {hasAlerts && (
                         <span className="text-label-sm px-2 py-0.5 rounded-full bg-[color-mix(in_srgb,var(--tertiary)_20%,transparent)] text-[var(--tertiary)] font-bold">
-                          {alerts.length} new
+                          {notificationCount} new
                         </span>
                       )}
                     </div>
 
                     {hasAlerts ? (
                       <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
-                        {alerts.slice(0, 4).map((sub, i) => {
+                        {budgetAlerts.slice(0, 2).map((alert) => (
+                          <Link
+                            key={alert.id}
+                            to="/notifications"
+                            onClick={() => setIsOpen(false)}
+                            className={`p-2.5 rounded-xl border flex items-start gap-2.5 transition-colors ${
+                              alert.level === 'over'
+                                ? 'bg-rose-500/10 border-rose-500/25 hover:border-rose-400/50'
+                                : 'bg-amber-400/10 border-amber-400/25 hover:border-amber-300/50'
+                            }`}
+                          >
+                            <AlertTriangle size={14} className={`mt-0.5 shrink-0 ${alert.level === 'over' ? 'text-rose-300' : 'text-amber-300'}`} />
+                            <div className="min-w-0">
+                              <p className="text-label-md font-semibold text-[var(--on-surface)]">{alert.title}</p>
+                              <p className="text-label-sm text-[var(--on-surface-variant)]">{alert.detail}</p>
+                            </div>
+                          </Link>
+                        ))}
+                        {alerts.slice(0, Math.max(1, 4 - Math.min(2, budgetAlerts.length))).map((sub, i) => {
                           const d = daysUntil(sub.nextBilling);
                           return (
                             <motion.div

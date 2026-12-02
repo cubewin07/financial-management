@@ -33,7 +33,8 @@ import {
   getExpensesForPeriod,
   sortExpenses,
 } from './utils/finance';
-import { getTotalSubscriptionBurden, mergeSubscriptionOccurrences } from './utils/subscriptions';
+import { getMonthRecurringBreakdown, getTotalSubscriptionBurden, mergeSubscriptionOccurrences } from './utils/subscriptions';
+import { getBudgetAlerts } from './utils/budgetAlerts';
 import { withConvertedAmounts, withConvertedGoalAmounts } from './utils/exchangeRates';
 import { allocateCarryOverToGoal } from './utils/carryOver';
 import useExchangeRates from './hooks/useExchangeRates';
@@ -241,6 +242,18 @@ function App() {
     return currentSnapshot?.category_limits || snapshots[0]?.category_limits || {};
   }, [categoryLimits, snapshots, currentMonth]);
 
+  const budgetAlerts = useMemo(() => {
+    const monthExpenses = getCurrentMonthExpenses(expenses);
+    return getBudgetAlerts({
+      monthExpenses,
+      allExpenses: expenses,
+      monthlyBudget: effectiveBudget,
+      categoryLimits: currentCategoryLimits,
+      currency: budgetCurrency,
+      ...getMonthRecurringBreakdown(monthExpenses, billingSubscriptions),
+    });
+  }, [expenses, effectiveBudget, currentCategoryLimits, budgetCurrency, billingSubscriptions]);
+
   const selectedExpenseComments = selectedExpense ? getExpenseComments(selectedExpense.id) : [];
   const reviewerMonthComment = getReviewerMonthComment(currentMonth);
 
@@ -339,6 +352,7 @@ function App() {
       onAddExpense={() => setAddExpenseOpen(true)}
       revieweeCandidates={revieweeCandidates}
       unreadFeedbackCount={unreadFeedbackCount}
+      budgetAlerts={budgetAlerts}
     >
       <DatabasePausedBanner />
 
@@ -496,7 +510,7 @@ function App() {
             />
           } />
           <Route path="/notifications" element={
-            <NotificationsPage subscriptions={subscriptions} defaultCurrency={userSettings?.default_currency} />
+            <NotificationsPage subscriptions={subscriptions} defaultCurrency={userSettings?.default_currency} budgetAlerts={budgetAlerts} />
           } />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
