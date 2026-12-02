@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { Compass, Calendar } from 'lucide-react';
 import { formatCurrency, getMonthPace } from '../../utils/finance';
 import { getTotalSubscriptionBurden } from '../../utils/subscriptions';
+import CardHeader from '../ui/CardHeader';
 
 export default function FinancialPaceCard({
   summary = { remaining: 0, totalSpent: 0 },
@@ -60,21 +61,21 @@ export default function FinancialPaceCard({
   return (
     <motion.div
       layout
-      className="glass-card p-4 sm:p-6 flex flex-col justify-start relative overflow-hidden group transition-all duration-300 shadow-[0_0_15px_rgba(208,188,255,0.05)] hover:border-[rgba(255,255,255,0.2)] hover:shadow-[0_0_25px_rgba(0,238,252,0.1)] h-full"
+      className="glass-card p-4 sm:p-6 flex flex-col justify-start relative overflow-hidden h-full"
     >
       <div className="absolute top-0 right-0 w-44 h-44 bg-[var(--secondary)] opacity-10 blur-3xl rounded-full pointer-events-none" />
 
       <div>
         {/* Card Header */}
-        <div className="flex items-center justify-between gap-2 mb-3.5 sm:mb-4">
-          <div className="min-w-0">
-            <h3 className="text-headline-md text-[var(--on-surface)] font-bold tracking-tight truncate">Month Pace & Insights</h3>
-            <p className="text-overline text-[var(--outline)]">At-a-Glance Analytics</p>
-          </div>
-          <span className={`badge-pill border font-semibold px-2.5 py-1 shrink-0 ${paceStatus.color}`}>
+        <CardHeader
+          title="Month Pace & Insights"
+          eyebrow="At-a-glance analytics"
+          aside={
+            <span className={`badge-pill border font-semibold px-2.5 py-1 shrink-0 ${paceStatus.color}`}>
             {paceStatus.label}
           </span>
-        </div>
+          }
+        />
 
         {/* Runway & Month-End Projection (De-duplicated: daily burn & safe limit are in VerdictBlock) */}
         <div className="grid grid-cols-2 gap-2.5 sm:gap-3 mb-3.5 sm:mb-4">

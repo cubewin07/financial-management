@@ -13,6 +13,7 @@ import AddSubscriptionModal from '../components/subscriptions/AddSubscriptionMod
 import EmptyState from '../components/shell/EmptyState';
 import { CustomSelect } from '../components/ui/forms';
 import { Plus, CreditCard, PieChart, CheckCircle2 } from 'lucide-react';
+import PageHeader from '../components/shell/PageHeader';
 
 function SubscriptionsPage({
   subscriptions = [],
@@ -106,32 +107,18 @@ function SubscriptionsPage({
   const isBudgetExceeded = budgetShare !== null && budgetShare > 100;
 
   return (
-    <div className="space-y-5 sm:space-y-8 animate-in fade-in duration-500">
-      <header className="flex flex-col gap-3.5 sm:gap-6 md:flex-row md:items-end md:justify-between">
-        <div>
-          <p className="text-label-md font-extrabold tracking-widest text-[var(--primary)] uppercase mb-1 flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[var(--primary)] shadow-[0_0_8px_var(--primary)]" />
-            Subscriptions
-          </p>
-          <h2 className="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-slate-100">
-            Fixed Obligations
-          </h2>
-          <p className="max-w-xl text-xs sm:text-sm text-slate-400 mt-1 font-medium">
-            Project recurring services so your remaining discretionary budget is clear and accurate.
-          </p>
-        </div>
-
-        <div className="shrink-0">
-          <button
-            type="button"
-            onClick={() => setIsAddModalOpen(true)}
-            className="btn-primary w-full sm:w-auto justify-center min-h-[44px] py-2.5 sm:py-3 px-5 sm:px-6 rounded-2xl flex items-center gap-2 text-xs sm:text-sm font-bold shadow-[0_0_25px_rgba(168,85,247,0.35)] hover:shadow-[0_0_35px_rgba(168,85,247,0.5)] transition-all cursor-pointer"
-          >
+    <div className="space-y-5 sm:space-y-8">
+      <PageHeader
+        eyebrow="Subscriptions"
+        title="Fixed obligations"
+        description="Recurring services, projected forward so your discretionary budget stays accurate."
+        actions={
+          <button type="button" onClick={() => setIsAddModalOpen(true)} className="btn-primary min-h-[44px] px-5 rounded-xl text-sm">
             <Plus className="w-4 h-4" />
             Add subscription
           </button>
-        </div>
-      </header>
+        }
+      />
 
       {/* Top Stat Cards Grid — Compact 2-up + slim status row on < sm, spacious cards on >= sm */}
       <div className="grid gap-2.5 sm:gap-5 grid-cols-2 lg:grid-cols-3">

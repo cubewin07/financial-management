@@ -3,6 +3,7 @@ import { differenceInCalendarDays, startOfDay } from 'date-fns';
 import { Bell, Calendar, CheckCircle2, ArrowRight } from 'lucide-react';
 import { getBillingAmount, getUpcomingBillingAlerts, formatNextBilling } from '../utils/subscriptions';
 import { formatCurrency } from '../utils/finance';
+import PageHeader from '../components/shell/PageHeader';
 
 export default function NotificationsPage({ subscriptions = [], defaultCurrency = 'NZD' }) {
   const resolvedCurrency = defaultCurrency || 'NZD';
@@ -16,22 +17,14 @@ export default function NotificationsPage({ subscriptions = [], defaultCurrency 
   ) / 100;
 
   return (
-    <div className="space-y-5 sm:space-y-8 animate-in fade-in duration-500">
-      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-        <div>
-          <p className="text-label-md text-[var(--primary)] uppercase tracking-wider mb-1 font-bold">
-            Activity Center
-          </p>
-          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[var(--on-surface)]">
-            Notifications
-          </h2>
-          <p className="text-xs sm:text-sm text-[var(--on-surface-variant)] mt-1">
-            Subscription renewals due within 30 days whose reminder window has opened.
-          </p>
-        </div>
-
-        {alerts.length > 0 && (
-          <div className="glass-card px-4 py-2.5 rounded-2xl border border-white/10 flex items-center justify-between sm:justify-end gap-4 shrink-0">
+    <div className="space-y-5 sm:space-y-8">
+      <PageHeader
+        eyebrow="Activity center"
+        title="Notifications"
+        description="Subscription renewals due within 30 days whose reminder window has opened."
+        actions={
+          alerts.length > 0 ? (
+            <div className="glass-card px-4 py-2.5 flex items-center justify-between sm:justify-end gap-4 shrink-0">
             <div>
               <p className="text-[10px] uppercase tracking-wider font-bold text-slate-400">
                 {alerts.length} Upcoming Renewal{alerts.length === 1 ? '' : 's'}
@@ -48,8 +41,9 @@ export default function NotificationsPage({ subscriptions = [], defaultCurrency 
               )}
             </div>
           </div>
-        )}
-      </header>
+          ) : null
+        }
+      />
 
       <div className="space-y-2.5 sm:space-y-4 max-w-3xl">
         {alerts.length > 0 ? (

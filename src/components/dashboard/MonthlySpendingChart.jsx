@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { formatCompactCurrency, formatCurrency, getCategoryColor } from '../../utils/finance';
 import EmptyState from '../shell/EmptyState';
+import CardHeader from '../ui/CardHeader';
 
 export default function MonthlySpendingChart({ data = [], defaultCurrency }) {
   const [selectedIndex, setSelectedIndex] = useState(null);
@@ -12,16 +13,16 @@ export default function MonthlySpendingChart({ data = [], defaultCurrency }) {
   const totalSpent = data.reduce((acc, cat) => acc + (Number(cat.value) || 0), 0);
 
   return (
-    <div className="glass-card p-4 sm:p-6 flex flex-col justify-between relative group transition-all duration-300 shadow-[0_0_15px_rgba(208,188,255,0.05)] hover:border-[rgba(255,255,255,0.2)] hover:shadow-[0_0_25px_rgba(208,188,255,0.1)] h-full">
-      <div className="flex items-center justify-between gap-2 mb-3.5 sm:mb-4">
-        <div className="min-w-0">
-          <h3 className="text-headline-md text-[var(--on-surface)] font-bold tracking-tight truncate">Spending by Category</h3>
-          <p className="text-overline text-[var(--outline)]">Monthly Breakdown</p>
-        </div>
-        <span className="badge-pill bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-[var(--primary)] border border-[color-mix(in_srgb,var(--primary)_20%,transparent)] font-semibold shrink-0">
+    <div className="glass-card p-4 sm:p-6 flex flex-col justify-between relative h-full">
+      <CardHeader
+        title="Spending by Category"
+        eyebrow="Monthly breakdown"
+        aside={
+          <span className="badge-pill bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-[var(--primary)] border border-[color-mix(in_srgb,var(--primary)_20%,transparent)] font-semibold shrink-0">
           {data?.length || 0} Categories
         </span>
-      </div>
+        }
+      />
 
       {hasData ? (
         <div className="flex-1 flex flex-col lg:flex-row gap-3.5 sm:gap-4 items-stretch min-h-0">
