@@ -23,8 +23,8 @@ export default function BalanceHero({
 
   return (
     <div
-      className={`glass-card p-4 sm:p-7 relative overflow-hidden group shadow-[0_0_30px_rgba(208,188,255,0.08)] hover:shadow-[0_0_40px_rgba(208,188,255,0.2)] hover:border-[rgba(255,255,255,0.2)] transition-all duration-300 h-full flex flex-col justify-between text-left ${
-        onClick ? 'cursor-pointer' : ''
+      className={`glass-card p-4 sm:p-7 relative overflow-hidden group h-full flex flex-col justify-between text-left ${
+        onClick ? 'cursor-pointer card-interactive' : ''
       }`}
       onClick={onClick}
     >
