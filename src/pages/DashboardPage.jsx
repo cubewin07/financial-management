@@ -16,11 +16,13 @@ import {
   formatMonthLabel,
   getChartCategoryBreakdown,
   getDailyBurnRate,
+  getForecastInputs,
 } from '../utils/finance';
 import { getMonthRecurringBreakdown } from '../utils/subscriptions';
 
 function DashboardPage({
   effectiveBudget,
+  expenses = [],
   monthlyExpenses = [],
   summary = { remaining: 0, totalSpent: 0 },
   previousCarryOver = 0,
@@ -66,8 +68,11 @@ function DashboardPage({
     [monthlyExpenses]
   );
   const recurring = useMemo(
-    () => getMonthRecurringBreakdown(monthlyExpenses, subscriptions),
-    [monthlyExpenses, subscriptions]
+    () => ({
+      ...getMonthRecurringBreakdown(monthlyExpenses, subscriptions),
+      ...getForecastInputs({ monthExpenses: monthlyExpenses, allExpenses: expenses, monthlyBudget: effectiveBudget }),
+    }),
+    [monthlyExpenses, subscriptions, expenses, effectiveBudget]
   );
 
   if (loading) {

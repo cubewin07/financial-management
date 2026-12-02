@@ -24,6 +24,7 @@ import {
   getPeriodLabel,
   getLocalDateString,
   normalizeCustomRange,
+  getForecastInputs,
 } from '../utils/finance';
 import { getMonthRecurringBreakdown } from '../utils/subscriptions';
 import { CustomSelect, CustomDatePicker } from '../components/ui/forms';
@@ -68,8 +69,18 @@ function SpendingBreakdownPage({
 
   const burnRate = useMemo(() => getDailyBurnRate(expenses, period, customRange), [expenses, period, customRange]);
   const recurring = useMemo(
-    () => (period === 'current-month' ? getMonthRecurringBreakdown(expenses, subscriptions) : null),
-    [expenses, subscriptions, period],
+    () =>
+      period === 'current-month'
+        ? {
+            ...getMonthRecurringBreakdown(expenses, subscriptions),
+            ...getForecastInputs({
+              monthExpenses: expenses,
+              allExpenses: activeAllExpenses,
+              monthlyBudget: (summary.remaining || 0) + (summary.totalSpent || 0),
+            }),
+          }
+        : null,
+    [expenses, subscriptions, period, activeAllExpenses, summary.remaining, summary.totalSpent],
   );
 
   const { actualTrend, projectedTrend, previousMonthTrend } = useMemo(() => {
@@ -174,6 +185,8 @@ function SpendingBreakdownPage({
       now,
       recurringSpent: recurring?.recurringSpent,
       upcomingRecurring: recurring?.upcomingRecurring,
+      oneOffSpent: recurring?.oneOffSpent,
+      historicalDailyAvg: recurring?.historicalDailyAvg ?? null,
     });
     const safeAllowance = pace.safeDailyAllowance;
     const isBurnUnderSafe = effectiveBudget > 0 ? !pace.isPacingOver : true;

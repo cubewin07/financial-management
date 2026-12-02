@@ -8,6 +8,13 @@ import {
   sortTransactions,
   summarizeTransactions,
 } from '../utils/transactionSearch.js';
+import {
+  getForecastConfidence,
+  getForecastInputs,
+  getMonthPace,
+  getOneOffThreshold,
+  roundCurrency,
+} from '../utils/finance.js';
 
 console.log('--- Running power feature tests ---');
 
@@ -41,6 +48,41 @@ const sample = [
   assert.equal(csv[1], '2026-12-01,Countdown groceries,Food,74.30,Expense');
   assert.equal(csv[2], '2026-12-05,Netflix,Subscriptions,24.99,Subscription');
   console.log('✓ CSV export quotes cells, blocks formulas and labels subscriptions');
+}
+
+{
+  const now = new Date(2026, 11, 2, 12);
+  const month = [
+    { id: 1, date: '2026-12-01', amount: 74.3, category: 'Food', note: 'Groceries' },
+    { id: 2, date: '2026-12-02', amount: 126, category: 'Shopping', note: 'Running shoes' },
+    { id: 'sub-exp-1', date: '2026-12-01', amount: 120, category: 'Subscriptions', subscription_id: 1 },
+  ];
+  const history = [
+    ...Array.from({ length: 20 }, (_, i) => ({ id: 100 + i, date: `2026-11-${String(i + 1).padStart(2, '0')}`, amount: 31, category: 'Food' })),
+    { id: 11, date: '2026-11-20', amount: 400, category: 'Shopping', note: 'Monitor' },
+    ...Array.from({ length: 19 }, (_, i) => ({ id: 200 + i, date: `2026-10-${String(i + 1).padStart(2, '0')}`, amount: 31, category: 'Food' })),
+  ];
+  assert.equal(getOneOffThreshold(1800), 90, 'one-offs start at 5% of the budget');
+  assert.equal(getOneOffThreshold(400), 50, 'with a floor of 50');
+  assert.equal(getOneOffThreshold(0), null);
+
+  const inputs = getForecastInputs({ monthExpenses: month, allExpenses: [...month, ...history], monthlyBudget: 1800, now });
+  assert.equal(inputs.oneOffSpent, 126, 'the shoes are a one-off; subscriptions are not');
+  assert.equal(inputs.historyMonths, 2);
+  assert.equal(inputs.historicalDailyAvg, roundCurrency((620 + 589) / (30 + 31)), 'history skips one-offs');
+
+  const naive = getMonthPace({ monthlyBudget: 1800, monthSpent: 200.3, now });
+  const smart = getMonthPace({ monthlyBudget: 1800, monthSpent: 200.3, now, ...inputs });
+  assert.ok(naive.projectedEndSpend > 3000, 'two days of spending times 31 looks alarming');
+  assert.ok(smart.projectedEndSpend < 1800, `with the one-off held out and history blended in, the month looks fine (${smart.projectedEndSpend})`);
+  assert.equal(smart.forecastConfidence, 'medium');
+  assert.equal(getMonthPace({ monthlyBudget: 1800, monthSpent: 200.3, now }).forecastConfidence, 'low');
+  assert.equal(getForecastConfidence(12, null), 'high');
+
+  // Without forecast inputs the projection is unchanged from before.
+  const mid = new Date(2026, 11, 15, 12);
+  assert.equal(getMonthPace({ monthlyBudget: 1000, monthSpent: 300, now: mid }).projectedEndSpend, roundCurrency((300 / 15) * 31));
+  console.log('✓ forecast counts one-offs once and leans on history early in the month');
 }
 
 console.log('All power feature tests passed!');

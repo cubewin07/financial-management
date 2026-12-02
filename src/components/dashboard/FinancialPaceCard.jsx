@@ -24,6 +24,8 @@ export default function FinancialPaceCard({
     now,
     recurringSpent: recurring?.recurringSpent,
     upcomingRecurring: recurring?.upcomingRecurring,
+    oneOffSpent: recurring?.oneOffSpent,
+    historicalDailyAvg: recurring?.historicalDailyAvg ?? null,
   });
 
   const budgetSpentPercent = hasBudget ? Math.round((summary.totalSpent / effectiveBudget) * 100) : 0;

@@ -31,13 +31,29 @@ export default function VerdictBlock({
     projectedEndSpend: rawProjectedEnd,
     remaining: rawRemaining,
     safeDailyAllowance,
+    forecastConfidence,
+    oneOffSpent,
   } = getMonthPace({
     monthlyBudget: effectiveBudget,
     monthSpent: totalSpent,
     now,
     recurringSpent,
     upcomingRecurring,
+    oneOffSpent: recurring?.oneOffSpent,
+    historicalDailyAvg: recurring?.historicalDailyAvg ?? null,
   });
+  const historyMonths = recurring?.historyMonths || 0;
+  const forecastNotes = [];
+  if (effectiveBudget > 0 && forecastConfidence !== 'high') {
+    forecastNotes.push(
+      historyMonths > 0
+        ? `Early estimate, blended with your last ${historyMonths} month${historyMonths === 1 ? '' : 's'}`
+        : `Early estimate from ${currentDay} day${currentDay === 1 ? '' : 's'} of spending`,
+    );
+  }
+  if (oneOffSpent > 0) {
+    forecastNotes.push(`${formatCurrency(oneOffSpent, defaultCurrency)} in one-off purchases counted once`);
+  }
 
   const dailyAvg = roundCurrency(burnRate.dailyAvg ?? rawDailyAvg);
   const projectedEndMonthTotal = roundCurrency(rawProjectedEnd);
@@ -103,7 +119,9 @@ export default function VerdictBlock({
       bannerGradient: 'from-amber-950/50 via-slate-900/80 to-slate-900/90 border-amber-500/40',
       icon: Flame,
       iconColor: 'text-amber-400 bg-amber-500/15 border-amber-500/30',
-      headline: `Pacing ${formatCurrency(variance, defaultCurrency)} Over Budget`,
+      headline: forecastConfidence === 'low'
+        ? `Early read: ${formatCurrency(variance, defaultCurrency)} over pace`
+        : `Pacing ${formatCurrency(variance, defaultCurrency)} Over Budget`,
       actionAdvice: `Cap spending at ${formatCurrency(safeDailyAllowance, defaultCurrency)}/day for the remaining ${daysRemaining} ${dayWord} to land on budget.`,
       allowanceColor: 'text-amber-300',
       allowanceBg: 'bg-amber-500/10 border-amber-500/30',
@@ -143,6 +161,9 @@ export default function VerdictBlock({
               <Sparkles size={14} className="text-purple-400 shrink-0" />
               <span>{statusConfig.actionAdvice}</span>
             </p>
+            {forecastNotes.length > 0 && (
+              <p className="text-[11px] sm:text-xs text-slate-400 mt-1 pl-5">{forecastNotes.join(' · ')}</p>
+            )}
           </div>
         </div>
 
