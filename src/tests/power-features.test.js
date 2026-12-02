@@ -15,6 +15,7 @@ import {
   getOneOffThreshold,
   roundCurrency,
 } from '../utils/finance.js';
+import { buildMerchantMemory, getFrequentMerchants, normalizeMerchant, suggestCategory } from '../utils/merchantMemory.js';
 
 console.log('--- Running power feature tests ---');
 
@@ -83,6 +84,29 @@ const sample = [
   const mid = new Date(2026, 11, 15, 12);
   assert.equal(getMonthPace({ monthlyBudget: 1000, monthSpent: 300, now: mid }).projectedEndSpend, roundCurrency((300 / 15) * 31));
   console.log('✓ forecast counts one-offs once and leans on history early in the month');
+}
+
+{
+  assert.equal(normalizeMerchant('POS 1234 COUNTDOWN PONSONBY NZ'), 'countdown ponsonby');
+  assert.equal(normalizeMerchant('The Coffee Club'), 'coffee club');
+  const memory = buildMerchantMemory([
+    { id: 1, date: '2026-11-01', note: 'Countdown weekly shop', category: 'Groceries' },
+    { id: 2, date: '2026-11-08', note: 'Countdown weekly shop', category: 'Groceries' },
+    { id: 3, date: '2026-11-15', note: 'Countdown weekly shop', category: 'Food' },
+    { id: 4, date: '2026-11-03', note: 'Uber', category: 'Transport' },
+    { id: 5, date: '2026-11-04', note: 'Gift', category: 'Shopping' },
+    { id: 6, date: '2026-11-05', note: 'Gift', category: 'Other' },
+    { id: 'sub-exp-1', date: '2026-11-01', note: 'Netflix', category: 'Subscriptions', subscription_id: 1 },
+  ]);
+  assert.deepEqual(suggestCategory(memory, 'countdown weekly shop'), { category: 'Groceries', count: 3 });
+  assert.deepEqual(suggestCategory(memory, 'Countdown Ponsonby'), { category: 'Groceries', count: 3 }, 'falls back to the first word');
+  assert.equal(suggestCategory(memory, 'Gift'), null, 'split history suggests nothing');
+  assert.equal(suggestCategory(memory, 'Netflix'), null, 'subscriptions are not remembered');
+  assert.equal(suggestCategory(memory, ''), null);
+  assert.deepEqual(getFrequentMerchants(memory).map((m) => m.label), ['Countdown weekly shop', 'Gift'], 'only repeated merchants without a query');
+  assert.deepEqual(getFrequentMerchants(memory, 'ub').map((m) => m.label), ['Uber']);
+  assert.deepEqual(getFrequentMerchants(memory, 'uber'), [], 'an exact match is not offered back');
+  console.log('✓ merchant memory suggests categories and frequent descriptions');
 }
 
 console.log('All power feature tests passed!');

@@ -522,6 +522,7 @@ function App() {
         onAddExpense={handleAddExpense}
         userId={authUserId}
         onReceiptQueued={refreshQueue}
+        pastExpenses={supabaseExpenses}
       />
     </AppShell>
   );
