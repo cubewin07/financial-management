@@ -16,6 +16,7 @@ import {
   roundCurrency,
 } from '../utils/finance.js';
 import { getBudgetAlerts } from '../utils/budgetAlerts.js';
+import { getNetWorthChange, getNetWorthSeries, shouldRecordNetWorth } from '../utils/netWorth.js';
 import { getIncomeForMonth, getIncomeHistory, sortIncomeEntries } from '../utils/incomeLog.js';
 import { describeDue, getPlannedBillsDueThisMonth, sortPlannedBills } from '../utils/plannedBills.js';
 import { buildMerchantMemory, getFrequentMerchants, normalizeMerchant, suggestCategory } from '../utils/merchantMemory.js';
@@ -163,6 +164,26 @@ const sample = [
   assert.deepEqual(history.map((m) => m.difference), [-2400, 40.5, -300]);
   assert.deepEqual(sortIncomeEntries(entries).map((e) => e.id), [3, 2, 1]);
   console.log('✓ income log compares received income with what the budget expects');
+}
+
+{
+  const now = new Date(2026, 11, 10, 12);
+  const snapshots = [
+    { month: '2026-12', net_worth: '60500.00', liquid: '31000' },
+    { month: '2026-10', net_worth: 55000, liquid: 28000 },
+    { month: '2026-11', net_worth: 57200.4, liquid: 29500 },
+  ];
+  const series = getNetWorthSeries(snapshots);
+  assert.deepEqual(series.map((p) => [p.month, p.netWorth]), [['2026-10', 55000], ['2026-11', 57200.4], ['2026-12', 60500]], 'oldest first, numbers parsed');
+  assert.deepEqual(getNetWorthChange(series), { amount: 5500, percent: 10, since: '2026-10' });
+  assert.equal(getNetWorthChange(series.slice(0, 1)), null);
+  const base = { snapshots, liquid: 31000, assetCount: 4, missingConversionCount: 0, now };
+  assert.equal(shouldRecordNetWorth({ ...base, netWorth: 60500 }), false, 'unchanged totals are not rewritten');
+  assert.equal(shouldRecordNetWorth({ ...base, netWorth: 61000 }), true);
+  assert.equal(shouldRecordNetWorth({ ...base, netWorth: 61000, missingConversionCount: 1 }), false, 'skips totals missing a rate');
+  assert.equal(shouldRecordNetWorth({ ...base, snapshots: [], netWorth: 1000 }), true, 'first reading of the month');
+  assert.equal(shouldRecordNetWorth({ ...base, assetCount: 0, netWorth: 0 }), false);
+  console.log('✓ net worth history keeps one reading per month');
 }
 
 console.log('All power feature tests passed!');
