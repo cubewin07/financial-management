@@ -1,4 +1,4 @@
-import { LayoutDashboard, CreditCard, PieChart, TrendingUp, Target, Sliders, LogOut, Wallet, Plus, Users } from 'lucide-react';
+import { LayoutDashboard, CreditCard, PieChart, TrendingUp, Target, Sliders, LogOut, Wallet, Plus, Users, ListFilter } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { supabase } from '../../lib/supabaseClient';
@@ -26,6 +26,7 @@ export default function Sidebar({
       label: 'Overview',
       items: [
         { name: 'Dashboard', path: '/', icon: LayoutDashboard },
+        { name: 'Transactions', path: '/transactions', icon: ListFilter },
         { name: 'Spending Breakdown', path: '/breakdown', icon: PieChart },
         { name: 'Subscriptions', path: '/subscriptions', icon: CreditCard },
       ],

@@ -20,6 +20,7 @@ const SavingsGoalsPage = lazy(() => import('./pages/SavingsGoalsPage'));
 const BudgetSettingsPage = lazy(() => import('./pages/BudgetSettingsPage'));
 const InvestmentsPage = lazy(() => import('./pages/InvestmentsPage'));
 const NotificationsPage = lazy(() => import('./pages/NotificationsPage'));
+const TransactionsPage = lazy(() => import('./pages/TransactionsPage'));
 const ReviewerHubPage = lazy(() => import('./pages/ReviewerHubPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
@@ -415,6 +416,14 @@ function App() {
                 dismissReceipt,
                 dismissFailedReceipt,
               }}
+            />
+          } />
+          <Route path="/transactions" element={
+            <TransactionsPage
+              expenses={expenses}
+              defaultCurrency={budgetCurrency}
+              commentCounts={commentCounts}
+              onOpenComments={(expense) => setSelectedExpense(expense)}
             />
           } />
           <Route path="/subscriptions" element={
