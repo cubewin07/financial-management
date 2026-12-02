@@ -16,6 +16,7 @@ import {
   roundCurrency,
 } from '../utils/finance.js';
 import { getBudgetAlerts } from '../utils/budgetAlerts.js';
+import { buildMonthReport, formatMonthReportSummary, getReportMonths } from '../utils/monthReport.js';
 import { getNetWorthChange, getNetWorthSeries, shouldRecordNetWorth } from '../utils/netWorth.js';
 import { getIncomeForMonth, getIncomeHistory, sortIncomeEntries } from '../utils/incomeLog.js';
 import { describeDue, getPlannedBillsDueThisMonth, sortPlannedBills } from '../utils/plannedBills.js';
@@ -184,6 +185,40 @@ const sample = [
   assert.equal(shouldRecordNetWorth({ ...base, snapshots: [], netWorth: 1000 }), true, 'first reading of the month');
   assert.equal(shouldRecordNetWorth({ ...base, assetCount: 0, netWorth: 0 }), false);
   console.log('✓ net worth history keeps one reading per month');
+}
+
+{
+  const expenses = [
+    { id: 1, date: '2026-10-04', amount: 80, category: 'Food', note: 'Groceries' },
+    { id: 2, date: '2026-11-02', amount: 120, category: 'Food', note: 'Groceries' },
+    { id: 3, date: '2026-11-09', amount: 260, category: 'Shopping', note: 'Jacket' },
+    { id: 4, date: '2026-11-20', amount: 45, category: 'Transport', note: 'Fuel' },
+    { id: 'sub-exp-1', date: '2026-11-05', amount: 400, category: 'Subscriptions', note: 'Gym', subscription_id: 1 },
+  ];
+  assert.deepEqual(getReportMonths(expenses, '2026-12'), ['2026-12', '2026-11', '2026-10']);
+  const report = buildMonthReport({
+    month: '2026-11',
+    expenses,
+    budget: 800,
+    categoryLimits: { shopping: 200, Food: 300 },
+    incomeEntries: [{ amount: 1000, received_on: '2026-11-15' }],
+    expectedIncome: 1200,
+    netWorthSnapshots: [{ month: '2026-10', net_worth: 50000 }, { month: '2026-11', net_worth: 51250 }],
+  });
+  assert.equal(report.spent, 825);
+  assert.equal(report.remaining, -25);
+  assert.equal(report.previousSpent, 80);
+  assert.equal(report.recurringSpent, 400);
+  assert.deepEqual(report.categories.map((c) => c.name), ['Subscriptions', 'Shopping', 'Food', 'Transport'], 'largest first');
+  assert.deepEqual(report.overLimit.map((c) => c.name), ['Shopping'], 'limits match regardless of case');
+  assert.equal(report.categories.find((c) => c.name === 'Food').change, 40);
+  assert.deepEqual(report.biggest.map((e) => e.id), [3, 2, 4], 'subscriptions are left out of biggest purchases');
+  assert.deepEqual(report.income, { received: 1000, expected: 1200, kept: 175 });
+  assert.deepEqual(report.netWorth, { value: 51250, change: 1250 });
+  const summary = formatMonthReportSummary(report, 'NZD');
+  assert.match(summary, /^November 2026 report\nSpent \$825\.00 of \$800\.00, \$25\.00 over budget\./);
+  assert.match(summary, /Over limit: Shopping \(\$260\.00 of \$200\.00\)/);
+  console.log('✓ month report sums the month against its budget, limits, income and net worth');
 }
 
 console.log('All power feature tests passed!');

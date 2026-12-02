@@ -17,6 +17,7 @@ import {
   Users,
   ListFilter,
   AlertTriangle,
+  FileText,
 } from 'lucide-react';
 import { getBillingAmount, getUpcomingBillingAlerts, formatNextBilling } from '../../utils/subscriptions';
 import { formatCurrency, formatMonthLabel } from '../../utils/finance';
@@ -107,6 +108,7 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, bu
     '/subscriptions': { title: 'Subscriptions', icon: Repeat, subtitle: 'Recurring payments at a glance' },
     '/transactions': { title: 'Transactions', icon: ListFilter, subtitle: 'Search and export your history' },
     '/breakdown': { title: 'Spending Breakdown', icon: PieChart, subtitle: 'Where your money is going' },
+    '/report': { title: 'Month Report', icon: FileText, subtitle: 'Close out the month' },
     '/investments': { title: 'Investments', icon: TrendingUp, subtitle: 'Track how your portfolio is growing' },
     '/savings': { title: 'Savings Goals', icon: PiggyBank, subtitle: 'Progress toward what matters' },
     '/settings': { title: 'Budget Settings', icon: Settings, subtitle: 'Budgets and preferences' },

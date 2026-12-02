@@ -21,6 +21,7 @@ const BudgetSettingsPage = lazy(() => import('./pages/BudgetSettingsPage'));
 const InvestmentsPage = lazy(() => import('./pages/InvestmentsPage'));
 const NotificationsPage = lazy(() => import('./pages/NotificationsPage'));
 const TransactionsPage = lazy(() => import('./pages/TransactionsPage'));
+const MonthReportPage = lazy(() => import('./pages/MonthReportPage'));
 const ReviewerHubPage = lazy(() => import('./pages/ReviewerHubPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
@@ -182,6 +183,7 @@ function App() {
     getExpenseComments,
     addCommentToExpense,
     getReviewerMonthComment,
+    saveReviewerMonthComment,
     error: commentsError,
   } = useComments({
     userId: authUserId,
@@ -457,6 +459,21 @@ function App() {
               defaultCurrency={budgetCurrency}
               commentCounts={commentCounts}
               onOpenComments={(expense) => setSelectedExpense(expense)}
+            />
+          } />
+          <Route path="/report" element={
+            <MonthReportPage
+              expenses={expenses}
+              snapshots={snapshots}
+              currentMonth={currentMonth}
+              effectiveBudget={effectiveBudget}
+              monthlyBudget={monthlyBudget}
+              categoryLimits={currentCategoryLimits}
+              incomeEntries={incomeLog.rows}
+              userId={authUserId}
+              defaultCurrency={budgetCurrency}
+              canShare={myReviewers.length > 0}
+              onShare={(month, body) => saveReviewerMonthComment(month, body, 'owner')}
             />
           } />
           <Route path="/subscriptions" element={
