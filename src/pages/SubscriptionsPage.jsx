@@ -14,6 +14,7 @@ import EmptyState from '../components/shell/EmptyState';
 import { CustomSelect } from '../components/ui/forms';
 import { Plus, CreditCard, PieChart, CheckCircle2 } from 'lucide-react';
 import PageHeader from '../components/shell/PageHeader';
+import PlannedBillsSection from '../components/subscriptions/PlannedBillsSection';
 
 function SubscriptionsPage({
   subscriptions = [],
@@ -24,6 +25,11 @@ function SubscriptionsPage({
   onUpdateSubscription,
   onRemoveSubscription,
   defaultCurrency = 'NZD',
+  plannedBills = [],
+  plannedBillsError = null,
+  onAddPlannedBill,
+  onPayPlannedBill,
+  onRemovePlannedBill,
 }) {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [selectedSubscriptionId, setSelectedSubscriptionId] = useState(null);
@@ -309,6 +315,17 @@ function SubscriptionsPage({
           </p>
         )}
       </section>
+
+      {onAddPlannedBill && (
+        <PlannedBillsSection
+          bills={plannedBills}
+          error={plannedBillsError}
+          onAdd={onAddPlannedBill}
+          onPay={onPayPlannedBill}
+          onRemove={onRemovePlannedBill}
+          defaultCurrency={resolvedCurrency}
+        />
+      )}
 
       <AnimatePresence>
         {isAddModalOpen && (

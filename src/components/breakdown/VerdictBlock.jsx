@@ -273,7 +273,7 @@ export default function VerdictBlock({
               <span className="font-semibold text-slate-200">Trajectory Calculation:</span>{' '}
               {hasRecurring ? (
                 <>
-                  With <strong className="text-white">{formatCurrency(recurringSpent + upcomingRecurring, defaultCurrency)}</strong> in recurring bills and{' '}
+                  With <strong className="text-white">{formatCurrency(recurringSpent + upcomingRecurring, defaultCurrency)}</strong> in bills and{' '}
                   <strong className="text-white">{formatCurrency(flexDailyAvg, defaultCurrency)}/day</strong> of other spending, you are projected to reach{' '}
                 </>
               ) : (

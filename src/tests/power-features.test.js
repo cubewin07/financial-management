@@ -16,6 +16,7 @@ import {
   roundCurrency,
 } from '../utils/finance.js';
 import { getBudgetAlerts } from '../utils/budgetAlerts.js';
+import { describeDue, getPlannedBillsDueThisMonth, sortPlannedBills } from '../utils/plannedBills.js';
 import { buildMerchantMemory, getFrequentMerchants, normalizeMerchant, suggestCategory } from '../utils/merchantMemory.js';
 
 console.log('--- Running power feature tests ---');
@@ -131,6 +132,21 @@ const sample = [
   const over = getBudgetAlerts({ monthExpenses: month, monthlyBudget: 400, currency: 'NZD', now })[0];
   assert.match(over.detail, /\$450\.00 of \$400\.00, \$50\.00 over/);
   console.log('✓ budget alerts flag spent budgets, category limits and an over-budget pace');
+}
+
+{
+  const now = new Date(2026, 11, 10, 12);
+  const bills = [
+    { id: 1, name: 'Car rego', amount: 104.5, due_date: '2026-12-20' },
+    { id: 2, name: 'Dentist', amount: 180, due_date: '2026-12-08' },
+    { id: 3, name: 'Insurance', amount: 420, due_date: '2027-01-15' },
+  ];
+  assert.deepEqual(sortPlannedBills(bills, now).map((b) => [b.id, b.daysUntil]), [[2, -2], [1, 10], [3, 36]]);
+  assert.deepEqual(getPlannedBillsDueThisMonth(bills, now), { count: 2, total: 284.5 }, 'overdue and later-this-month bills count; next month does not');
+  assert.equal(describeDue(-2), '2 days overdue');
+  assert.equal(describeDue(0), 'Due today');
+  assert.equal(describeDue(10), 'Due in 10 days');
+  console.log('✓ planned bills sort by due date and count toward this month');
 }
 
 console.log('All power feature tests passed!');
