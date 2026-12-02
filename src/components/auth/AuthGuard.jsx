@@ -57,7 +57,7 @@ function OfflineScreen({ onRetry }) {
           type="button"
           onClick={handleRetry}
           disabled={isRetrying}
-          className="w-full py-3.5 px-5 rounded-2xl font-bold bg-purple-600 hover:bg-purple-500 active:scale-95 text-white transition-all shadow-[0_0_25px_rgba(168,85,247,0.35)] flex items-center justify-center gap-2 disabled:opacity-60"
+          className="btn-primary w-full py-3.5 px-5 rounded-2xl gap-2"
         >
           <RefreshCw className={`h-4 w-4 ${isRetrying ? 'animate-spin' : ''}`} />
           <span>{isRetrying ? 'Checking…' : 'Try Again'}</span>

@@ -369,7 +369,7 @@ export default function CategoryAnalysisTable({
                       </td>
 
                       {/* Current Spend */}
-                      <td className="py-3 px-2 text-right font-mono font-bold text-slate-100">
+                      <td className="py-3 px-2 text-right tabular-nums font-bold text-slate-100">
                         {currentFormatted}
                       </td>
 
@@ -401,7 +401,7 @@ export default function CategoryAnalysisTable({
 
                       {/* Previous Period & Raw Change */}
                       {hasComparison && (
-                        <td className="py-3 px-2 text-right font-mono font-medium">
+                        <td className="py-3 px-2 text-right tabular-nums font-medium">
                           <div className="text-[11px] text-slate-400">{prevFormatted}</div>
                           <div className="text-[10px]">
                             {isIncrease && (
