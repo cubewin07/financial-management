@@ -13,6 +13,7 @@ export default function AdviceSheet({
   suggestedNote,
   disabled,
   name,
+  monthKey = '',
 }) {
   const reduceMotion = useReducedMotion();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -135,6 +136,7 @@ export default function AdviceSheet({
                 suggestedNote={suggestedNote}
                 disabled={isBusy}
                 name={name}
+                monthKey={monthKey}
               />
             </div>
           </motion.div>

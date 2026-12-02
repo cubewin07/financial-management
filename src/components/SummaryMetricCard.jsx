@@ -172,8 +172,8 @@ export default function SummaryMetricCard({
       <div className={`absolute -top-6 -right-6 w-32 h-32 ${theme.glow} opacity-20 group-hover:opacity-100 blur-2xl pointer-events-none rounded-full transition-opacity duration-300`} />
 
       {/* Top Header Row */}
-      <div className="flex items-center justify-between gap-1.5">
-        <span className={`font-bold tracking-wider uppercase truncate ${featured ? 'text-xs text-slate-300' : 'text-[11px] text-slate-400'}`}>
+      <div className="flex items-start justify-between gap-1.5">
+        <span className={`font-bold tracking-wider uppercase min-w-0 leading-tight ${featured ? 'text-[11px] sm:text-xs text-slate-300' : 'text-[10px] sm:text-[11px] text-slate-400'}`}>
           {label}
         </span>
         {circularGauge ? (
@@ -193,7 +193,7 @@ export default function SummaryMetricCard({
 
       {/* Main Value Display */}
       <div className="my-1 min-w-0">
-        <p className={`font-black text-slate-100 tracking-tight tabular-nums break-words ${featured ? 'text-lg sm:text-3xl lg:text-4xl' : 'text-base sm:text-2xl'}`}>
+        <p className={`font-black text-slate-100 tracking-tight tabular-nums leading-tight ${featured ? 'text-base sm:text-3xl lg:text-4xl' : 'text-sm sm:text-2xl'}`}>
           {value}
         </p>
       </div>
@@ -226,7 +226,7 @@ export default function SummaryMetricCard({
           </span>
         )}
         {hint && (
-          <span className="text-[10px] sm:text-[11px] text-slate-400 font-medium truncate max-w-full">
+          <span className="text-[10px] sm:text-[11px] text-slate-400 font-medium leading-snug max-w-full">
             {hint}
           </span>
         )}

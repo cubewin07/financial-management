@@ -526,18 +526,18 @@ export default function NotFoundPage() {
   return (
     <div
       ref={wrapRef}
-      className="relative flex-1 -mt-4 sm:-mt-6 lg:-mt-10 -mx-4 sm:-mx-6 lg:-mx-10 -mb-24 sm:-mb-24 lg:-mb-10 min-h-[calc(100vh-4rem)] flex flex-col items-center justify-center p-4 pb-28 sm:p-6 sm:pb-28 lg:p-6 overflow-hidden z-10"
+      className="relative flex-1 -mt-4 sm:-mt-6 lg:-mt-10 -mx-4 sm:-mx-6 lg:-mx-10 -mb-24 sm:-mb-24 lg:-mb-10 min-h-[calc(100dvh-4rem)] flex flex-col items-center justify-center p-4 pb-28 sm:p-6 sm:pb-28 lg:p-6 overflow-hidden"
     >
       <StarField mouse={mouse} warpRef={warpRef} reduce={reduce} />
 
       {/* drifting ambient glows */}
       <motion.div
-        className="fixed top-10 right-[10%] w-96 h-96 bg-[var(--primary)]/15 rounded-full blur-[100px] pointer-events-none z-0"
+        className="fixed top-10 right-[10%] w-96 h-96 bg-[color-mix(in_srgb,var(--primary)_15%,transparent)] rounded-full blur-[100px] pointer-events-none z-0"
         animate={reduce ? undefined : { x: [0, -40, 0], y: [0, 30, 0] }}
         transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
       />
       <motion.div
-        className="fixed bottom-10 left-[10%] w-96 h-96 bg-[var(--secondary)]/15 rounded-full blur-[100px] pointer-events-none z-0"
+        className="fixed bottom-10 left-[10%] w-96 h-96 bg-[color-mix(in_srgb,var(--secondary)_15%,transparent)] rounded-full blur-[100px] pointer-events-none z-0"
         animate={reduce ? undefined : { x: [0, 40, 0], y: [0, -30, 0] }}
         transition={{ duration: 17, repeat: Infinity, ease: 'easeInOut' }}
       />
@@ -551,7 +551,7 @@ export default function NotFoundPage() {
         }
         transition={warping ? { duration: 1, ease: 'easeIn' } : { duration: 0.5, ease: 'easeOut' }}
         style={reduce ? undefined : { rotateX, rotateY, transformPerspective: 900 }}
-        className="glass-card relative z-10 max-w-md w-full p-5 sm:p-8 text-center flex flex-col items-center overflow-hidden rounded-3xl border border-[var(--outline-variant)]/60 shadow-2xl"
+        className="glass-card relative z-10 max-w-md w-full p-5 sm:p-8 text-center flex flex-col items-center overflow-hidden rounded-3xl border border-[color-mix(in_srgb,var(--outline-variant)_60%,transparent)] shadow-2xl"
       >
         {/* 4 [compass] 4 */}
         <div className="flex items-center justify-center gap-2 sm:gap-4 mb-5">
@@ -572,7 +572,7 @@ export default function NotFoundPage() {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5 }}
-          className="text-xs uppercase font-mono tracking-widest px-3 py-1 rounded-full bg-[var(--primary)]/10 text-[var(--primary)] border border-[var(--primary)]/20 font-bold mb-3"
+          className="text-xs uppercase font-mono tracking-widest px-3 py-1 rounded-full bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-[var(--primary)] border border-[color-mix(in_srgb,var(--primary)_20%,transparent)] font-bold mb-3"
         >
           {found ? 'Signal found' : 'Signal lost'}
         </motion.span>
@@ -604,7 +604,7 @@ export default function NotFoundPage() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.8 }}
-          className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-lg bg-black/30 border border-white/10 text-xs font-mono text-slate-300 mb-4 max-w-full truncate cursor-pointer hover:border-[var(--primary)]/40 transition-colors"
+          className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-lg bg-black/30 border border-white/10 text-xs font-mono text-slate-300 mb-4 max-w-full truncate cursor-pointer hover:border-[color-mix(in_srgb,var(--primary)_40%,transparent)] transition-colors"
         >
           {scrambledPath}
         </motion.button>
@@ -659,7 +659,7 @@ export default function NotFoundPage() {
               <Link
                 key={s.route}
                 to={s.route}
-                className="min-h-[44px] sm:min-h-[36px] inline-flex items-center text-xs font-mono px-3 py-1.5 rounded-full border border-[var(--tertiary)]/40 text-[var(--tertiary)] bg-[var(--tertiary)]/10 hover:bg-[var(--tertiary)]/20 transition-colors"
+                className="min-h-[44px] sm:min-h-[36px] inline-flex items-center text-xs font-mono px-3 py-1.5 rounded-full border border-[color-mix(in_srgb,var(--tertiary)_40%,transparent)] text-[var(--tertiary)] bg-[color-mix(in_srgb,var(--tertiary)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--tertiary)_20%,transparent)] transition-colors"
               >
                 {s.route} · {Math.round(s.score * 100)}%
               </Link>
@@ -711,7 +711,7 @@ export default function NotFoundPage() {
       <AnimatePresence>
         {warping && (
           <motion.div
-            className="fixed inset-0 z-50 bg-[var(--primary)] pointer-events-none"
+            className="fixed inset-0 z-[200] bg-[var(--primary)] pointer-events-none"
             initial={{ opacity: 0 }}
             animate={{ opacity: [0, 0, 0.9] }}
             transition={{ duration: 1.2, times: [0, 0.6, 1] }}

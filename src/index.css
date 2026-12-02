@@ -4,6 +4,12 @@
 @tailwind components;
 @tailwind utilities;
 
+/* viewport-fit=cover draws under the notch, so keep landscape content clear of it */
+#root {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
 :root {
   color-scheme: dark;
   --bg-app: var(--background);
@@ -87,12 +93,14 @@ textarea {
   font: inherit;
 }
 
-/* iOS Safari zooms the page when a focused field is under 16px. */
-@supports (-webkit-touch-callout: none) {
-  input,
-  select,
-  textarea {
-    font-size: 16px !important;
+/* iOS Safari zooms the page when a focused field is under 16px on phone screens. */
+@media (max-width: 639px) {
+  @supports (-webkit-touch-callout: none) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
   }
 }
 

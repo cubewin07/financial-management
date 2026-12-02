@@ -51,7 +51,13 @@ export function analyzeSupabaseError(errorOrResponse) {
     };
   }
 
-  const status = errorOrResponse.status || (errorOrResponse.response && errorOrResponse.response.status);
+  const rawStatus =
+    errorOrResponse?.status ??
+    errorOrResponse?.code ??
+    errorOrResponse?.response?.status ??
+    errorOrResponse?.response?.code;
+  const parsedStatus = rawStatus !== undefined && rawStatus !== null && rawStatus !== '' ? Number(rawStatus) : NaN;
+  const status = Number.isFinite(parsedStatus) ? parsedStatus : undefined;
   let rawMessage = '';
   try {
     rawMessage = (
@@ -512,8 +518,8 @@ export function createCircuitBreakerFetch(baseFetch = globalThis.fetch, options 
       ]);
       clearTimeout(timeoutId);
 
-      // 3. Inspect 503 / 504 status codes
-      if (response.status === 503 || response.status === 504) {
+      // 3. Inspect 5xx server / gateway / paused status codes
+      if (response.status >= 500) {
         try {
           const clone = response.clone();
           const text = await clone.text();

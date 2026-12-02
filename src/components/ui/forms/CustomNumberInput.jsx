@@ -95,7 +95,7 @@ export function CustomNumberInput({
             }
             userOnWheel?.(e);
           }}
-          className={`flex-1 min-w-0 h-full bg-transparent no-spinners ${
+          className={`flex-1 min-w-[3.5rem] h-full bg-transparent no-spinners ${
             resolvedPrefix ? 'pl-0.5' : 'pl-3.5'
           } ${!disabled && showStepper ? 'pr-1.5' : 'pr-3'} text-base sm:text-sm font-medium text-slate-100 placeholder-slate-500 focus:outline-none disabled:cursor-not-allowed`}
           {...inputProps}

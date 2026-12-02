@@ -29,6 +29,8 @@ export default function FilterBar({
     onChange({ ...state, searchQuery: query });
   };
 
+  const hasActiveSearch = Boolean(searchQuery.trim());
+
   const clearSearch = () => {
     onChange({ ...state, searchQuery: '' });
     setMobileSearchOpen(false);
@@ -54,7 +56,7 @@ export default function FilterBar({
               onKeyDown={(e) => {
                 if (e.key === 'Escape') {
                   e.stopPropagation();
-                  setMobileSearchOpen(false);
+                  clearSearch();
                 }
               }}
               className={`w-full h-11 pl-9 pr-11 rounded-full bg-white/[0.08] border border-white/10 text-base sm:text-xs text-white placeholder-slate-400 ${FOCUS}`}
@@ -85,10 +87,20 @@ export default function FilterBar({
           <button
             type="button"
             onClick={() => setMobileSearchOpen(true)}
-            aria-label="Open search"
-            className={`lg:hidden flex items-center justify-center w-11 h-11 rounded-full bg-white/[0.06] border border-white/[0.08] text-slate-300 hover:text-white shrink-0 ${FOCUS}`}
+            aria-label={hasActiveSearch ? `Open search (active: ${searchQuery.trim()})` : 'Open search'}
+            className={`relative lg:hidden flex items-center justify-center w-11 h-11 rounded-full border shrink-0 transition-colors ${FOCUS} ${
+              hasActiveSearch
+                ? 'bg-cyan-500/20 border-cyan-400/70 text-cyan-300'
+                : 'bg-white/[0.06] border-white/[0.08] text-slate-300 hover:text-white'
+            }`}
           >
             <Search size={15} />
+            {hasActiveSearch && (
+              <span
+                aria-hidden="true"
+                className="absolute top-2 right-2 w-2 h-2 rounded-full bg-cyan-400"
+              />
+            )}
           </button>
 
           {/* Horizontal chip scroller */}

@@ -16,10 +16,11 @@ function sortByCreatedAt(comments = []) {
 
 function toExpenseCommentMap(rows = []) {
   return rows.reduce((commentMap, row) => {
-    const expenseId = row.expense_id;
+    const { expenses: _joinedExpense, ...cleanRow } = row;
+    const expenseId = cleanRow.expense_id;
     return {
       ...commentMap,
-      [expenseId]: sortByCreatedAt([...(commentMap[expenseId] || []), row]),
+      [expenseId]: sortByCreatedAt([...(commentMap[expenseId] || []), cleanRow]),
     };
   }, {});
 }
@@ -58,52 +59,32 @@ function useComments({ userId = 'local-owner' } = {}) {
     }
 
     try {
-      const { data: userExpenses, error: expenseQueryError } = await supabase
-        .from('expenses')
-        .select('id')
-        .eq('user_id', targetUserId);
+      let nextError = '';
+
+      let { data: expenseCommentRows, error: expenseCommentsError } = await supabase
+        .from('expense_comments')
+        .select('id,expense_id,author_role,author_user_id,author_email,body,created_at,expenses!inner(user_id)')
+        .eq('expenses.user_id', targetUserId)
+        .order('created_at', { ascending: true });
+
+      if (isMissingAuthorColumn(expenseCommentsError)) {
+        const fallback = await supabase
+          .from('expense_comments')
+          .select('id,expense_id,author_role,body,created_at,expenses!inner(user_id)')
+          .eq('expenses.user_id', targetUserId)
+          .order('created_at', { ascending: true });
+        expenseCommentRows = fallback.data;
+        expenseCommentsError = fallback.error;
+      }
 
       if (activeUserRef.current !== targetUserId || reqId !== requestIdRef.current) {
         return;
       }
 
-      if (expenseQueryError) {
-        setCommentsError(expenseQueryError.message);
-        return;
-      }
-
-      let nextError = '';
-
-      const expenseIds = (userExpenses || []).map((expense) => expense.id);
-
-      if (expenseIds.length === 0) {
-        setExpenseComments({});
+      if (expenseCommentsError) {
+        nextError = expenseCommentsError.message;
       } else {
-        let { data: expenseCommentRows, error: expenseCommentsError } = await supabase
-          .from('expense_comments')
-          .select('id,expense_id,author_role,author_user_id,author_email,body,created_at')
-          .in('expense_id', expenseIds)
-          .order('created_at', { ascending: true });
-
-        if (isMissingAuthorColumn(expenseCommentsError)) {
-          const fallback = await supabase
-            .from('expense_comments')
-            .select('id,expense_id,author_role,body,created_at')
-            .in('expense_id', expenseIds)
-            .order('created_at', { ascending: true });
-          expenseCommentRows = fallback.data;
-          expenseCommentsError = fallback.error;
-        }
-
-        if (activeUserRef.current !== targetUserId || reqId !== requestIdRef.current) {
-          return;
-        }
-
-        if (expenseCommentsError) {
-          nextError = expenseCommentsError.message;
-        } else {
-          setExpenseComments(toExpenseCommentMap(expenseCommentRows || []));
-        }
+        setExpenseComments(toExpenseCommentMap(expenseCommentRows || []));
       }
 
       let { data: monthCommentRows, error: monthCommentsError } = await supabase
@@ -183,6 +164,8 @@ function useComments({ userId = 'local-owner' } = {}) {
       return;
     }
 
+    requestIdRef.current += 1;
+
     let { data, error } = await supabase
       .from('expense_comments')
       .insert({
@@ -213,6 +196,8 @@ function useComments({ userId = 'local-owner' } = {}) {
       throw error;
     }
 
+    requestIdRef.current += 1;
+
     setExpenseComments((current) => ({
       ...current,
       [expenseId]: sortByCreatedAt([...(current[expenseId] || []), data]),
@@ -237,6 +222,8 @@ function useComments({ userId = 'local-owner' } = {}) {
     if (!trimmedBody || !month || !targetUserId) {
       return;
     }
+
+    requestIdRef.current += 1;
 
     let { data, error } = await supabase
       .from('month_comments')
@@ -270,6 +257,8 @@ function useComments({ userId = 'local-owner' } = {}) {
       throw error;
     }
 
+    requestIdRef.current += 1;
+
     setMonthComments((current) => ({
       ...current,
       [month]: sortByCreatedAt([...(current[month] || []), data]),
@@ -286,6 +275,7 @@ function useComments({ userId = 'local-owner' } = {}) {
     getMonthComments,
     getReviewerMonthComment,
     saveReviewerMonthComment,
+    refreshComments: loadComments,
     error: commentsError,
   };
 }

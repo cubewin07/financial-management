@@ -26,10 +26,12 @@ export default function ReviewerManager({
 
   const [reviewerEmail, setReviewerEmail] = useState('');
   const [isAddingReviewer, setIsAddingReviewer] = useState(false);
+  const [removingId, setRemovingId] = useState(null);
   const [reviewerError, setReviewerError] = useState('');
   const [reviewerSuccess, setReviewerSuccess] = useState('');
   const [showInviteForm, setShowInviteForm] = useState(myReviewers.length === 0);
   const successTimerRef = useRef(null);
+  const removingIdRef = useRef(null);
 
   useEffect(() => () => {
     if (successTimerRef.current) clearTimeout(successTimerRef.current);
@@ -80,19 +82,22 @@ export default function ReviewerManager({
   };
 
   const handleRemoveClick = async (memberUserId, email) => {
-    const isConfirmed = await confirm({
-      title: 'Revoke Reviewer Access',
-      message: `Are you sure you want to remove ${email} as a reviewer? They will no longer be able to view your financial reports.`,
-      description: 'You can re-invite them at any time.',
-      confirmText: 'Revoke Access',
-      cancelText: 'Cancel',
-      variant: 'danger',
-    });
+    if (removingIdRef.current) return;
+    removingIdRef.current = memberUserId;
+    try {
+      const isConfirmed = await confirm({
+        title: 'Revoke Reviewer Access',
+        message: `Are you sure you want to remove ${email} as a reviewer? They will no longer be able to view your financial reports.`,
+        description: 'You can re-invite them at any time.',
+        confirmText: 'Revoke Access',
+        cancelText: 'Cancel',
+        variant: 'danger',
+      });
 
-    if (isConfirmed && onRemoveReviewer) {
-      setReviewerError('');
-      setReviewerSuccess('');
-      try {
+      if (isConfirmed && onRemoveReviewer) {
+        setRemovingId(memberUserId);
+        setReviewerError('');
+        setReviewerSuccess('');
         const res = await onRemoveReviewer(memberUserId);
         if (res && !res.success) {
           setReviewerError(res.message || 'Failed to remove reviewer.');
@@ -100,9 +105,12 @@ export default function ReviewerManager({
           setReviewerSuccess('Reviewer access revoked.');
           scheduleClearSuccess(3000);
         }
-      } catch (err) {
-        setReviewerError(err?.message || 'Error revoking access.');
       }
+    } catch (err) {
+      setReviewerError(err?.message || 'Error revoking access.');
+    } finally {
+      removingIdRef.current = null;
+      setRemovingId(null);
     }
   };
 
@@ -136,7 +144,7 @@ export default function ReviewerManager({
 
       {/* Collapsible Privacy Details */}
       <details className="group rounded-2xl bg-black/30 border border-white/[0.04] p-3 text-xs transition-all">
-        <summary className="flex items-center justify-between cursor-pointer font-bold text-slate-300 select-none py-0.5">
+        <summary className="min-h-[44px] sm:min-h-0 flex items-center justify-between cursor-pointer font-bold text-slate-300 select-none py-0.5">
           <span className="flex items-center gap-1.5 text-slate-400 group-hover:text-slate-200">
             <Eye size={14} className="text-cyan-400" />
             <span>Privacy breakdown: What reviewers see</span>
@@ -174,6 +182,7 @@ export default function ReviewerManager({
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
+            noValidate
             onSubmit={handleAddSubmit}
             className="space-y-3 overflow-hidden pt-1 px-1 -mx-1 pb-1 -mb-1"
           >
@@ -213,6 +222,7 @@ export default function ReviewerManager({
       <AnimatePresence>
         {reviewerError && (
           <motion.div
+            role="alert"
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
@@ -225,6 +235,7 @@ export default function ReviewerManager({
 
         {reviewerSuccess && (
           <motion.div
+            role="status"
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
@@ -276,10 +287,11 @@ export default function ReviewerManager({
 
                   <button
                     type="button"
+                    disabled={Boolean(removingId)}
                     onClick={() => handleRemoveClick(rev.member_user_id, rev.member_email)}
                     title="Revoke reviewer access"
                     aria-label={`Revoke access for ${rev.member_email}`}
-                    className={`w-11 h-11 rounded-xl flex items-center justify-center text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer shrink-0 ${FOCUS}`}
+                    className={`w-11 h-11 rounded-xl flex items-center justify-center text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer shrink-0 ${FOCUS}`}
                   >
                     <Trash2 size={16} />
                   </button>

@@ -115,7 +115,7 @@ export default function CommentDrawer({
     <AnimatePresence>
       {open ? (
         <motion.div
-          className="fixed inset-0 z-[170] bg-[var(--surface-container-lowest)]/80 backdrop-blur-md"
+          className="fixed inset-0 z-[170] bg-[color-mix(in_srgb,var(--surface-container-lowest)_80%,transparent)] backdrop-blur-md"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -158,8 +158,8 @@ export default function CommentDrawer({
                   <button
                     type="button"
                     onClick={onNextExpense}
-                    disabled={hasDraft}
-                    title={hasDraft ? 'Post or clear your note first' : undefined}
+                    disabled={hasDraft || isSubmitting}
+                    title={isSubmitting ? 'Posting comment...' : hasDraft ? 'Post or clear your note first' : undefined}
                     className="disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-0 px-3.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold bg-white/10 hover:bg-white/15 text-white transition-colors cursor-pointer"
                   >
                     <span>Next</span>
@@ -177,6 +177,7 @@ export default function CommentDrawer({
                 {comments.length > 0 ? (
                   comments.map((comment) => {
                     const isReviewer = comment.author_role === 'reviewer';
+                    const isSelf = role ? comment.author_role === role : isReviewer;
                     const authorTitle = isReviewer
                       ? (comment.author_email ? displayName(comment.author_email) : 'Reviewer')
                       : 'Owner';
@@ -184,10 +185,10 @@ export default function CommentDrawer({
                     return (
                       <div
                         key={comment.id}
-                        className={`max-w-[88%] rounded-[22px] border px-4 py-3 ${
+                        className={`max-w-[88%] rounded-[22px] border px-4 py-3 ${isSelf ? 'ml-auto' : 'mr-auto'} ${
                           isReviewer
-                            ? 'ml-auto border-[var(--tertiary)]/30 bg-[var(--tertiary)]/10 text-[var(--on-surface)]'
-                            : 'border-[var(--primary)]/30 bg-[var(--primary)]/10 text-[var(--on-surface)]'
+                            ? 'border-[color-mix(in_srgb,var(--tertiary)_30%,transparent)] bg-[color-mix(in_srgb,var(--tertiary)_10%,transparent)] text-[var(--on-surface)]'
+                            : 'border-[color-mix(in_srgb,var(--primary)_30%,transparent)] bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-[var(--on-surface)]'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-3 mb-1.5">
@@ -228,7 +229,7 @@ export default function CommentDrawer({
                           className={`inline-flex items-center gap-1 min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 transition-all cursor-pointer ${
                             isAuto
                               ? 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 shadow-sm'
-                              : 'bg-[var(--surface-container-high)] hover:bg-[var(--surface-container-highest)] text-[var(--on-surface-variant)] hover:text-[var(--on-surface)] border border-[var(--outline-variant)]/60'
+                              : 'bg-[var(--surface-container-high)] hover:bg-[var(--surface-container-highest)] text-[var(--on-surface-variant)] hover:text-[var(--on-surface)] border border-[color-mix(in_srgb,var(--outline-variant)_60%,transparent)]'
                           }`}
                         >
                           {isAuto && <Zap size={11} className="text-emerald-400" />}
@@ -263,8 +264,8 @@ export default function CommentDrawer({
                     <button
                       type="button"
                       onClick={onNextExpense}
-                      disabled={hasDraft}
-                      title={hasDraft ? 'Post or clear your note first' : undefined}
+                      disabled={hasDraft || isSubmitting}
+                      title={isSubmitting ? 'Posting comment...' : hasDraft ? 'Post or clear your note first' : undefined}
                       className="disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] sm:min-h-0 inline-flex items-center text-xs font-medium text-slate-400 hover:text-white transition-colors cursor-pointer"
                     >
                       Skip to next unreviewed →

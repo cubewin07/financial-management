@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { format, isSameMonth, parseISO, startOfMonth } from 'date-fns';
 import { supabase } from '../lib/supabaseClient';
+import { shouldTriggerVisibilitySync } from '../lib/connectionHealth';
 import {
   fetchCandidateBudgetSettings,
   resolveCandidateBudgetSettings,
@@ -215,10 +216,30 @@ export default function useRevieweeOverviews(revieweeCandidates = [], { enabled 
   useEffect(() => {
     mountedRef.current = true;
     fetchOverviews();
+
+    if (!enabled || !revieweeCandidates?.length || typeof document === 'undefined' || typeof window === 'undefined') {
+      return () => {
+        mountedRef.current = false;
+      };
+    }
+
+    const handleSync = () => {
+      if (
+        document.visibilityState === 'visible' &&
+        shouldTriggerVisibilitySync('revieweeOverviews')
+      ) {
+        fetchOverviews(true);
+      }
+    };
+    document.addEventListener('visibilitychange', handleSync);
+    window.addEventListener('focus', handleSync);
+
     return () => {
       mountedRef.current = false;
+      document.removeEventListener('visibilitychange', handleSync);
+      window.removeEventListener('focus', handleSync);
     };
-  }, [fetchOverviews]);
+  }, [fetchOverviews, enabled, revieweeCandidates?.length]);
 
   const refresh = useCallback(() => fetchOverviews(true), [fetchOverviews]);
 

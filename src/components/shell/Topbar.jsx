@@ -68,6 +68,7 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency }) 
   const reduce = useReducedMotion();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
+  const bellButtonRef = useRef(null);
   const panelRef = useRef(null);
   const [panelPos, setPanelPos] = useState({ top: 64, right: 16 });
 
@@ -76,7 +77,7 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency }) 
 
   // Soonest bill first (capped at 30 days)
   const alerts = [
-    ...getUpcomingBillingAlerts(subscriptions || [], { today: now, daysAhead: 30, maxDaysUntilDue: 30 }),
+    ...getUpcomingBillingAlerts(subscriptions || [], { today: now, daysAhead: 0, maxDaysUntilDue: 30 }),
   ].sort((a, b) => (daysUntil(a.nextBilling) ?? Infinity) - (daysUntil(b.nextBilling) ?? Infinity));
   const hasAlerts = alerts.length > 0;
   const nextBill = alerts[0];
@@ -140,6 +141,9 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency }) 
 
   useEffect(() => {
     if (!isOpen) return undefined;
+    const focusTimer = requestAnimationFrame(() => {
+      panelRef.current?.focus();
+    });
     function handleClickOutside(event) {
       const inTrigger = dropdownRef.current?.contains(event.target);
       const inPanel = panelRef.current?.contains(event.target);
@@ -151,12 +155,14 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency }) 
       if (event.key === 'Escape') {
         event.stopPropagation();
         setIsOpen(false);
+        bellButtonRef.current?.focus();
       }
     }
     document.addEventListener('mousedown', handleClickOutside);
     document.addEventListener('touchstart', handleClickOutside, { passive: true });
     document.addEventListener('keydown', handleKey);
     return () => {
+      cancelAnimationFrame(focusTimer);
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('touchstart', handleClickOutside);
       document.removeEventListener('keydown', handleKey);
@@ -189,7 +195,7 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency }) 
             transition={{ duration: 0.18 }}
             className="flex items-center gap-3 min-w-0"
           >
-            <span className="hidden sm:flex w-9 h-9 shrink-0 rounded-xl items-center justify-center bg-gradient-to-tr from-[var(--primary)]/25 to-[var(--tertiary)]/10 border border-[var(--primary)]/30 text-[var(--primary)] shadow-[0_0_18px_rgba(208,188,255,0.18)]">
+            <span className="hidden sm:flex w-9 h-9 shrink-0 rounded-xl items-center justify-center bg-gradient-to-tr from-[color-mix(in_srgb,var(--primary)_25%,transparent)] to-[color-mix(in_srgb,var(--tertiary)_10%,transparent)] border border-[color-mix(in_srgb,var(--primary)_30%,transparent)] text-[var(--primary)] shadow-[0_0_18px_rgba(208,188,255,0.18)]">
               <PageIcon size={18} />
             </span>
             <div className="min-w-0">
@@ -242,11 +248,12 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency }) 
         {/* Notification bell & dropdown */}
         <div className="relative">
           <button
+            ref={bellButtonRef}
             type="button"
             onClick={() => setIsOpen((prev) => !prev)}
             className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[var(--on-surface-variant)] hover:text-[var(--on-surface)] hover:bg-[rgba(255,255,255,0.05)] transition-colors relative cursor-pointer"
             aria-label="Notifications"
-            aria-haspopup="true"
+            aria-haspopup="dialog"
             aria-expanded={isOpen}
             aria-controls="topbar-notifications-panel"
           >
@@ -282,6 +289,9 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency }) 
                   <motion.div
                     ref={panelRef}
                     id="topbar-notifications-panel"
+                    role="dialog"
+                    aria-label="Notifications"
+                    tabIndex={-1}
                     initial={{ opacity: 0, y: -8, scale: 0.96 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: -8, scale: 0.97 }}
@@ -300,7 +310,7 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency }) 
                           <p className="text-label-sm text-[var(--on-surface-variant)]">
                             {convertedAlerts.length === 0 && missingConversionCount > 0
                               ? `${missingConversionCount} pending FX rate`
-                              : `${formatCurrency(totalDue, currency)} due in the next 30 days`}
+                              : `${formatCurrency(totalDue, currency)} due soon`}
                             {convertedAlerts.length > 0 && missingConversionCount > 0
                               ? ` (+${missingConversionCount} pending FX)`
                               : ''}
@@ -308,7 +318,7 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency }) 
                         )}
                       </div>
                       {hasAlerts && (
-                        <span className="text-label-sm px-2 py-0.5 rounded-full bg-[var(--tertiary)]/20 text-[var(--tertiary)] font-bold">
+                        <span className="text-label-sm px-2 py-0.5 rounded-full bg-[color-mix(in_srgb,var(--tertiary)_20%,transparent)] text-[var(--tertiary)] font-bold">
                           {alerts.length} new
                         </span>
                       )}

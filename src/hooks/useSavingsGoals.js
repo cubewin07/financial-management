@@ -14,6 +14,9 @@ export default function useSavingsGoals({ userId }) {
   const [goals, setGoals] = useState(userId ? [] : INITIAL_GOALS);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [loadError, setLoadError] = useState(null);
+  // The account the state above belongs to; anything else is stale.
+  const [ownerId, setOwnerId] = useState(userId);
   const goalsRef = useRef(goals);
   const depositWritesRef = useRef(Promise.resolve());
   const pendingDepositsRef = useRef(new Map());
@@ -27,17 +30,18 @@ export default function useSavingsGoals({ userId }) {
     activeUserRef.current = userId;
     pendingDepositsRef.current.clear();
 
-    if (!userId) {
-      setGoals(INITIAL_GOALS);
-      goalsRef.current = INITIAL_GOALS;
-      setLoading(false);
-      return;
-    }
+    goalsRef.current = userId ? [] : INITIAL_GOALS;
+    setOwnerId(userId);
+    setGoals(goalsRef.current);
+    setError(null);
+    setLoadError(null);
+    setLoading(Boolean(userId));
+
+    if (!userId) return;
 
     let isMounted = true;
 
     const fetchGoals = async () => {
-      setLoading(true);
       try {
         const { data, error } = await supabase
           .from('savings_goals')
@@ -49,7 +53,7 @@ export default function useSavingsGoals({ userId }) {
 
         if (error) {
           setError(error.message);
-          setGoals((prev) => (prev && prev.length > 0 ? prev : []));
+          setLoadError(error.message);
           return;
         }
 
@@ -62,12 +66,12 @@ export default function useSavingsGoals({ userId }) {
         }));
         goalsRef.current = normalized;
         setGoals(normalized);
-        setError(null);
       } catch (err) {
         if (!isMounted) return;
         console.warn('Failed to fetch savings goals:', err);
-        setGoals((prev) => (prev && prev.length > 0 ? prev : []));
-        setError(err.message || 'Failed to load savings goals');
+        const message = err.message || 'Failed to load savings goals';
+        setError(message);
+        setLoadError(message);
       } finally {
         if (isMounted) {
           setLoading(false);
@@ -314,10 +318,13 @@ export default function useSavingsGoals({ userId }) {
     }
   };
 
+  const isStale = ownerId !== userId;
+
   return {
-    goals,
-    loading,
-    error,
+    goals: isStale ? (userId ? [] : INITIAL_GOALS) : goals,
+    loading: isStale ? Boolean(userId) : loading,
+    error: isStale ? null : error,
+    loadError: isStale ? null : loadError,
     addGoal,
     deleteGoal,
     addDeposit,

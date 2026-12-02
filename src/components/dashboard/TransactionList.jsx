@@ -77,7 +77,7 @@ export default function TransactionList({ expenses, maxItems = 3, onOpenComments
                       <div className="flex items-center gap-2 min-w-0">
                         <p className="text-label-md text-white truncate font-bold">{title}</p>
                         {count > 0 && (
-                          <span className="badge-pill bg-[var(--tertiary)]/20 text-[var(--tertiary)] border border-[var(--tertiary)]/30 shrink-0">
+                          <span className="badge-pill bg-[color-mix(in_srgb,var(--tertiary)_20%,transparent)] text-[var(--tertiary)] border border-[color-mix(in_srgb,var(--tertiary)_30%,transparent)] shrink-0">
                             <MessageCircle size={10} /> {count}
                           </span>
                         )}

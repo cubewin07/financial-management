@@ -101,16 +101,37 @@ export function resolveInitialAuthView({ isPaused, storedSession, hasStoredToken
 
 /**
  * Pure state resolver for AuthGuard view resolution.
+ * An app that is already on screen survives going offline, so unsaved work is not lost.
  *
- * @param {{ isClientOffline: boolean, isPaused: boolean, session: any, authView?: string }} params
+ * @param {{ isClientOffline: boolean, isPaused: boolean, session: any, authView?: string, isAppMounted?: boolean }} params
  * @returns {'offline' | 'paused' | 'checking' | 'app' | 'login'}
  */
-export function resolveAuthGuardState({ isClientOffline, isPaused, session, authView }) {
-  if (isClientOffline) return 'offline';
+export function resolveAuthGuardState({ isClientOffline, isPaused, session, authView, isAppMounted = false }) {
+  if (isClientOffline) {
+    return isAppMounted && session && authView === 'app' ? 'app' : 'offline';
+  }
   if (authView === 'paused' || (isPaused && !session)) return 'paused';
   if (authView === 'checking') return 'checking';
-  if (session) return 'app';
+  if (session && authView !== 'login') return 'app';
   return 'login';
+}
+
+/**
+ * Decides where a session check leads. The cached session is trusted only when the server
+ * could not be reached; if it answered without a session, the user must sign in.
+ *
+ * @param {{ session?: any, error?: any, analysis: { status: string, isPaused: boolean }, storedSession: any }} params
+ * @returns {{ view: 'app' | 'paused' | 'login', session: any }}
+ */
+export function resolveSessionCheck({ session, error, analysis, storedSession }) {
+  if (session) return { view: 'app', session };
+  if (error) {
+    const projectDown = analysis.status === 'paused' || analysis.status === 'exhausted';
+    const unreachable = analysis.status === 'offline' || error.name === 'AuthRetryableFetchError';
+    if (!projectDown && unreachable && storedSession) return { view: 'app', session: storedSession };
+    if (analysis.isPaused) return { view: 'paused', session: null };
+  }
+  return { view: 'login', session: null };
 }
 
 export function isRecoveryUrl(loc = typeof window !== 'undefined' ? window.location : null) {

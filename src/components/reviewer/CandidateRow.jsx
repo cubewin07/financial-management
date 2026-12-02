@@ -37,19 +37,19 @@ export default function CandidateRow({ candidate, overview, loading = false, com
       to={`/review-hub/${ownerId}`}
       className={`group block w-full min-h-[72px] px-4 py-3 bg-[#100d17]/50 active:bg-[#1a1426] border-b border-white/[0.04] last:border-b-0 transition-colors ${FOCUS}`}
     >
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-1 basis-40 items-center gap-3 min-w-0">
           {/* Avatar 40px */}
           <div className="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-400/20 text-cyan-300 flex items-center justify-center font-bold text-sm shrink-0">
             {initial}
           </div>
 
           <div className="min-w-0">
-            <span className="block text-sm font-bold text-white truncate">{name}</span>
+            <span className="block text-sm font-bold text-white break-words">{name}</span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 shrink-0 ml-auto">
           {loading ? (
             <div className="w-16 h-5 rounded-full bg-white/10 animate-pulse" />
           ) : (
@@ -73,7 +73,7 @@ export default function CandidateRow({ candidate, overview, loading = false, com
           </div>
         ) : (
           <>
-            <div className="flex items-center justify-between text-xs tabular-nums text-slate-300">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 text-xs tabular-nums text-slate-300">
               <span>
                 <strong className="text-white font-bold">{formatCurrency(spent, currency)}</strong>
                 {hasBudget && <span> / {formatCurrency(budget, currency)} · {rawPct}%</span>}

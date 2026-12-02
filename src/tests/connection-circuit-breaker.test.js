@@ -32,6 +32,19 @@ async function runTests() {
   assert.equal(p2.isPaused, true);
   track('Nested response status 503 classified as paused');
 
+  const pCode = analyzeSupabaseError({ code: 503, message: 'Failed to fetch' });
+  assert.equal(pCode.status, 'paused');
+  assert.equal(pCode.isPaused, true);
+  const pCodeStr = analyzeSupabaseError({ code: '503', message: 'Endpoint sleeping' });
+  assert.equal(pCodeStr.status, 'paused');
+  assert.equal(pCodeStr.isPaused, true);
+  const eCode = analyzeSupabaseError({ code: 504 });
+  assert.equal(eCode.status, 'exhausted');
+  const gCode = analyzeSupabaseError({ code: '502' });
+  assert.equal(gCode.status, 'offline');
+  assert.equal(gCode.isPaused, true);
+  track('Numeric and string error.code 502/503/504 classified identically to HTTP status');
+
   // 1.2 Paused explicit body keywords
   const pausedKeywords = [
     'project is paused',
@@ -375,6 +388,19 @@ async function runTests() {
   }, /aborted/);
   assert.equal(connectionHealth.getState().status, 'healthy');
   track('Caller-initiated abort (React component unmount) does NOT trip circuit breaker');
+
+  // 5.4 HTTP 500 and 502 outages trip the circuit breaker in createCircuitBreakerFetch
+  for (const [httpStatus, expectedState] of [[500, 'offline'], [502, 'offline'], [503, 'paused'], [504, 'exhausted']]) {
+    connectionHealth.reset();
+    const serverErrFetch = createCircuitBreakerFetch(
+      async () => new Response(`Server error ${httpStatus}`, { status: httpStatus }),
+    );
+    const res = await serverErrFetch('https://example.supabase.co/rest/v1/expenses');
+    assert.equal(res.status, httpStatus);
+    assert.equal(connectionHealth.getState().status, expectedState, `HTTP ${httpStatus} must trip breaker to ${expectedState}`);
+    assert.equal(connectionHealth.getState().isPaused, true, `HTTP ${httpStatus} must activate circuit breaker`);
+  }
+  track('HTTP 500, 502, 503, and 504 responses trip circuit breaker in createCircuitBreakerFetch');
 
   // =========================================================================
   // Group 6: Proactive Backend Probe (checkHealth)

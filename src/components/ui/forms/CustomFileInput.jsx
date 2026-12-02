@@ -16,7 +16,9 @@ export function CustomFileInput({
   const errorId = `${inputId}-error`;
   const [isDragOver, setIsDragOver] = useState(false);
   const [previewUrl, setPreviewUrl] = useState(null);
+  const [rejectionError, setRejectionError] = useState('');
   const fileInputRef = useRef(null);
+  const displayError = error || rejectionError;
 
   // Manage preview URL lifecycle cleanly for single-image preview
   useEffect(() => {
@@ -34,7 +36,16 @@ export function CustomFileInput({
     const valid = arr.filter(f => 
       f.type?.startsWith('image/') || f.type === 'application/pdf' || /\.(jpe?g|png|webp|heic|heif|pdf)$/i.test(f.name)
     );
-    if (valid.length === 0) return;
+    const rejectedCount = arr.length - valid.length;
+    if (valid.length === 0) {
+      setRejectionError('Unsupported file type. Please choose PNG, JPG, WebP, HEIC, or PDF.');
+      return;
+    }
+    setRejectionError(
+      rejectedCount > 0
+        ? `Skipped ${rejectedCount} unsupported file${rejectedCount > 1 ? 's' : ''}. Only PNG, JPG, WebP, HEIC, or PDF are supported.`
+        : '',
+    );
 
     if (!multiple) {
       if (onChange) {
@@ -76,6 +87,7 @@ export function CustomFileInput({
   const handleRemoveSingle = (e) => {
     e.stopPropagation();
     if (disabled) return;
+    setRejectionError('');
     if (onChange) onChange([]);
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
@@ -83,6 +95,7 @@ export function CustomFileInput({
   const handleRemoveIndex = (e, index) => {
     e.stopPropagation();
     if (disabled) return;
+    setRejectionError('');
     const updated = files.filter((_, i) => i !== index);
     if (onChange) onChange(updated);
     if (fileInputRef.current) fileInputRef.current.value = '';
@@ -104,8 +117,8 @@ export function CustomFileInput({
         type="file"
         accept={accept}
         multiple={multiple}
-        aria-invalid={Boolean(error)}
-        aria-describedby={error ? errorId : undefined}
+        aria-invalid={Boolean(displayError)}
+        aria-describedby={displayError ? errorId : undefined}
         onChange={(e) => {
           if (e.target.files) {
             handleIncomingFiles(e.target.files);
@@ -128,7 +141,7 @@ export function CustomFileInput({
             ? 'border-cyan-400 bg-cyan-500/10 shadow-[0_0_25px_rgba(0,238,252,0.25)]'
             : files.length > 0
             ? 'border-emerald-500/50 bg-slate-900/80'
-            : error
+            : displayError
             ? 'border-red-500/50 bg-slate-900/60'
             : 'border-white/15 bg-slate-900/40 hover:border-cyan-400/40 hover:bg-slate-900/70'
         }`}
@@ -257,9 +270,9 @@ export function CustomFileInput({
         </AnimatePresence>
       </div>
 
-      {error && (
+      {displayError && (
         <span id={errorId} role="alert" className="text-xs text-red-400 mt-0.5">
-          {error}
+          {displayError}
         </span>
       )}
     </div>

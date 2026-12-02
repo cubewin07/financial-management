@@ -100,7 +100,7 @@ export default function MobileBottomNav({ onAddExpense, unreadFeedbackCount = 0,
               role="dialog"
               aria-modal="true"
               aria-label="More navigation options"
-              className="fixed bottom-0 left-0 right-0 z-50 rounded-t-3xl bg-[var(--surface-container-high)] border-t border-[var(--outline-variant)]/60 p-6 pb-[max(2rem,env(safe-area-inset-bottom))] lg:hidden shadow-2xl overscroll-contain max-h-[85dvh] overflow-y-auto focus:outline-none"
+              className="fixed bottom-0 left-0 right-0 z-50 rounded-t-3xl bg-[var(--surface-container-high)] border-t border-[color-mix(in_srgb,var(--outline-variant)_60%,transparent)] p-6 pb-[max(2rem,env(safe-area-inset-bottom))] lg:hidden shadow-2xl overscroll-contain max-h-[85dvh] overflow-y-auto focus:outline-none"
             >
               <div className="flex items-center justify-between mb-4 pb-2 border-b border-white/10">
                 <div className="flex items-center gap-2">
@@ -127,7 +127,7 @@ export default function MobileBottomNav({ onAddExpense, unreadFeedbackCount = 0,
                       onClick={() => setIsMoreOpen(false)}
                       className={`p-3 rounded-2xl border transition-all flex flex-col justify-between gap-1.5 ${
                         isActive
-                          ? 'bg-[var(--primary)]/15 border-[var(--primary)]/40 text-[var(--primary)] shadow-sm'
+                          ? 'bg-[color-mix(in_srgb,var(--primary)_15%,transparent)] border-[color-mix(in_srgb,var(--primary)_40%,transparent)] text-[var(--primary)] shadow-sm'
                           : 'bg-white/[0.03] border-white/5 text-[var(--on-surface-variant)] hover:text-[var(--on-surface)] hover:bg-white/[0.06]'
                       }`}
                     >
@@ -160,7 +160,7 @@ export default function MobileBottomNav({ onAddExpense, unreadFeedbackCount = 0,
       {/* Main Glass Bottom Bar */}
       <nav
         aria-label="Mobile Navigation"
-        className="fixed bottom-0 left-0 right-0 z-40 lg:hidden bg-[var(--surface-container-lowest)]/92 backdrop-blur-2xl border-t border-[var(--outline-variant)]/40 px-3 pt-1.5 pb-[max(0.6rem,env(safe-area-inset-bottom))] shadow-[0_-8px_25px_rgba(0,0,0,0.4)]"
+        className="fixed bottom-0 left-0 right-0 z-40 lg:hidden bg-[color-mix(in_srgb,var(--surface-container-lowest)_92%,transparent)] backdrop-blur-2xl border-t border-[color-mix(in_srgb,var(--outline-variant)_40%,transparent)] px-3 pt-1.5 pb-[max(0.6rem,env(safe-area-inset-bottom))] shadow-[0_-8px_25px_rgba(0,0,0,0.4)]"
       >
         <div className="max-w-md mx-auto flex items-center justify-between relative">
           {/* Home */}
@@ -168,7 +168,7 @@ export default function MobileBottomNav({ onAddExpense, unreadFeedbackCount = 0,
             to="/"
             end
             className={({ isActive }) =>
-              `flex flex-col items-center justify-center flex-1 py-1 transition-all ${
+              `min-h-[44px] flex flex-col items-center justify-center flex-1 py-1 transition-all ${
                 isActive ? 'text-[var(--primary)]' : 'text-[var(--on-surface-variant)] hover:text-[var(--on-surface)]'
               }`
             }
@@ -193,7 +193,7 @@ export default function MobileBottomNav({ onAddExpense, unreadFeedbackCount = 0,
           <NavLink
             to="/breakdown"
             className={({ isActive }) =>
-              `flex flex-col items-center justify-center flex-1 py-1 transition-all ${
+              `min-h-[44px] flex flex-col items-center justify-center flex-1 py-1 transition-all ${
                 isActive ? 'text-[var(--primary)]' : 'text-[var(--on-surface-variant)] hover:text-[var(--on-surface)]'
               }`
             }
@@ -233,7 +233,7 @@ export default function MobileBottomNav({ onAddExpense, unreadFeedbackCount = 0,
           <NavLink
             to="/subscriptions"
             className={({ isActive }) =>
-              `flex flex-col items-center justify-center flex-1 py-1 transition-all ${
+              `min-h-[44px] flex flex-col items-center justify-center flex-1 py-1 transition-all ${
                 isActive ? 'text-[var(--primary)]' : 'text-[var(--on-surface-variant)] hover:text-[var(--on-surface)]'
               }`
             }
@@ -259,7 +259,7 @@ export default function MobileBottomNav({ onAddExpense, unreadFeedbackCount = 0,
             type="button"
             aria-expanded={isMoreOpen}
             onClick={() => setIsMoreOpen(!isMoreOpen)}
-            className={`flex flex-col items-center justify-center flex-1 py-1 transition-all ${
+            className={`min-h-[44px] flex flex-col items-center justify-center flex-1 py-1 transition-all ${
               isMoreActive || isMoreOpen ? 'text-[var(--primary)]' : 'text-[var(--on-surface-variant)] hover:text-[var(--on-surface)]'
             }`}
             aria-label="More navigation options"

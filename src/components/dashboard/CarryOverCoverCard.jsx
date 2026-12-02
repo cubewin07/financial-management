@@ -13,8 +13,8 @@ export default function CarryOverCoverCard({ remaining = 0, budget = 0, reserve 
   const [error, setError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
-  // No budget set and nothing spent is not the same as running out.
-  const isOutOfBudget = remaining < 0 || (remaining === 0 && budget > 0);
+  // Only surface once a positive budget is exhausted or exceeded.
+  const isOutOfBudget = budget > 0 && remaining <= 0;
   const isVisible = isOutOfBudget && safeReserve > 0 && Boolean(onAllocate);
 
   useEffect(() => {
@@ -58,7 +58,7 @@ export default function CarryOverCoverCard({ remaining = 0, budget = 0, reserve 
   };
 
   return (
-    <form onSubmit={handleSubmit} className="glass-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-end gap-3">
+    <form noValidate onSubmit={handleSubmit} className="glass-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-end gap-3">
       <div className="flex items-start gap-3 flex-1 min-w-0">
         <div className="p-2 rounded-xl bg-teal-500/15 text-teal-300 border border-teal-500/30 shrink-0">
           <ArrowRightLeft size={18} />

@@ -96,7 +96,7 @@ export default function BalanceHero({
                 onClick();
               }}
               aria-label="Open spending breakdown"
-              className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 p-2 sm:p-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-[var(--on-surface-variant)] group-hover:text-white group-hover:bg-[var(--primary)]/20 transition-all shadow-sm flex items-center justify-center cursor-pointer"
+              className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 p-2 sm:p-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-[var(--on-surface-variant)] group-hover:text-white group-hover:bg-[color-mix(in_srgb,var(--primary)_20%,transparent)] transition-all shadow-sm flex items-center justify-center cursor-pointer"
             >
               <ArrowUpRight size={16} className="sm:w-[18px] sm:h-[18px]" />
             </button>
@@ -105,22 +105,22 @@ export default function BalanceHero({
       </div>
 
       {/* Middle Row: Minimal Budget Composition Pills (High-density on mobile) */}
-      <div className="my-3 sm:my-5 grid grid-cols-3 gap-2 sm:gap-3 relative z-10">
-        <div className="min-w-0 p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-white/[0.03] border border-white/[0.08] flex flex-col justify-between">
+      <div className="my-3 sm:my-5 grid grid-cols-1 sm:grid-cols-3 gap-1.5 sm:gap-3 relative z-10">
+        <div className="min-w-0 px-2.5 py-1.5 sm:p-3 rounded-xl sm:rounded-2xl bg-white/[0.03] border border-white/[0.08] flex flex-wrap items-center justify-between gap-x-2 sm:flex-col sm:flex-nowrap sm:items-stretch">
           <span className="text-[9px] sm:text-[10px] uppercase font-bold text-[var(--outline)] tracking-wider flex items-center gap-1 truncate">
             <Wallet size={11} className="text-purple-400 shrink-0" /> Base
           </span>
-          <span className="text-xs sm:text-base font-extrabold text-white mt-0.5 sm:mt-1 truncate tabular-nums">
+          <span className="text-xs sm:text-base font-extrabold text-white sm:mt-1 sm:truncate tabular-nums">
             {formatCurrency(baseBudget, currency)}
           </span>
         </div>
 
-        <div className="min-w-0 p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-white/[0.03] border border-white/[0.08] flex flex-col justify-between">
+        <div className="min-w-0 px-2.5 py-1.5 sm:p-3 rounded-xl sm:rounded-2xl bg-white/[0.03] border border-white/[0.08] flex flex-wrap items-center justify-between gap-x-2 sm:flex-col sm:flex-nowrap sm:items-stretch">
           <span className="text-[9px] sm:text-[10px] uppercase font-bold text-[var(--outline)] tracking-wider flex items-center gap-1 truncate">
             <ArrowRightLeft size={11} className="text-[var(--secondary)] shrink-0" /> {middlePillLabel}
           </span>
           <span
-            className={`text-xs sm:text-base font-extrabold mt-0.5 sm:mt-1 truncate tabular-nums ${
+            className={`text-xs sm:text-base font-extrabold sm:mt-1 sm:truncate tabular-nums ${
               middlePillAmount >= 0 ? 'text-[var(--secondary)]' : 'text-[var(--error)]'
             }`}
           >
@@ -128,11 +128,11 @@ export default function BalanceHero({
           </span>
         </div>
 
-        <div className="min-w-0 p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-white/[0.03] border border-white/[0.08] flex flex-col justify-between">
+        <div className="min-w-0 px-2.5 py-1.5 sm:p-3 rounded-xl sm:rounded-2xl bg-white/[0.03] border border-white/[0.08] flex flex-wrap items-center justify-between gap-x-2 sm:flex-col sm:flex-nowrap sm:items-stretch">
           <span className="text-[9px] sm:text-[10px] uppercase font-bold text-[var(--outline)] tracking-wider flex items-center gap-1 truncate">
             <CreditCard size={11} className="text-pink-400 shrink-0" /> Spent
           </span>
-          <span className="text-xs sm:text-base font-extrabold text-white mt-0.5 sm:mt-1 truncate tabular-nums">
+          <span className="text-xs sm:text-base font-extrabold text-white sm:mt-1 sm:truncate tabular-nums">
             {formatCurrency(spent, currency)}
           </span>
         </div>
@@ -140,8 +140,8 @@ export default function BalanceHero({
 
       {/* Bottom Row: Glowing Progress Bar */}
       <div className="relative z-10">
-        <div className="flex justify-between items-center text-[11px] sm:text-xs mb-1.5 sm:mb-2 gap-2">
-          <span className="font-extrabold text-white flex items-center gap-1.5 min-w-0 truncate tabular-nums">
+        <div className="flex flex-wrap justify-between items-center text-[11px] sm:text-xs mb-1.5 sm:mb-2 gap-x-2">
+          <span className="font-extrabold text-white flex items-center gap-1.5 min-w-0 tabular-nums">
             <span className="w-2 h-2 rounded-full bg-pink-400 shadow-[0_0_8px_rgba(244,63,94,0.6)] shrink-0" />
             {formatCurrency(spent, currency)} spent{hasBudget ? ` (${percentSpent.toFixed(0)}%)` : ''}
           </span>

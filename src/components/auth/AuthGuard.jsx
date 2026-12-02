@@ -20,15 +20,77 @@ import {
   getStoredSession,
   hasStoredAuthToken,
   resolveInitialAuthView,
+  resolveAuthGuardState,
+  resolveSessionCheck,
   setPasswordRecoveryPending,
 } from '../../lib/authSession';
+
+function OfflineScreen({ onRetry }) {
+  const [isRetrying, setIsRetrying] = useState(false);
+  const [stillOffline, setStillOffline] = useState(false);
+
+  const handleRetry = async () => {
+    setIsRetrying(true);
+    setStillOffline(false);
+    // A short pause so a repeated "still offline" result is visibly a new attempt.
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    const reached = await onRetry();
+    setStillOffline(!reached);
+    setIsRetrying(false);
+  };
+
+  return (
+    <div className="min-h-[100dvh] bg-[#0b0a12] text-slate-100 flex flex-col items-center justify-center p-4">
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="rounded-3xl border border-white/10 bg-slate-900/90 backdrop-blur-2xl p-8 max-w-md w-full text-center shadow-2xl"
+      >
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-500/20 text-amber-400 border border-amber-500/30 mb-5">
+          <WifiOff className="h-7 w-7" />
+        </div>
+        <h2 className="text-2xl font-bold text-white mb-2">No Internet Connection</h2>
+        <p className="text-sm text-slate-300 mb-6 leading-relaxed">
+          Your device is currently offline. Financial tracking and session authorization require an active connection.
+        </p>
+        <button
+          type="button"
+          onClick={handleRetry}
+          disabled={isRetrying}
+          className="w-full py-3.5 px-5 rounded-2xl font-bold bg-purple-600 hover:bg-purple-500 active:scale-95 text-white transition-all shadow-[0_0_25px_rgba(168,85,247,0.35)] flex items-center justify-center gap-2 disabled:opacity-60"
+        >
+          <RefreshCw className={`h-4 w-4 ${isRetrying ? 'animate-spin' : ''}`} />
+          <span>{isRetrying ? 'Checking…' : 'Try Again'}</span>
+        </button>
+        <p role="status" className="mt-3 min-h-[1.25rem] text-sm text-amber-300">
+          {stillOffline ? 'Still offline. Check your connection and try again.' : ''}
+        </p>
+      </motion.div>
+    </div>
+  );
+}
+
+function OfflineBanner() {
+  return (
+    <div
+      role="status"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[200] flex justify-center px-3 pt-[calc(env(safe-area-inset-top)+0.5rem)]"
+    >
+      <p className="flex items-center gap-2 rounded-full border border-amber-500/40 bg-slate-900/95 px-4 py-2 text-xs font-semibold text-amber-300 shadow-xl">
+        <WifiOff className="h-4 w-4 shrink-0" />
+        <span>You are offline. Changes may not save until you reconnect.</span>
+      </p>
+    </div>
+  );
+}
 
 /**
  * Root gatekeeper for the entire application.
  *
  * Responsibilities:
  * 1. Checks backend reachability before presenting protected data.
- * 2. If client device is offline (Option B), blocks access with a dedicated offline screen.
+ * 2. If client device is offline (Option B), blocks entry with a dedicated offline screen.
+ *    An app that is already on screen stays mounted under an offline banner.
  * 3. If database is paused, displays <DatabasePausedScreen />.
  * 4. If backend is alive but unauthenticated, renders <LoginPage />.
  * 5. If authenticated, renders the protected application ({children}).
@@ -38,18 +100,8 @@ export default function AuthGuard({ children }) {
   const [session, setSession] = useState(() => getStoredSession());
   const [isClientOffline, setIsClientOffline] = useState(() => typeof navigator !== 'undefined' && !navigator.onLine);
 
-  // Monitor navigator.onLine changes
-  useEffect(() => {
-    const handleOnline = () => setIsClientOffline(false);
-    const handleOffline = () => setIsClientOffline(true);
-
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
-    return () => {
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
-    };
-  }, []);
+  // True while the protected app is on screen
+  const [isAppMounted, setIsAppMounted] = useState(false);
 
   // Determine initial view: 'paused' | 'checking' | 'login' | 'app'
   const [authView, setAuthView] = useState(() => {
@@ -59,6 +111,22 @@ export default function AuthGuard({ children }) {
       hasStoredToken: hasStoredAuthToken(),
     });
   });
+
+  const applySessionCheck = useCallback((liveSession, error) => {
+    const analysis = error ? analyzeSupabaseError(error) : null;
+    if (analysis?.isPaused) {
+      connectionHealth.trip(analysis.status, analysis.message);
+    }
+    const next = resolveSessionCheck({
+      session: liveSession,
+      error,
+      analysis,
+      storedSession: getStoredSession(),
+    });
+    if (next.view !== 'paused') setSession(next.session);
+    setAuthView(next.view);
+    return next.view !== 'paused';
+  }, []);
 
   const checkAuthAndBackend = useCallback(async () => {
     try {
@@ -79,45 +147,34 @@ export default function AuthGuard({ children }) {
 
       // 2. Query Gotrue session (handles token validation & auto-refresh if near expiry)
       const { data, error } = await supabase.auth.getSession();
-      if (error) {
-        const analysis = analyzeSupabaseError(error);
-        if (analysis.isPaused) {
-          connectionHealth.trip(analysis.status, analysis.message);
-          setAuthView('paused');
-          return false;
-        }
-      }
-
-      if (data?.session) {
-        setSession(data.session);
-        setAuthView('app');
-        return true;
-      }
-
-      // 3. Fallback to valid unexpired cached session if available
-      const stored = getStoredSession();
-      if (stored) {
-        setSession(stored);
-        setAuthView('app');
-        return true;
-      }
-
-      // 4. No session: user needs to log in (never false-trip to paused!)
-      setSession(null);
-      setAuthView('login');
-      return true;
+      return applySessionCheck(data?.session, error);
     } catch (err) {
-      const analysis = analyzeSupabaseError(err);
-      if (analysis.isPaused) {
-        connectionHealth.trip(analysis.status, analysis.message);
-        setAuthView('paused');
-        return false;
-      }
-      setSession(null);
-      setAuthView('login');
-      return false;
+      return applySessionCheck(null, err);
     }
-  }, []);
+  }, [applySessionCheck]);
+
+  const view = resolveAuthGuardState({ isClientOffline, isPaused, session, authView, isAppMounted });
+
+  useEffect(() => {
+    setIsAppMounted(view === 'app');
+  }, [view]);
+
+  // Monitor navigator.onLine changes
+  useEffect(() => {
+    const handleOnline = () => {
+      setIsClientOffline(false);
+      // Verify anything that was not already on screen. A mounted app is left alone.
+      if (authView !== 'app' || !isAppMounted) checkAuthAndBackend();
+    };
+    const handleOffline = () => setIsClientOffline(true);
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, [authView, isAppMounted, checkAuthAndBackend]);
 
   useEffect(() => {
     let isMounted = true;
@@ -140,6 +197,9 @@ export default function AuthGuard({ children }) {
         setAuthView('login');
         return;
       }
+
+      // A missing session while offline only means it could not be refreshed
+      if (!nextSession && !navigator.onLine) return;
 
       // Prevent evicting active users if network is temporarily paused
       if (!nextSession && connectionHealth.getState().isPaused) {
@@ -178,37 +238,13 @@ export default function AuthGuard({ children }) {
     setAuthView('paused');
   };
 
-  // State 0: Client Device Completely Offline (Option B - Security Blocking)
-  if (isClientOffline) {
-    return (
-      <div className="min-h-[100dvh] bg-[#0b0a12] text-slate-100 flex flex-col items-center justify-center p-4">
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="rounded-3xl border border-white/10 bg-slate-900/90 backdrop-blur-2xl p-8 max-w-md w-full text-center shadow-2xl"
-        >
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-500/20 text-amber-400 border border-amber-500/30 mb-5">
-            <WifiOff className="h-7 w-7" />
-          </div>
-          <h2 className="text-2xl font-bold text-white mb-2">No Internet Connection</h2>
-          <p className="text-sm text-slate-300 mb-6 leading-relaxed">
-            Your device is currently offline. Financial tracking and session authorization require an active connection.
-          </p>
-          <button
-            type="button"
-            onClick={checkAuthAndBackend}
-            className="w-full py-3.5 px-5 rounded-2xl font-bold bg-purple-600 hover:bg-purple-500 active:scale-95 text-white transition-all shadow-[0_0_25px_rgba(168,85,247,0.35)] flex items-center justify-center gap-2"
-          >
-            <RefreshCw className="h-4 w-4" />
-            <span>Try Again</span>
-          </button>
-        </motion.div>
-      </div>
-    );
+  // State 0: Client Device Offline before the app was on screen (Option B - Security Blocking)
+  if (view === 'offline') {
+    return <OfflineScreen onRetry={checkAuthAndBackend} />;
   }
 
   // State 1: Paused / Offline Database Screen
-  if (authView === 'paused' || (!session && isPaused)) {
+  if (view === 'paused') {
     return (
       <DatabasePausedScreen
         onRetry={async () => {
@@ -220,7 +256,7 @@ export default function AuthGuard({ children }) {
   }
 
   // State 2: Initializing / Checking
-  if (authView === 'checking') {
+  if (view === 'checking') {
     return (
       <div className="min-h-[100dvh] bg-[var(--background)] flex flex-col items-center justify-center p-4">
         <div className="w-full max-w-md mb-4">
@@ -239,7 +275,7 @@ export default function AuthGuard({ children }) {
   }
 
   // State 3: Unauthenticated -> Login View
-  if (!session || authView === 'login') {
+  if (view === 'login') {
     return <LoginPage onDatabaseError={handleDatabaseDown} />;
   }
 
@@ -252,6 +288,7 @@ export default function AuthGuard({ children }) {
         setDatabasePaused: () => setAuthView('paused'),
       }}
     >
+      {isClientOffline && <OfflineBanner />}
       {children}
     </AuthContext.Provider>
   );

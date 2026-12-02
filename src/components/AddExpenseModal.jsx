@@ -1,21 +1,22 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import ExpenseForm from './expenses/ExpenseForm';
 import useModalDialog from '../hooks/useModalDialog';
+import useBodyScrollLock from '../hooks/useBodyScrollLock';
 
 export default function AddExpenseModal({ open, onClose, onAddExpense, userId, onReceiptQueued, defaultCurrency }) {
   const reduceMotion = useReducedMotion();
   const [sessionId, setSessionId] = useState(0);
-  const wasOpenRef = useRef(false);
+  const [isBusy, setIsBusy] = useState(false);
 
-  useEffect(() => {
-    if (!open && wasOpenRef.current) {
-      setSessionId((prev) => prev + 1);
-    }
-    wasOpenRef.current = Boolean(open);
-  }, [open]);
+  // Closing mid-scan, mid-upload or mid-save would lose the result or hide a failure
+  const safeClose = () => {
+    if (isBusy) return;
+    onClose();
+  };
 
-  const dialogRef = useModalDialog(open, onClose);
+  const dialogRef = useModalDialog(open, safeClose);
+  useBodyScrollLock(open);
 
   const handleModalSubmit = async (data) => {
     const result = await onAddExpense(data);
@@ -25,8 +26,9 @@ export default function AddExpenseModal({ open, onClose, onAddExpense, userId, o
     onClose();
   };
 
+  // The form resets only after the exit animation, so it never changes while fading out
   return (
-    <AnimatePresence>
+    <AnimatePresence onExitComplete={() => setSessionId((prev) => prev + 1)}>
       {open && (
         <motion.div
           initial={{ opacity: 0 }}
@@ -34,7 +36,7 @@ export default function AddExpenseModal({ open, onClose, onAddExpense, userId, o
           exit={{ opacity: 0 }}
           transition={{ duration: reduceMotion ? 0.12 : 0.25 }}
           className="fixed inset-0 z-[160] flex items-center justify-center bg-black/60 backdrop-blur-md px-3 sm:px-4 py-3 sm:py-6 overscroll-contain"
-          onClick={onClose}
+          onClick={safeClose}
         >
           <motion.div
             initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: 16 }}
@@ -45,10 +47,10 @@ export default function AddExpenseModal({ open, onClose, onAddExpense, userId, o
             role="dialog"
             aria-modal="true"
             aria-labelledby="add-expense-modal-title"
-            className="outline-none w-full max-w-2xl glass-card rounded-2xl p-4 sm:p-8 max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto overscroll-contain border border-[var(--outline-variant)]/40 shadow-2xl transition-all duration-300"
+            className="outline-none w-full max-w-2xl glass-card rounded-2xl p-4 sm:p-8 max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto overscroll-contain border border-[color-mix(in_srgb,var(--outline-variant)_40%,transparent)] shadow-2xl transition-all duration-300"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="mb-4 sm:mb-6 flex items-start sm:items-center justify-between gap-3 sm:gap-4 border-b border-[var(--outline-variant)]/40 pb-3 sm:pb-4">
+            <div className="mb-4 sm:mb-6 flex items-start sm:items-center justify-between gap-3 sm:gap-4 border-b border-[color-mix(in_srgb,var(--outline-variant)_40%,transparent)] pb-3 sm:pb-4">
               <div>
                 <h2 id="add-expense-modal-title" className="text-lg sm:text-headline-md font-semibold text-[var(--on-surface)]">
                   Add Expense
@@ -59,8 +61,9 @@ export default function AddExpenseModal({ open, onClose, onAddExpense, userId, o
               </div>
               <button
                 type="button"
-                onClick={onClose}
-                className="btn-secondary min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-xl text-label-md transition-all duration-300 flex items-center gap-1.5 hover:bg-[var(--surface-container-high)] shrink-0"
+                onClick={safeClose}
+                disabled={isBusy}
+                className="btn-secondary disabled:opacity-50 min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-xl text-label-md transition-all duration-300 flex items-center gap-1.5 hover:bg-[var(--surface-container-high)] shrink-0"
                 aria-label="Close modal"
               >
                 <span>Close</span>
@@ -70,7 +73,8 @@ export default function AddExpenseModal({ open, onClose, onAddExpense, userId, o
             <ExpenseForm
               key={sessionId}
               onSubmit={handleModalSubmit}
-              onCancel={onClose}
+              onCancel={safeClose}
+              onBusyChange={setIsBusy}
               userId={userId}
               onReceiptQueued={onReceiptQueued}
               defaultCurrency={defaultCurrency}

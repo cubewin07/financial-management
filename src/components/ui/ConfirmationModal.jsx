@@ -151,7 +151,7 @@ export default function ConfirmationModal({
             aria-modal="true"
             aria-labelledby="confirm-dialog-title"
             aria-describedby={message ? 'confirm-dialog-description' : undefined}
-            className={`relative w-full sm:max-w-md bg-slate-900/98 border ${config.borderGlow} border-white/15 rounded-t-3xl sm:rounded-3xl p-5 sm:p-7 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.9)] z-10 flex flex-col gap-4 backdrop-blur-2xl pb-[max(2rem,env(safe-area-inset-bottom))] sm:pb-7 max-h-[90dvh] overflow-y-auto overscroll-contain focus:outline-none font-sans`}
+            className={`relative w-full sm:max-w-md bg-slate-900/[0.98] border ${config.borderGlow} border-white/15 rounded-t-3xl sm:rounded-3xl p-5 sm:p-7 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.9)] z-10 flex flex-col gap-4 backdrop-blur-2xl pb-[max(2rem,env(safe-area-inset-bottom))] sm:pb-7 max-h-[90dvh] overflow-y-auto overscroll-contain focus:outline-none font-sans`}
           >
             {/* Ambient Lighting Gradient */}
             <div className="absolute inset-0 rounded-t-3xl sm:rounded-3xl overflow-hidden pointer-events-none">

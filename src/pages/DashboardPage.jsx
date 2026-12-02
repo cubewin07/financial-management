@@ -84,52 +84,60 @@ function DashboardPage({
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
-      className="space-y-3.5 sm:space-y-6"
+      className="flex flex-col gap-3.5 sm:gap-6"
     >
       {/* Decoupled Agent Receipt Review Banner */}
-      <ReceiptReviewBanner
-        readyCount={readyReceipts.length}
-        totalAmount={totalReadyAmount}
-        pendingCount={pendingCount}
-        failedReceipts={failedReceipts}
-        pendingStorageSize={pendingStorageSize}
-        defaultCurrency={defaultCurrency}
-        onApproveAll={approveAll}
-        onOpenReview={() => setReviewDrawerOpen(true)}
-        onDismissFailed={dismissFailedReceipt}
-        onDismissError={clearQueueError}
-        isApproving={isApproving}
-        error={queueError}
-      />
+      <div className="order-1 sm:order-none empty:hidden">
+        <ReceiptReviewBanner
+          readyCount={readyReceipts.length}
+          totalAmount={totalReadyAmount}
+          pendingCount={pendingCount}
+          failedReceipts={failedReceipts}
+          pendingStorageSize={pendingStorageSize}
+          defaultCurrency={defaultCurrency}
+          onApproveAll={approveAll}
+          onOpenReview={() => setReviewDrawerOpen(true)}
+          onDismissFailed={dismissFailedReceipt}
+          onDismissError={clearQueueError}
+          isApproving={isApproving}
+          error={queueError}
+        />
+      </div>
 
-      {/* Top Priority Decision Verdict for Daily Awareness */}
-      <VerdictBlock
-        totalSpent={summary.totalSpent}
-        effectiveBudget={effectiveBudget}
-        burnRate={burnRate}
-        period="current-month"
-        defaultCurrency={defaultCurrency}
-        recurring={recurring}
-      />
+      {/* Top Priority Decision Verdict for Daily Awareness (shown below BalanceHero on mobile) */}
+      <div className="order-3 sm:order-none">
+        <VerdictBlock
+          totalSpent={summary.totalSpent}
+          effectiveBudget={effectiveBudget}
+          burnRate={burnRate}
+          period="current-month"
+          defaultCurrency={defaultCurrency}
+          recurring={recurring}
+        />
+      </div>
 
-      <CarryOverCoverCard
-        remaining={summary.remaining}
-        budget={effectiveBudget}
-        reserve={previousCarryOver}
-        onAllocate={onAllocateCarryOverToBudget}
-        defaultCurrency={defaultCurrency}
-      />
+      <div className="order-4 sm:order-none empty:hidden">
+        <CarryOverCoverCard
+          remaining={summary.remaining}
+          budget={effectiveBudget}
+          reserve={previousCarryOver}
+          onAllocate={onAllocateCarryOverToBudget}
+          defaultCurrency={defaultCurrency}
+        />
+      </div>
 
       {reviewerMonthComment ? (
-        <MonthCommentCard
-          comment={reviewerMonthComment}
-          monthLabel={currentMonth ? formatMonthLabel(currentMonth) : ''}
-          myReviewers={myReviewers}
-        />
+        <div className="order-5 sm:order-none">
+          <MonthCommentCard
+            comment={reviewerMonthComment}
+            monthLabel={currentMonth ? formatMonthLabel(currentMonth) : ''}
+            myReviewers={myReviewers}
+          />
+        </div>
       ) : null}
 
-      {/* Row 1: Main Balance Hero + Month Financial Pace & Insights */}
-      <div className="grid gap-4 sm:gap-6 grid-cols-1 xl:grid-cols-12 items-stretch">
+      {/* Row 1: Main Balance Hero + Month Financial Pace & Insights (first on mobile) */}
+      <div className="order-2 sm:order-none grid gap-4 sm:gap-6 grid-cols-1 xl:grid-cols-12 items-stretch">
         <div className="xl:col-span-8 min-w-0 flex flex-col">
           <BalanceHero
             remaining={summary.remaining}
@@ -154,7 +162,7 @@ function DashboardPage({
       </div>
 
       {/* DOM follows the desktop reading order for keyboard users; phones move Recent Transactions first */}
-      <div className="grid gap-4 sm:gap-6 grid-cols-1 xl:grid-cols-12 items-stretch">
+      <div className="order-6 sm:order-none grid gap-4 sm:gap-6 grid-cols-1 xl:grid-cols-12 items-stretch">
         <div className="order-2 xl:order-none xl:col-span-7 min-w-0 flex flex-col">
           <MonthlySpendingChart data={categoryData} defaultCurrency={defaultCurrency} />
         </div>
