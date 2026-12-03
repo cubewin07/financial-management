@@ -8,6 +8,8 @@ import useSubscriptions from './hooks/useSubscriptions';
 import useUserSettings from './hooks/useUserSettings';
 import useSavingsGoals from './hooks/useSavingsGoals';
 import AddExpenseModal from './components/AddExpenseModal';
+import BankImportModal from './components/expenses/BankImportModal';
+import { FileUp } from 'lucide-react';
 import PasswordRecoveryModal from './components/auth/PasswordRecoveryModal';
 import DashboardPage from './pages/DashboardPage';
 import LoadingState from './components/shell/LoadingState';
@@ -54,6 +56,7 @@ function App() {
   const { session } = useAuth();
   
   const [addExpenseOpen, setAddExpenseOpen] = useState(false);
+  const [bankImportOpen, setBankImportOpen] = useState(false);
   const [selectedPeriod, setSelectedPeriod] = useState('current-month');
   const [customRange, setCustomRange] = useState({ start: '', end: '' });
   const [selectedExpense, setSelectedExpense] = useState(null);
@@ -482,6 +485,12 @@ function App() {
               defaultCurrency={budgetCurrency}
               commentCounts={commentCounts}
               onOpenComments={(expense) => setSelectedExpense(expense)}
+              headerActions={
+                <button type="button" onClick={() => setBankImportOpen(true)} className="btn-secondary min-h-[44px] px-4 rounded-xl text-sm">
+                  <FileUp size={16} />
+                  Import CSV
+                </button>
+              }
             />
           } />
           <Route path="/report" element={
@@ -612,6 +621,13 @@ function App() {
         userId={authUserId}
         onReceiptQueued={refreshQueue}
         pastExpenses={supabaseExpenses}
+      />
+      <BankImportModal
+        open={bankImportOpen}
+        onClose={() => setBankImportOpen(false)}
+        onImport={addExpenses}
+        pastExpenses={supabaseExpenses}
+        defaultCurrency={budgetCurrency}
       />
     </AppShell>
   );

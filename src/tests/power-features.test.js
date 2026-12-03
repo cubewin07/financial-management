@@ -21,6 +21,14 @@ import { buildMonthReport, formatMonthReportSummary, getReportMonths } from '../
 import { getNetWorthChange, getNetWorthSeries, shouldRecordNetWorth } from '../utils/netWorth.js';
 import { getIncomeForMonth, getIncomeHistory, sortIncomeEntries } from '../utils/incomeLog.js';
 import { describeDue, getPlannedBillsDueThisMonth, sortPlannedBills } from '../utils/plannedBills.js';
+import {
+  buildImportCandidates,
+  detectColumns,
+  detectDateOrder,
+  parseAmount,
+  parseBankDate,
+  parseCsv,
+} from '../utils/bankImport.js';
 import { buildMerchantMemory, getFrequentMerchants, normalizeMerchant, suggestCategory } from '../utils/merchantMemory.js';
 
 console.log('--- Running power feature tests ---');
@@ -244,6 +252,66 @@ const sample = [
   assert.deepEqual(getOpenSplitIds(splits, 'SAM'), [1, 2]);
   assert.deepEqual(getKnownPeople(splits), ['Sam', 'Ana', 'Lee']);
   console.log('✓ splits record your share and keep a balance per person');
+}
+
+{
+  assert.deepEqual(parseCsv('\uFEFFDate,Payee\r\n01/11/2026,"Ima, ""Cuisine"""\n\n'), [['Date', 'Payee'], ['01/11/2026', 'Ima, "Cuisine"']], 'BOM, quotes, CRLF and blank lines');
+  for (const [text, value] of [['$1,234.50', 1234.5], ['-12.00', -12], ['(12.00)', -12], ['12.00 DR', -12], ['5.00 CR', 5], ['', null], ['n/a', null]]) {
+    assert.equal(parseAmount(text), value, text);
+  }
+  assert.equal(parseBankDate('2026-11-03'), '2026-11-03');
+  assert.equal(parseBankDate('03/11/2026'), '2026-11-03', 'day first by default');
+  assert.equal(parseBankDate('11/03/26', 'mdy'), '2026-11-03');
+  assert.equal(parseBankDate('3 Nov 2026'), '2026-11-03');
+  assert.equal(parseBankDate('31/02/2026'), null, 'not a real date');
+  assert.equal(detectDateOrder(['11/03/2026', '11/25/2026']), 'mdy');
+  assert.equal(detectDateOrder(['25/11/2026', '03/11/2026']), 'dmy');
+  assert.equal(detectDateOrder(['03/11/2026']), 'dmy', 'ambiguous stays day first');
+
+  // A statement with account details above the header and separate money out / money in columns.
+  const statement = parseCsv([
+    'Account,12-3456-7890123-00',
+    'Date,Payee,Particulars,Withdrawal,Deposit,Balance',
+    '01/11/2026,Countdown Ponsonby,Groceries,54.20,,900',
+    '02/11/2026,Employer Ltd,Salary,,2500,3400',
+    '03/11/2026,Z Energy,Fuel,80.00,,3320',
+    '03/11/2026,Z Energy,Fuel,80.00,,3240',
+    'pending,Mystery,,10.00,,',
+  ].join('\n'));
+  const detected = detectColumns(statement);
+  assert.equal(detected.headerIndex, 1);
+  assert.deepEqual(detected.columns, { date: 0, description: 1, amount: -1, debit: 3, credit: 4 });
+  const memory = buildMerchantMemory([
+    { note: 'Countdown Ponsonby', category: 'Food' },
+    { note: 'Countdown Ponsonby', category: 'Food' },
+  ]);
+  const imported = buildImportCandidates(statement, { ...detected, dateOrder: 'dmy' }, {
+    memory,
+    existing: [{ date: '2026-11-03', amount: 80 }],
+  });
+  assert.equal(imported.skippedIncome, 1);
+  assert.equal(imported.unreadable, 1);
+  assert.deepEqual(
+    imported.candidates.map(({ date, description, amount, category, duplicate, include }) => [date, description, amount, category, duplicate, include]),
+    [
+      ['2026-11-01', 'Countdown Ponsonby', 54.2, 'Food', false, true],
+      ['2026-11-03', 'Z Energy', 80, 'Other', true, false],
+      ['2026-11-03', 'Z Energy', 80, 'Other', false, true],
+    ],
+    'remembered category; only the first identical row matches the saved expense',
+  );
+
+  // One signed amount column: negatives are spending when the file has both signs.
+  const signed = parseCsv('Transaction Date,Description,Amount\n2026-11-04,Cafe,-6.50\n2026-11-05,Refund,12.00\n');
+  const signedCols = detectColumns(signed);
+  assert.deepEqual(signedCols.columns, { date: 0, description: 1, amount: 2, debit: -1, credit: -1 });
+  const signedResult = buildImportCandidates(signed, signedCols);
+  assert.deepEqual(signedResult.candidates.map((c) => [c.description, c.amount]), [['Cafe', 6.5]]);
+  assert.equal(signedResult.skippedIncome, 1);
+  // A card export with only positive amounts is all spending.
+  const card = parseCsv('Date,Details,Amount\n04/11/2026,Cafe,6.50\n05/11/2026,Books,20\n');
+  assert.equal(buildImportCandidates(card, detectColumns(card)).candidates.length, 2);
+  console.log('✓ bank CSV import reads statements, skips money in and flags duplicates');
 }
 
 console.log('All power feature tests passed!');
