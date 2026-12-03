@@ -1,4 +1,4 @@
-import { LayoutDashboard, CreditCard, PieChart, TrendingUp, Target, Sliders, LogOut, Wallet, Plus, Users } from 'lucide-react';
+import { LayoutDashboard, CreditCard, PieChart, TrendingUp, Target, Sliders, LogOut, Wallet, Plus, Users, ListFilter, FileText, HandCoins } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { supabase } from '../../lib/supabaseClient';
@@ -21,20 +21,38 @@ export default function Sidebar({
     }
   };
 
-  const navItems = [
-    { name: 'Dashboard', path: '/', icon: LayoutDashboard },
-    { name: 'Subscriptions', path: '/subscriptions', icon: CreditCard },
-    { name: 'Spending Breakdown', path: '/breakdown', icon: PieChart },
+  const navSections = [
     {
-      name: 'Review Hub',
-      path: '/review-hub',
-      to: unreadFeedbackCount > 0 ? '/review-hub?view=mine' : '/review-hub',
-      icon: Users,
-      badge: unreadFeedbackCount > 0 ? `${unreadFeedbackCount} new` : (revieweeCandidates.length > 0 ? revieweeCandidates.length : null),
+      label: 'Overview',
+      items: [
+        { name: 'Dashboard', path: '/', icon: LayoutDashboard },
+        { name: 'Transactions', path: '/transactions', icon: ListFilter },
+        { name: 'Spending Breakdown', path: '/breakdown', icon: PieChart },
+        { name: 'Month Report', path: '/report', icon: FileText },
+        { name: 'Subscriptions', path: '/subscriptions', icon: CreditCard },
+      ],
     },
-    { name: 'Investments', path: '/investments', icon: TrendingUp },
-    { name: 'Savings Goals', path: '/savings', icon: Target },
-    { name: 'Budget Settings', path: '/settings', icon: Sliders },
+    {
+      label: 'Plan',
+      items: [
+        { name: 'Savings Goals', path: '/savings', icon: Target },
+        { name: 'Investments', path: '/investments', icon: TrendingUp },
+        { name: 'Budget Settings', path: '/settings', icon: Sliders },
+      ],
+    },
+    {
+      label: 'Share',
+      items: [
+        { name: 'Split Expenses', path: '/splits', icon: HandCoins },
+        {
+          name: 'Review Hub',
+          path: '/review-hub',
+          to: unreadFeedbackCount > 0 ? '/review-hub?view=mine' : '/review-hub',
+          icon: Users,
+          badge: unreadFeedbackCount > 0 ? `${unreadFeedbackCount} new` : (revieweeCandidates.length > 0 ? revieweeCandidates.length : null),
+        },
+      ],
+    },
   ];
 
   return (
@@ -50,11 +68,11 @@ export default function Sidebar({
       </div>
 
       {/* Add Expense CTA */}
-      <div className="px-4 mb-4 shrink-0">
+      <div className="px-4 mb-6 shrink-0">
         <button
           type="button"
           onClick={onAddExpense}
-          className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[var(--primary)] to-[var(--tertiary)] text-[var(--on-primary)] text-label-md font-semibold shadow-[0_0_20px_rgba(208,188,255,0.3)] hover:shadow-[0_0_30px_rgba(208,188,255,0.5)] transition-all flex items-center justify-center gap-2 cursor-pointer hover:scale-[1.01] active:scale-[0.98]"
+          className="btn-primary w-full min-h-[46px] py-3 px-4 rounded-xl text-label-md"
           title="Add Expense (Shortcut: E)"
         >
           <Plus size={18} strokeWidth={2.5} />
@@ -66,44 +84,56 @@ export default function Sidebar({
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto overscroll-contain">
-        {navItems.map((item) => {
-          const targetPath = item.to || item.path;
-          return (
-            <NavLink
-              key={item.name}
-              to={targetPath}
-              end={targetPath === '/'}
-              onClick={onNavigate}
-              className={({ isActive }) =>
-                `flex items-center gap-3 pl-4 pr-3 py-3 rounded-xl text-body-md transition-colors relative overflow-hidden ${
-                  isActive
-                    ? 'bg-[rgba(208,188,255,0.12)] text-[var(--primary)] font-medium'
-                    : 'text-[var(--on-surface-variant)] hover:text-[var(--on-surface)] hover:bg-[rgba(255,255,255,0.05)]'
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  {isActive && (
-                    <motion.div
-                      layoutId={layoutId}
-                      className="absolute left-0 top-0 bottom-0 w-1 bg-[var(--primary)] shadow-[0_0_12px_var(--primary)]"
-                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                    />
-                  )}
-                  <item.icon size={20} className={isActive ? 'text-[var(--primary)]' : 'text-[var(--outline)]'} />
-                  <span className="flex-1">{item.name}</span>
-                  {item.badge ? (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--primary)] text-[var(--on-primary)] shadow-sm">
-                      {item.badge}
-                    </span>
-                  ) : null}
-                </>
-              )}
-            </NavLink>
-          );
-        })}
+      <nav aria-label="Main" className="flex-1 px-3 pb-4 overflow-y-auto overscroll-contain space-y-5">
+        {navSections.map((section) => (
+          <div key={section.label}>
+            <p className="px-4 mb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--outline)] opacity-70">
+              {section.label}
+            </p>
+            <div className="space-y-0.5">
+              {section.items.map((item) => {
+                const targetPath = item.to || item.path;
+                return (
+                  <NavLink
+                    key={item.name}
+                    to={targetPath}
+                    end={targetPath === '/'}
+                    onClick={onNavigate}
+                    className={({ isActive }) =>
+                      `group/nav flex items-center gap-3 pl-4 pr-3 py-2.5 min-h-[44px] rounded-xl text-label-md transition-colors duration-200 relative overflow-hidden ${
+                        isActive
+                          ? 'bg-[rgba(208,188,255,0.12)] text-[var(--on-surface)] font-semibold'
+                          : 'text-[var(--on-surface-variant)] hover:text-[var(--on-surface)] hover:bg-white/[0.04]'
+                      }`
+                    }
+                  >
+                    {({ isActive }) => (
+                      <>
+                        {isActive && (
+                          <motion.div
+                            layoutId={layoutId}
+                            className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-[var(--primary)] shadow-[0_0_12px_var(--primary)]"
+                            transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                          />
+                        )}
+                        <item.icon
+                          size={18}
+                          className={`shrink-0 transition-colors ${isActive ? 'text-[var(--primary)]' : 'text-[var(--outline)] group-hover/nav:text-[var(--on-surface-variant)]'}`}
+                        />
+                        <span className="flex-1">{item.name}</span>
+                        {item.badge ? (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--primary)] text-[var(--on-primary)] shadow-sm tabular-nums">
+                            {item.badge}
+                          </span>
+                        ) : null}
+                      </>
+                    )}
+                  </NavLink>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </nav>
 
       {/* Footer */}

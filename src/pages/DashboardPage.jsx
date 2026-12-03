@@ -1,5 +1,4 @@
 import { useState, useMemo } from 'react';
-import { motion } from 'framer-motion';
 import BalanceHero from '../components/dashboard/BalanceHero';
 import FinancialPaceCard from '../components/dashboard/FinancialPaceCard';
 import MonthlySpendingChart from '../components/dashboard/MonthlySpendingChart';
@@ -17,17 +16,20 @@ import {
   formatMonthLabel,
   getChartCategoryBreakdown,
   getDailyBurnRate,
+  getForecastInputs,
 } from '../utils/finance';
 import { getMonthRecurringBreakdown } from '../utils/subscriptions';
 
 function DashboardPage({
   effectiveBudget,
+  expenses = [],
   monthlyExpenses = [],
   summary = { remaining: 0, totalSpent: 0 },
   previousCarryOver = 0,
   budgetTopUp = 0,
   onAllocateCarryOverToBudget,
   subscriptions = [],
+  plannedBillsDue = 0,
   savingsGoals = [],
   currentMonth,
   reviewerMonthComment,
@@ -66,10 +68,15 @@ function DashboardPage({
     () => getDailyBurnRate(monthlyExpenses, 'current-month'),
     [monthlyExpenses]
   );
-  const recurring = useMemo(
-    () => getMonthRecurringBreakdown(monthlyExpenses, subscriptions),
-    [monthlyExpenses, subscriptions]
-  );
+  const recurring = useMemo(() => {
+    const breakdown = getMonthRecurringBreakdown(monthlyExpenses, subscriptions);
+    return {
+      ...breakdown,
+      // Planned one-off bills are known spending still to come, like the rest of this month's renewals.
+      upcomingRecurring: breakdown.upcomingRecurring + plannedBillsDue,
+      ...getForecastInputs({ monthExpenses: monthlyExpenses, allExpenses: expenses, monthlyBudget: effectiveBudget }),
+    };
+  }, [monthlyExpenses, subscriptions, expenses, effectiveBudget, plannedBillsDue]);
 
   if (loading) {
     return <LoadingState message="Loading your dashboard & balance summary..." />;
@@ -80,12 +87,7 @@ function DashboardPage({
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
-      className="flex flex-col gap-3.5 sm:gap-6"
-    >
+    <div className="stagger-children flex flex-col gap-3.5 sm:gap-6">
       {/* Decoupled Agent Receipt Review Banner */}
       <div className="order-1 sm:order-none empty:hidden">
         <ReceiptReviewBanner
@@ -191,7 +193,7 @@ function DashboardPage({
         onDismissReceipt={dismissReceipt}
         defaultCurrency={defaultCurrency}
       />
-    </motion.div>
+    </div>
   );
 }
 

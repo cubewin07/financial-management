@@ -24,6 +24,7 @@ import {
   getPeriodLabel,
   getLocalDateString,
   normalizeCustomRange,
+  getForecastInputs,
 } from '../utils/finance';
 import { getMonthRecurringBreakdown } from '../utils/subscriptions';
 import { CustomSelect, CustomDatePicker } from '../components/ui/forms';
@@ -68,8 +69,18 @@ function SpendingBreakdownPage({
 
   const burnRate = useMemo(() => getDailyBurnRate(expenses, period, customRange), [expenses, period, customRange]);
   const recurring = useMemo(
-    () => (period === 'current-month' ? getMonthRecurringBreakdown(expenses, subscriptions) : null),
-    [expenses, subscriptions, period],
+    () =>
+      period === 'current-month'
+        ? {
+            ...getMonthRecurringBreakdown(expenses, subscriptions),
+            ...getForecastInputs({
+              monthExpenses: expenses,
+              allExpenses: activeAllExpenses,
+              monthlyBudget: (summary.remaining || 0) + (summary.totalSpent || 0),
+            }),
+          }
+        : null,
+    [expenses, subscriptions, period, activeAllExpenses, summary.remaining, summary.totalSpent],
   );
 
   const { actualTrend, projectedTrend, previousMonthTrend } = useMemo(() => {
@@ -174,6 +185,8 @@ function SpendingBreakdownPage({
       now,
       recurringSpent: recurring?.recurringSpent,
       upcomingRecurring: recurring?.upcomingRecurring,
+      oneOffSpent: recurring?.oneOffSpent,
+      historicalDailyAvg: recurring?.historicalDailyAvg ?? null,
     });
     const safeAllowance = pace.safeDailyAllowance;
     const isBurnUnderSafe = effectiveBudget > 0 ? !pace.isPacingOver : true;
@@ -215,7 +228,7 @@ function SpendingBreakdownPage({
   };
 
   return (
-    <div className="space-y-5 sm:space-y-6 pb-20 max-w-7xl mx-auto animate-in fade-in duration-500">
+    <div className="space-y-5 sm:space-y-6 pb-20">
       {/* Loading or Sync Error Callout */}
       {isLoading && (
         <div className="p-4 rounded-2xl bg-white/5 border border-white/10 text-xs text-slate-300 flex items-center gap-2">
@@ -235,17 +248,19 @@ function SpendingBreakdownPage({
           <button
             type="button"
             onClick={onBack}
-            className="text-sm text-[var(--primary)] hover:underline mb-1 xl:hidden inline-flex items-center gap-1 font-medium min-h-[44px] py-2 px-1 -ml-1 cursor-pointer"
+            className="text-sm text-[var(--primary)] hover:underline mb-1 xl:hidden flex w-fit items-center gap-1 font-medium min-h-[44px] py-2 px-1 -ml-1 cursor-pointer"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="m15 18-6-6 6-6" />
             </svg>
             Back
           </button>
-          <h2 className="text-headline-lg font-headline-lg text-[var(--on-surface)]">
-            Spending Breakdown
-          </h2>
-          <p className="text-body-md text-[var(--on-surface-variant)] mt-1">
+          <p className="page-eyebrow">
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary)] shadow-[0_0_8px_var(--primary)]" aria-hidden="true" />
+            Spending breakdown
+          </p>
+          <h2 className="page-title mt-1.5">Where your money went</h2>
+          <p className="page-lede mt-1.5">
             {periodLabelText} • {summary.transactionCount} transactions across {categoryData.length} categories
           </p>
         </div>
@@ -254,7 +269,7 @@ function SpendingBreakdownPage({
           <button
             type="button"
             onClick={onBack}
-            className="hidden xl:inline-flex h-11 px-4 items-center justify-center rounded-xl font-semibold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 transition-colors"
+            className="btn-secondary hidden xl:inline-flex h-11 px-4 rounded-xl text-sm"
           >
             Back to dashboard
           </button>

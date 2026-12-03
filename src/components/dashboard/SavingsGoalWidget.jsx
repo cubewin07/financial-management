@@ -1,7 +1,7 @@
-import { Target, ChevronRight, PiggyBank } from 'lucide-react';
+import { Target, PiggyBank } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
 import { formatCurrency, getGoalProgress, getGoalsTotals } from '../../utils/finance';
+import CardHeader from '../ui/CardHeader';
 
 export default function SavingsGoalWidget({ goals = [], defaultCurrency }) {
   const displayGoals = (goals || []).slice(0, 3);
@@ -32,23 +32,12 @@ export default function SavingsGoalWidget({ goals = [], defaultCurrency }) {
   return (
     <motion.div
       layout
-      className="glass-card p-4 sm:p-6 flex flex-col justify-start relative overflow-hidden group transition-all duration-300 shadow-[0_0_15px_rgba(208,188,255,0.05)] hover:border-[rgba(255,255,255,0.2)] hover:shadow-[0_0_25px_rgba(208,188,255,0.1)] h-full"
+      className="glass-card p-4 sm:p-6 flex flex-col justify-start relative overflow-hidden h-full"
     >
       <div className="absolute top-0 right-0 w-44 h-44 bg-[var(--primary)] opacity-10 blur-3xl rounded-full pointer-events-none" />
 
       <div>
-        <div className="flex items-center justify-between mb-3 relative z-10 gap-2">
-          <div className="min-w-0">
-            <h3 className="text-headline-md text-[var(--on-surface)] font-bold tracking-tight truncate">Savings Goals</h3>
-            <p className="text-overline text-[var(--outline)]">Target Progress</p>
-          </div>
-          <Link
-            to="/savings"
-            className="text-label-sm text-[var(--primary)] hover:text-white inline-flex items-center gap-0.5 font-semibold transition-colors group/link shrink-0 min-h-[44px] sm:min-h-0 px-1 -mr-1"
-          >
-            View All <ChevronRight size={14} className="group-hover/link:translate-x-0.5 transition-transform" />
-          </Link>
-        </div>
+        <CardHeader title="Savings Goals" eyebrow="Target progress" linkTo="/savings" linkLabel="View All" />
 
         {/* Overall progress summary card */}
         {displayGoals.length > 0 && <div className="p-2.5 sm:p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 mb-2.5 sm:mb-3.5 relative z-10 shadow-sm">

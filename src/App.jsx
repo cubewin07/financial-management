@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useState, useCallback, lazy, Suspense } from 'react';
-import { Routes, Route, useNavigate } from 'react-router-dom';
+import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import CommentDrawer from './components/comments/CommentDrawer';
 import useCarryOver from './hooks/useCarryOver';
 import useComments from './hooks/useComments';
@@ -8,6 +8,8 @@ import useSubscriptions from './hooks/useSubscriptions';
 import useUserSettings from './hooks/useUserSettings';
 import useSavingsGoals from './hooks/useSavingsGoals';
 import AddExpenseModal from './components/AddExpenseModal';
+import BankImportModal from './components/expenses/BankImportModal';
+import { FileUp } from 'lucide-react';
 import PasswordRecoveryModal from './components/auth/PasswordRecoveryModal';
 import DashboardPage from './pages/DashboardPage';
 import LoadingState from './components/shell/LoadingState';
@@ -20,6 +22,9 @@ const SavingsGoalsPage = lazy(() => import('./pages/SavingsGoalsPage'));
 const BudgetSettingsPage = lazy(() => import('./pages/BudgetSettingsPage'));
 const InvestmentsPage = lazy(() => import('./pages/InvestmentsPage'));
 const NotificationsPage = lazy(() => import('./pages/NotificationsPage'));
+const TransactionsPage = lazy(() => import('./pages/TransactionsPage'));
+const MonthReportPage = lazy(() => import('./pages/MonthReportPage'));
+const SplitsPage = lazy(() => import('./pages/SplitsPage'));
 const ReviewerHubPage = lazy(() => import('./pages/ReviewerHubPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
@@ -32,7 +37,9 @@ import {
   getExpensesForPeriod,
   sortExpenses,
 } from './utils/finance';
-import { getTotalSubscriptionBurden, mergeSubscriptionOccurrences } from './utils/subscriptions';
+import { getMonthRecurringBreakdown, getTotalSubscriptionBurden, mergeSubscriptionOccurrences } from './utils/subscriptions';
+import { getBudgetAlerts } from './utils/budgetAlerts';
+import { getPlannedBillsDueThisMonth } from './utils/plannedBills';
 import { withConvertedAmounts, withConvertedGoalAmounts } from './utils/exchangeRates';
 import { allocateCarryOverToGoal } from './utils/carryOver';
 import useExchangeRates from './hooks/useExchangeRates';
@@ -40,13 +47,16 @@ import useExpenses from './hooks/useExpenses';
 
 import useMembership from './hooks/useMembership';
 import useReceiptQueue from './hooks/useReceiptQueue';
+import useUserRows from './hooks/useUserRows';
 import { countUnreadFeedback } from './utils/reviewInsights';
 
 function App() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { session } = useAuth();
   
   const [addExpenseOpen, setAddExpenseOpen] = useState(false);
+  const [bankImportOpen, setBankImportOpen] = useState(false);
   const [selectedPeriod, setSelectedPeriod] = useState('current-month');
   const [customRange, setCustomRange] = useState({ start: '', end: '' });
   const [selectedExpense, setSelectedExpense] = useState(null);
@@ -177,6 +187,7 @@ function App() {
     getExpenseComments,
     addCommentToExpense,
     getReviewerMonthComment,
+    saveReviewerMonthComment,
     error: commentsError,
   } = useComments({
     userId: authUserId,
@@ -239,6 +250,25 @@ function App() {
     return currentSnapshot?.category_limits || snapshots[0]?.category_limits || {};
   }, [categoryLimits, snapshots, currentMonth]);
 
+  const plannedBills = useUserRows('planned_bills', authUserId, { orderBy: 'due_date', ascending: true });
+  const incomeLog = useUserRows('income_entries', authUserId, { orderBy: 'received_on' });
+  const expenseSplits = useUserRows('expense_splits', authUserId, { orderBy: 'date' });
+  const plannedBillsDue = useMemo(() => getPlannedBillsDueThisMonth(plannedBills.rows).total, [plannedBills.rows]);
+
+  const budgetAlerts = useMemo(() => {
+    const monthExpenses = getCurrentMonthExpenses(expenses);
+    const recurringBreakdown = getMonthRecurringBreakdown(monthExpenses, billingSubscriptions);
+    return getBudgetAlerts({
+      monthExpenses,
+      allExpenses: expenses,
+      monthlyBudget: effectiveBudget,
+      categoryLimits: currentCategoryLimits,
+      currency: budgetCurrency,
+      ...recurringBreakdown,
+      upcomingRecurring: recurringBreakdown.upcomingRecurring + plannedBillsDue,
+    });
+  }, [expenses, effectiveBudget, currentCategoryLimits, budgetCurrency, billingSubscriptions, plannedBillsDue]);
+
   const selectedExpenseComments = selectedExpense ? getExpenseComments(selectedExpense.id) : [];
   const reviewerMonthComment = getReviewerMonthComment(currentMonth);
 
@@ -248,6 +278,37 @@ function App() {
     const added = await addExpenses(expenseOrExpenses);
     setAddExpenseOpen(false);
     return added;
+  };
+
+  // A shared cost records only the user's share as an expense; the rest becomes a balance.
+  const handleAddSplit = async ({ description, person, total, myShare, balance, category, date }) => {
+    let expenseId = null;
+    if (myShare > 0) {
+      try {
+        const [added] = await addExpenses({ amount: myShare, category, date, note: `${description} (split with ${person})` });
+        expenseId = added?.id ?? null;
+      } catch {
+        return null; // useExpenses reports the error
+      }
+    }
+    return expenseSplits.add({ description, person, total, amount: balance, date, expense_id: expenseId });
+  };
+
+  const handleSettleSplits = async (ids) => {
+    const settledAt = new Date().toISOString();
+    for (const id of ids) {
+      if (!(await expenseSplits.update(id, { settled_at: settledAt }))) return;
+    }
+  };
+
+  // Paying a planned bill records it as today's expense, then drops it from the plan.
+  const handlePayPlannedBill = async (bill) => {
+    try {
+      await addExpenses({ amount: bill.amount, category: bill.category, note: bill.name });
+    } catch {
+      return; // useExpenses reports the error
+    }
+    await plannedBills.remove(bill.id);
   };
 
   const {
@@ -337,6 +398,7 @@ function App() {
       onAddExpense={() => setAddExpenseOpen(true)}
       revieweeCandidates={revieweeCandidates}
       unreadFeedbackCount={unreadFeedbackCount}
+      budgetAlerts={budgetAlerts}
     >
       <DatabasePausedBanner />
 
@@ -377,6 +439,8 @@ function App() {
 
       {/* Routes setup with route-level lazy loading and Suspense boundary */}
       <Suspense fallback={<LoadingState message="Loading view..." />}>
+        {/* Keyed by path so each route plays the same short entrance */}
+        <div key={location.pathname} className="page-enter">
         <Routes>
           <Route path="/" element={
             <DashboardPage
@@ -395,6 +459,7 @@ function App() {
               onOpenComments={(expense) => setSelectedExpense(expense)}
               commentCounts={commentCounts}
               subscriptions={subscriptions}
+              plannedBillsDue={plannedBillsDue}
               savingsGoals={convertedGoals}
               defaultCurrency={userSettings?.default_currency}
               receiptQueue={{
@@ -414,6 +479,45 @@ function App() {
               }}
             />
           } />
+          <Route path="/transactions" element={
+            <TransactionsPage
+              expenses={expenses}
+              defaultCurrency={budgetCurrency}
+              commentCounts={commentCounts}
+              onOpenComments={(expense) => setSelectedExpense(expense)}
+              headerActions={
+                <button type="button" onClick={() => setBankImportOpen(true)} className="btn-secondary min-h-[44px] px-4 rounded-xl text-sm">
+                  <FileUp size={16} />
+                  Import CSV
+                </button>
+              }
+            />
+          } />
+          <Route path="/report" element={
+            <MonthReportPage
+              expenses={expenses}
+              snapshots={snapshots}
+              currentMonth={currentMonth}
+              effectiveBudget={effectiveBudget}
+              monthlyBudget={monthlyBudget}
+              categoryLimits={currentCategoryLimits}
+              incomeEntries={incomeLog.rows}
+              userId={authUserId}
+              defaultCurrency={budgetCurrency}
+              canShare={myReviewers.length > 0}
+              onShare={(month, body) => saveReviewerMonthComment(month, body, 'owner')}
+            />
+          } />
+          <Route path="/splits" element={
+            <SplitsPage
+              splits={expenseSplits.rows}
+              error={expenseSplits.error || supabaseError}
+              onAddSplit={handleAddSplit}
+              onSettle={handleSettleSplits}
+              onRemove={expenseSplits.remove}
+              defaultCurrency={budgetCurrency}
+            />
+          } />
           <Route path="/subscriptions" element={
             <SubscriptionsPage
               subscriptions={subscriptions}
@@ -424,6 +528,11 @@ function App() {
               onUpdateSubscription={handleUpdateSubscription}
               onRemoveSubscription={handleRemoveSubscription}
               defaultCurrency={userSettings?.default_currency}
+              plannedBills={plannedBills.rows}
+              plannedBillsError={plannedBills.error}
+              onAddPlannedBill={plannedBills.add}
+              onPayPlannedBill={handlePayPlannedBill}
+              onRemovePlannedBill={plannedBills.remove}
             />
           } />
           <Route path="/breakdown" element={
@@ -472,6 +581,7 @@ function App() {
               categoryLimits={currentCategoryLimits}
               onSaveCategoryLimits={updateCategoryLimits}
               defaultCurrency={userSettings?.default_currency}
+              incomeLog={incomeLog}
             />
           } />
           <Route path="/review-hub" element={reviewerHubPage} />
@@ -484,10 +594,11 @@ function App() {
             />
           } />
           <Route path="/notifications" element={
-            <NotificationsPage subscriptions={subscriptions} defaultCurrency={userSettings?.default_currency} />
+            <NotificationsPage subscriptions={subscriptions} defaultCurrency={userSettings?.default_currency} budgetAlerts={budgetAlerts} />
           } />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
+        </div>
       </Suspense>
 
       <CommentDrawer
@@ -509,6 +620,14 @@ function App() {
         onAddExpense={handleAddExpense}
         userId={authUserId}
         onReceiptQueued={refreshQueue}
+        pastExpenses={supabaseExpenses}
+      />
+      <BankImportModal
+        open={bankImportOpen}
+        onClose={() => setBankImportOpen(false)}
+        onImport={addExpenses}
+        pastExpenses={supabaseExpenses}
+        defaultCurrency={budgetCurrency}
       />
     </AppShell>
   );

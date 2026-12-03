@@ -89,7 +89,7 @@ export default function HubHome({
   }
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto">
+    <div className="space-y-6">
       {/* Top View Switcher */}
       <div className="flex items-center justify-between gap-3">
         <HubViewSwitch

@@ -244,7 +244,7 @@ export default function CategoryLimitsModal({
                   <button
                     type="submit"
                     disabled={isSaving || isSaved}
-                    className="min-h-[44px] px-5 py-2.5 rounded-xl font-bold text-xs bg-purple-500 hover:bg-purple-600 text-white shadow-lg shadow-purple-500/25 transition-all flex items-center gap-1.5 disabled:opacity-60"
+                    className="btn-primary min-h-[44px] px-5 py-2.5 rounded-xl text-xs gap-1.5"
                   >
                     {isSaved ? (
                       <>

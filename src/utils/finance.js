@@ -733,7 +733,12 @@ export function getProjectedDailyTrend(actualTrend, recurring = null, nowInput =
   const upcomingRecurring = toFiniteAmount(recurring?.upcomingRecurring);
   const hasRecurringSplit = recurring !== null && recurring !== undefined;
   const flexSpent = hasRecurringSplit ? Math.max(0, totalSpent - recurringSpent) : totalSpent;
-  const dailyAvg = flexSpent / daysPassed;
+  const dailyAvg = getProjectedDailyRate({
+    flexSpent,
+    currentDay: daysPassed,
+    oneOffSpent: recurring?.oneOffSpent,
+    historicalDailyAvg: recurring?.historicalDailyAvg ?? null,
+  });
   const projectedTrend = [];
 
   const endOfMonthDate = startOfDay(endOfMonth(todayStart));
@@ -858,15 +863,79 @@ export function getDailyBurnRate(expenses = [], period = null, customRange = nul
   };
 }
 
+// A purchase this large is a one-off: it counts once and is not projected as a daily habit.
+export function getOneOffThreshold(monthlyBudget = 0) {
+  const budget = toFiniteAmount(monthlyBudget);
+  return budget > 0 ? Math.max(50, roundCurrency(budget * 0.05)) : null;
+}
+
+/**
+ * Inputs that make the month-end forecast less jumpy: large one-off purchases this month,
+ * and the typical routine spend per day over up to three earlier months that have data.
+ * Subscription rows are left out of both; they are counted as recurring bills instead.
+ */
+export function getForecastInputs({ monthExpenses = [], allExpenses = [], monthlyBudget = 0, now = new Date() } = {}) {
+  const safeNow = now instanceof Date && isValid(now) ? now : new Date();
+  const threshold = getOneOffThreshold(monthlyBudget);
+  const isOneOff = (expense) => threshold !== null && toFiniteAmount(expense?.amount) >= threshold;
+
+  const oneOffs = (monthExpenses || []).filter((e) => !isRecurringExpense(e) && isOneOff(e));
+  const oneOffSpent = roundCurrency(oneOffs.reduce((sum, e) => sum + toFiniteAmount(e.amount), 0));
+
+  const currentKey = format(safeNow, 'yyyy-MM');
+  const routineByMonth = {};
+  for (const expense of allExpenses || []) {
+    if (isRecurringExpense(expense) || isOneOff(expense)) continue;
+    const parsed = parseExpenseDate(expense?.date);
+    if (!parsed) continue;
+    const key = format(parsed, 'yyyy-MM');
+    if (key >= currentKey) continue;
+    routineByMonth[key] = toFiniteAmount(routineByMonth[key]) + toFiniteAmount(expense.amount);
+  }
+  const months = Object.keys(routineByMonth).sort().slice(-3);
+  let historicalDailyAvg = null;
+  if (months.length > 0) {
+    const days = months.reduce((sum, key) => {
+      const [y, m] = key.split('-').map(Number);
+      return sum + new Date(y, m, 0).getDate();
+    }, 0);
+    const total = months.reduce((sum, key) => sum + routineByMonth[key], 0);
+    historicalDailyAvg = roundCurrency(total / days);
+  }
+
+  return { oneOffSpent, oneOffCount: oneOffs.length, historicalDailyAvg, historyMonths: months.length };
+}
+
+// Routine daily spend to project forward. Early in the month a few days say little, so the
+// estimate leans on earlier months and shifts to this month's own rate as days pass.
+export function getProjectedDailyRate({ flexSpent = 0, currentDay = 1, oneOffSpent = 0, historicalDailyAvg = null } = {}) {
+  const day = Math.max(1, currentDay);
+  const routineAvg = Math.max(0, toFiniteAmount(flexSpent) - toFiniteAmount(oneOffSpent)) / day;
+  if (historicalDailyAvg === null || historicalDailyAvg === undefined || !Number.isFinite(Number(historicalDailyAvg))) {
+    return routineAvg;
+  }
+  const weight = day / (day + 7);
+  return weight * routineAvg + (1 - weight) * Number(historicalDailyAvg);
+}
+
+export function getForecastConfidence(currentDay = 1, historicalDailyAvg = null) {
+  if (currentDay >= 10) return 'high';
+  return historicalDailyAvg === null || historicalDailyAvg === undefined ? 'low' : 'medium';
+}
+
 // Pace of the *current calendar month* against the monthly budget. Callers must pass the
 // current-month spend only; a 90-day / yearly total would be compared against a monthly cap.
-// Pass recurringSpent/upcomingRecurring so bills count once instead of being extrapolated as a daily rate.
+// Pass recurringSpent/upcomingRecurring so bills count once instead of being extrapolated as a daily rate,
+// and oneOffSpent/historicalDailyAvg (from getForecastInputs) so big one-offs and a short month-to-date
+// don't swing the projection.
 export function getMonthPace({
   monthlyBudget = 0,
   monthSpent = 0,
   now = new Date(),
   recurringSpent = 0,
   upcomingRecurring = 0,
+  oneOffSpent = 0,
+  historicalDailyAvg = null,
 } = {}) {
   const safeNow = now instanceof Date && isValid(now) ? now : new Date();
   const budget = roundCurrency(monthlyBudget);
@@ -882,7 +951,11 @@ export function getMonthPace({
   const dailyAvg = currentDay > 0 ? spent / currentDay : 0;
   const flexSpent = Math.max(0, spent - recSpent);
   const flexDailyAvg = currentDay > 0 ? flexSpent / currentDay : 0;
-  const projectedEndSpend = roundCurrency(flexDailyAvg * daysInMonth + recSpent + upRec);
+  const projectedDailyAvg = getProjectedDailyRate({ flexSpent, currentDay, oneOffSpent, historicalDailyAvg });
+  const projectedEndSpend = roundCurrency(
+    flexSpent + projectedDailyAvg * (daysInMonth - currentDay) + recSpent + upRec,
+  );
+  const forecastConfidence = getForecastConfidence(currentDay, historicalDailyAvg);
   const remaining = roundCurrency(budget - spent);
   const safeDailyAllowance =
     budget > 0 ? Math.max(0, roundCurrency(remaining - upRec) / daysRemaining) : 0;
@@ -899,7 +972,10 @@ export function getMonthPace({
     budgetSpentPercent,
     dailyAvg,
     flexDailyAvg,
+    projectedDailyAvg,
     projectedEndSpend,
+    forecastConfidence,
+    oneOffSpent: roundCurrency(toFiniteAmount(oneOffSpent)),
     remaining,
     safeDailyAllowance,
     isPacingOver,

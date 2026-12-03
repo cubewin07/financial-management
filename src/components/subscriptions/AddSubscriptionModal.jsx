@@ -263,7 +263,7 @@ export default function AddSubscriptionModal({ onClose, onAdd, defaultCurrency =
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex-1 min-h-[44px] py-3 rounded-xl font-semibold bg-purple-600 hover:bg-purple-500 text-white shadow-[0_0_20px_rgba(168,85,247,0.35)] transition-all cursor-pointer disabled:opacity-50"
+                className="btn-primary flex-1 min-h-[44px] py-3 rounded-xl"
               >
                 {isSubmitting ? 'Adding...' : 'Add Subscription'}
               </button>

@@ -1,0 +1,77 @@
+import { formatCurrency, getCategoryHealthAlerts, getForecastInputs, getMonthPace, roundCurrency } from './finance.js';
+
+/**
+ * Budget warnings for the current month, most urgent first:
+ * - the whole budget is spent, or 80% of it is,
+ * - a category is over its limit, or at 80% of it,
+ * - the forecast says the month will finish over budget (only while it isn't over yet).
+ * Each alert: { id, level: 'over' | 'warning', title, detail, to }.
+ */
+export function getBudgetAlerts({
+  monthExpenses = [],
+  allExpenses = [],
+  monthlyBudget = 0,
+  categoryLimits = null,
+  recurringSpent = 0,
+  upcomingRecurring = 0,
+  currency = 'NZD',
+  now = new Date(),
+} = {}) {
+  const alerts = [];
+  const budget = roundCurrency(Number(monthlyBudget) || 0);
+  const spent = roundCurrency(monthExpenses.reduce((sum, e) => sum + (Number(e?.amount) || 0), 0));
+  const money = (value) => formatCurrency(value, currency);
+
+  if (budget > 0) {
+    const used = Math.round((spent / budget) * 100);
+    if (spent > budget) {
+      alerts.push({
+        id: 'budget-over',
+        level: 'over',
+        title: 'Monthly budget is spent',
+        detail: `${money(spent)} of ${money(budget)}, ${money(roundCurrency(spent - budget))} over`,
+        to: '/breakdown',
+      });
+    } else if (used >= 80) {
+      alerts.push({
+        id: 'budget-warning',
+        level: 'warning',
+        title: `${used}% of this month's budget used`,
+        detail: `${money(roundCurrency(budget - spent))} left of ${money(budget)}`,
+        to: '/breakdown',
+      });
+    } else {
+      const pace = getMonthPace({
+        monthlyBudget: budget,
+        monthSpent: spent,
+        now,
+        recurringSpent,
+        upcomingRecurring,
+        ...getForecastInputs({ monthExpenses, allExpenses, monthlyBudget: budget, now }),
+      });
+      if (pace.projectedEndSpend > budget && pace.forecastConfidence !== 'low') {
+        alerts.push({
+          id: 'budget-pace',
+          level: 'warning',
+          title: 'On pace to go over budget',
+          detail: `Heading for ${money(pace.projectedEndSpend)} against ${money(budget)}`,
+          to: '/',
+        });
+      }
+    }
+  }
+
+  const { items = [] } = getCategoryHealthAlerts(monthExpenses, categoryLimits) || {};
+  for (const item of items) {
+    if (!item.isOverBudget && !item.isWarning) continue;
+    alerts.push({
+      id: `category-${item.name}`,
+      level: item.isOverBudget ? 'over' : 'warning',
+      title: item.isOverBudget ? `${item.name} is over its limit` : `${item.name} is at ${Math.round(item.utilization)}% of its limit`,
+      detail: `${money(item.value)} of ${money(item.limit)}`,
+      to: '/breakdown',
+    });
+  }
+
+  return alerts.sort((a, b) => (a.level === b.level ? 0 : a.level === 'over' ? -1 : 1));
+}
