@@ -291,7 +291,10 @@ function App() {
         return null; // useExpenses reports the error
       }
     }
-    return expenseSplits.add({ description, person, total, amount: balance, date, expense_id: expenseId });
+    const split = await expenseSplits.add({ description, person, total, amount: balance, date, expense_id: expenseId });
+    // Without the split the share would be an expense with no balance; take it back out.
+    if (!split && expenseId !== null) await deleteExpense(expenseId);
+    return split;
   };
 
   const handleSettleSplits = async (ids) => {

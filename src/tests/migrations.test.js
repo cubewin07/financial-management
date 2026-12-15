@@ -41,4 +41,13 @@ console.log('--- Running migration tests ---');
   console.log(`✓ all ${filteredTables.size} filtered Realtime tables end with REPLICA IDENTITY FULL`);
 }
 
+{
+  // Owners share month reports with reviewers as an owner-authored month comment.
+  const all = migrations.map((file) => readFileSync(path.join(migrationsDir, file), 'utf8').replace(/--.*$/gm, '')).join('\n');
+  assert.match(all, /create policy "owner can insert month comments"\s+on public\.month_comments\s+for insert/i, 'owners need an insert policy on month_comments');
+  const splits = readFileSync(path.join(migrationsDir, '027_expense_splits.sql'), 'utf8');
+  assert.match(splits, /e\.user_id = auth\.uid\(\)/, 'a split may only link to the user\'s own expense');
+  console.log('✓ owners can share month reports, splits link only to their own expenses');
+}
+
 console.log('All migration tests passed!');

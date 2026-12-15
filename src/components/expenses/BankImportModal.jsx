@@ -8,6 +8,9 @@ import { CATEGORIES, formatCurrency, formatShortDate, roundCurrency } from '../.
 import { buildMerchantMemory } from '../../utils/merchantMemory';
 import { buildImportCandidates, detectColumns, detectDateOrder, parseCsv } from '../../utils/bankImport';
 
+// Statements are small; a cap keeps a wrong file from freezing the tab while it is parsed.
+const MAX_STATEMENT_BYTES = 5 * 1024 * 1024;
+
 const categoryOptions = CATEGORIES.map((category) => ({ label: category, value: category }));
 const dateOrderOptions = [
   { value: 'dmy', label: 'Day / month' },
@@ -57,6 +60,10 @@ export default function BankImportModal({ open, onClose, onImport, pastExpenses 
     const picked = event.target.files?.[0];
     event.target.value = '';
     if (!picked) return;
+    if (picked.size > MAX_STATEMENT_BYTES) {
+      setStatus({ state: 'idle', error: `${picked.name} is over 5 MB. Export a shorter date range and try again.`, imported: 0 });
+      return;
+    }
     const rows = parseCsv(await picked.text());
     if (rows.length < 2) {
       setStatus({ state: 'idle', error: `${picked.name} has no rows to read. Export the statement as CSV and try again.`, imported: 0 });

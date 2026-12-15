@@ -58,6 +58,8 @@ const sample = [
   assert.equal(escapeCsvCell('Lunch, with "Sam"'), '"Lunch, with ""Sam"""');
   assert.equal(escapeCsvCell('=HYPERLINK("x")'), '"\'=HYPERLINK(""x"")"', 'formula-looking text is neutralised');
   assert.equal(escapeCsvCell('-12.50'), '-12.50', 'negative numbers are left alone');
+  assert.equal(escapeCsvCell('\t=1+1'), "'\t=1+1", 'a leading tab is neutralised too');
+  assert.equal(escapeCsvCell('\r=1+1'), '"\'\r=1+1"', 'a leading carriage return is neutralised and quoted');
   const csv = buildTransactionsCsv(sample.slice(2), 'NZD').split('\r\n');
   assert.equal(csv[0], 'Date,Description,Category,Amount (NZD),Type');
   assert.equal(csv[1], '2026-12-01,Countdown groceries,Food,74.30,Expense');

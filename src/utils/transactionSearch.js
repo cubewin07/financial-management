@@ -53,10 +53,10 @@ export function summarizeTransactions(expenses = []) {
   return { count: expenses.length, total };
 }
 
-// RFC 4180 quoting; a leading = + - @ is prefixed so spreadsheets don't run it as a formula.
+// RFC 4180 quoting; a leading = + - @ tab or CR is prefixed so spreadsheets don't run it as a formula.
 export function escapeCsvCell(value) {
   let text = value === null || value === undefined ? '' : String(value);
-  if (/^[=+\-@]/.test(text) && !/^-?\d+(\.\d+)?$/.test(text)) text = `'${text}`;
+  if (/^[=+\-@\t\r]/.test(text) && !/^-?\d+(\.\d+)?$/.test(text)) text = `'${text}`;
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 

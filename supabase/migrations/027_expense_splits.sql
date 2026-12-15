@@ -24,4 +24,11 @@ drop policy if exists "users can manage own expense splits" on public.expense_sp
 create policy "users can manage own expense splits"
 on public.expense_splits for all to authenticated
 using (auth.uid() = user_id)
-with check (auth.uid() = user_id);
+with check (
+  auth.uid() = user_id
+  -- A split may only point at one of the user's own expenses.
+  and (
+    expense_id is null
+    or exists (select 1 from public.expenses e where e.id = expense_id and e.user_id = auth.uid())
+  )
+);
