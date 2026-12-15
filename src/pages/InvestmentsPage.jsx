@@ -28,6 +28,9 @@ import { CustomInput, CustomNumberInput, CustomSelect, CustomCheckbox } from '..
 import EmptyState from '../components/shell/EmptyState';
 import LoadingState from '../components/shell/LoadingState';
 import PageHeader from '../components/shell/PageHeader';
+import NetWorthHistory from '../components/investments/NetWorthHistory';
+import useUserRows from '../hooks/useUserRows';
+import { currentMonthKey, shouldRecordNetWorth } from '../utils/netWorth';
 
 export default function InvestmentsPage({
   defaultCurrency = 'NZD',
@@ -65,6 +68,19 @@ export default function InvestmentsPage({
     convertedCount,
     missingConversionCount,
   } = useMemo(() => summarizeInvestments(assets), [assets]);
+
+  // Keep this month's net worth reading in step with the portfolio; past months stay as recorded.
+  const netWorthSnapshots = useUserRows('net_worth_snapshots', userId, { orderBy: 'month', ascending: true });
+  const { rows: snapshotRows, loading: snapshotsLoading, upsert: upsertSnapshot } = netWorthSnapshots;
+  useEffect(() => {
+    if (loading || snapshotsLoading) return;
+    const reading = { netWorth: totalNetWorth, liquid: liquidTotal };
+    if (!shouldRecordNetWorth({ snapshots: snapshotRows, ...reading, assetCount: assets.length, missingConversionCount })) return;
+    upsertSnapshot(
+      { month: currentMonthKey(), net_worth: totalNetWorth, liquid: liquidTotal, recorded_at: new Date().toISOString() },
+      'user_id,month',
+    );
+  }, [loading, snapshotsLoading, snapshotRows, totalNetWorth, liquidTotal, assets.length, missingConversionCount, upsertSnapshot]);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingAsset, setEditingAsset] = useState(null);
@@ -357,6 +373,8 @@ export default function InvestmentsPage({
                   </div>
                 </div>
               </div>
+
+              <NetWorthHistory snapshots={snapshotRows} currency={resolvedCurrency} />
 
               {/* Asset Allocation Spectrum Bar */}
               <div className="glass-card p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-white/10 space-y-3">

@@ -5,6 +5,7 @@ import { formatCurrency, CATEGORIES, getCategoryColor } from '../utils/finance';
 import { CustomNumberInput, CustomSelect } from '../components/ui/forms';
 import { useConfirm } from '../context/ConfirmationContext';
 import PageHeader from '../components/shell/PageHeader';
+import IncomeLogSection from '../components/income/IncomeLogSection';
 
 const CURRENCY_OPTIONS = [
   { label: 'NZD ($)', value: 'NZD' },
@@ -174,6 +175,7 @@ export default function BudgetSettingsPage({
   defaultCurrency = 'NZD',
   loading = false,
   error = '',
+  incomeLog = null,
 }) {
   // Until the saved values arrive the form holds zeros, and saving would overwrite the real budget.
   const isSaveBlocked = loading || Boolean(error);
@@ -625,6 +627,17 @@ export default function BudgetSettingsPage({
           </p>
         </div>
       </form>
+
+      {incomeLog && (
+        <IncomeLogSection
+          entries={incomeLog.rows}
+          expected={baseBudget}
+          onAdd={incomeLog.add}
+          onRemove={incomeLog.remove}
+          error={incomeLog.error}
+          defaultCurrency={defaultCurrency}
+        />
+      )}
 
       {/* Card 2: Category Budget Limits Planner */}
       <div className="p-4 sm:p-7 rounded-2xl sm:rounded-3xl border border-white/10 bg-slate-900/70 backdrop-blur-xl space-y-4 sm:space-y-5 shadow-xl">

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { isValid, parseISO } from 'date-fns';
 import { CATEGORIES, createExpense, formatStorageMb, getLocalDateString, roundCurrency } from '../../utils/finance';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
@@ -8,7 +8,8 @@ import { ReceiptLLMProvider } from '../../lib/ReceiptLLMProvider';
 import { CustomNumberInput, CustomSelect, CustomInput, CustomDatePicker } from '../ui/forms';
 import useReceiptUploader from '../../hooks/useReceiptUploader';
 import { compressReceiptImage } from '../../utils/imageCompression';
-import { UploadCloud, AlertCircle, PenLine, Receipt, Check } from 'lucide-react';
+import { UploadCloud, AlertCircle, PenLine, Receipt, Check, Sparkles } from 'lucide-react';
+import { buildMerchantMemory, getFrequentMerchants, suggestCategory } from '../../utils/merchantMemory';
 
 function normalizeCategory(rawCategory) {
   if (!rawCategory) return CATEGORIES[0] || 'Other';
@@ -25,7 +26,7 @@ function normalizeDate(rawDate) {
   return getLocalDateString();
 }
 
-export default function ExpenseForm({ onSubmit, onCancel, userId = 'local-owner', isSubmitting = false, onReceiptQueued, defaultCurrency, onBusyChange }) {
+export default function ExpenseForm({ onSubmit, onCancel, userId = 'local-owner', isSubmitting = false, onReceiptQueued, defaultCurrency, onBusyChange, pastExpenses = [] }) {
   const reduceMotion = useReducedMotion();
   const [mode, setMode] = useState('manual');
   const [isProcessing, setIsProcessing] = useState(false);
@@ -59,6 +60,25 @@ export default function ExpenseForm({ onSubmit, onCancel, userId = 'local-owner'
   });
   const [error, setError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  // Once the user picks a category themselves, remembered categories stop overriding it.
+  const [categoryTouched, setCategoryTouched] = useState(false);
+  const merchantMemory = useMemo(() => buildMerchantMemory(pastExpenses), [pastExpenses]);
+  const rememberedCategory = useMemo(() => {
+    const suggestion = suggestCategory(merchantMemory, form.note);
+    return suggestion && CATEGORIES.includes(suggestion.category) ? suggestion : null;
+  }, [merchantMemory, form.note]);
+  const merchantChips = useMemo(
+    () => getFrequentMerchants(merchantMemory, form.note, 4).filter((m) => !m.category || CATEGORIES.includes(m.category)),
+    [merchantMemory, form.note],
+  );
+
+  const applyNote = (note, knownCategory = null) => {
+    setForm((prev) => {
+      if (categoryTouched) return { ...prev, note };
+      const suggestion = knownCategory || suggestCategory(merchantMemory, note)?.category;
+      return { ...prev, note, category: suggestion && CATEGORIES.includes(suggestion) ? suggestion : prev.category };
+    });
+  };
   const [bulkError, setBulkError] = useState('');
   const llmProviderRef = useRef(null);
   const scanGenRef = useRef(0);
@@ -474,6 +494,7 @@ export default function ExpenseForm({ onSubmit, onCancel, userId = 'local-owner'
                 value={form.category}
                 onChange={(val) => {
                   if (error) setError('');
+                  setCategoryTouched(true);
                   setForm((prev) => ({ ...prev, category: val }));
                 }}
               />
@@ -484,10 +505,30 @@ export default function ExpenseForm({ onSubmit, onCancel, userId = 'local-owner'
                   value={form.note}
                   onChange={(e) => {
                     if (error) setError('');
-                    setForm((prev) => ({ ...prev, note: e.target.value }));
+                    applyNote(e.target.value);
                   }}
                   placeholder="What was this for?"
                 />
+                {rememberedCategory && !categoryTouched && form.category === rememberedCategory.category ? (
+                  <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[var(--on-surface-variant)]">
+                    <Sparkles size={12} className="text-[var(--primary)] shrink-0" />
+                    Filed under {rememberedCategory.category}, like {rememberedCategory.count} past entr{rememberedCategory.count === 1 ? 'y' : 'ies'}
+                  </p>
+                ) : null}
+                {merchantChips.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Recent descriptions">
+                    {merchantChips.map((merchant) => (
+                      <button
+                        key={merchant.label}
+                        type="button"
+                        onClick={() => applyNote(merchant.label, merchant.category)}
+                        className="min-h-[32px] px-2.5 rounded-full border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-xs font-medium text-[var(--on-surface)] transition-colors"
+                      >
+                        {merchant.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="sm:col-span-2">

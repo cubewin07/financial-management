@@ -439,8 +439,12 @@ async function loadBudgetSettingsPageModule() {
       build.onResolve({ filter: /^\.\.\/context\/ConfirmationContext$/ }, () => ({ path: 'confirm-ctx', namespace: 'stub' }));
       build.onResolve({ filter: /^\.\.\/utils\/finance$/ }, () => ({ path: financePath }));
       build.onResolve({ filter: /^date-fns$/ }, () => ({ path: 'date-fns', namespace: 'stub' }));
+      build.onResolve({ filter: /income\/IncomeLogSection$/ }, () => ({ path: 'income-log', namespace: 'stub' }));
 
       build.onLoad({ filter: /.*/, namespace: 'stub' }, (args) => {
+        if (args.path === 'income-log') {
+          return { contents: 'export default function IncomeLogSection() { return null; }', loader: 'js' };
+        }
         if (args.path === 'react') {
           return {
             contents: `

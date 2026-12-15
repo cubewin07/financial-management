@@ -4,7 +4,7 @@ import ExpenseForm from './expenses/ExpenseForm';
 import useModalDialog from '../hooks/useModalDialog';
 import useBodyScrollLock from '../hooks/useBodyScrollLock';
 
-export default function AddExpenseModal({ open, onClose, onAddExpense, userId, onReceiptQueued, defaultCurrency }) {
+export default function AddExpenseModal({ open, onClose, onAddExpense, userId, onReceiptQueued, defaultCurrency, pastExpenses }) {
   const reduceMotion = useReducedMotion();
   const [sessionId, setSessionId] = useState(0);
   const [isBusy, setIsBusy] = useState(false);
@@ -78,6 +78,7 @@ export default function AddExpenseModal({ open, onClose, onAddExpense, userId, o
               userId={userId}
               onReceiptQueued={onReceiptQueued}
               defaultCurrency={defaultCurrency}
+              pastExpenses={pastExpenses}
             />
           </motion.div>
         </motion.div>
