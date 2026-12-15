@@ -4,6 +4,8 @@ import { differenceInCalendarDays, isValid, parseISO } from 'date-fns';
 import { getDayOfWeekPattern, getWeekOverWeekBreakdown, formatCurrency, formatCompactCurrency } from '../../utils/finance';
 import EmptyState from '../ui/EmptyState';
 
+const WEEK_START_DAYS = [1, 8, 15, 22, 29];
+
 export default function DayOfWeekChart({ expenses = [], defaultCurrency = 'NZD', period = 'current-month', customRange = null }) {
   const reduceMotion = useReducedMotion();
   const [selectedDay, setSelectedDay] = useState(null);
@@ -29,6 +31,9 @@ export default function DayOfWeekChart({ expenses = [], defaultCurrency = 'NZD',
       </div>
     );
   }
+
+  const todayOfMonth = new Date().getDate();
+  const isUpcomingWeek = (week, idx) => period === 'current-month' && week.total === 0 && WEEK_START_DAYS[idx] > todayOfMonth;
 
   const activeItem = selectedDay ? pattern.find((p) => p.day === selectedDay) : null;
 
@@ -126,9 +131,13 @@ export default function DayOfWeekChart({ expenses = [], defaultCurrency = 'NZD',
                 }`}
               >
                 <span className="text-slate-400 font-medium">{w.label}</span>
-                <span className="font-bold text-[var(--on-surface)] tabular-nums">
-                  {formatCurrency(w.total, defaultCurrency)}
-                </span>
+                {isUpcomingWeek(w, idx) ? (
+                  <span className="font-semibold text-[var(--outline)]">Upcoming</span>
+                ) : (
+                  <span className="font-bold text-[var(--on-surface)] tabular-nums">
+                    {formatCurrency(w.total, defaultCurrency)}
+                  </span>
+                )}
               </div>
             ))}
           </div>
