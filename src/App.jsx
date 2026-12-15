@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useState, useCallback, lazy, Suspense } from 'react';
-import { Routes, Route, useNavigate } from 'react-router-dom';
+import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import CommentDrawer from './components/comments/CommentDrawer';
 import useCarryOver from './hooks/useCarryOver';
 import useComments from './hooks/useComments';
@@ -44,6 +44,7 @@ import { countUnreadFeedback } from './utils/reviewInsights';
 
 function App() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { session } = useAuth();
   
   const [addExpenseOpen, setAddExpenseOpen] = useState(false);
@@ -377,6 +378,9 @@ function App() {
 
       {/* Routes setup with route-level lazy loading and Suspense boundary */}
       <Suspense fallback={<LoadingState message="Loading view..." />}>
+        {/* Keyed by the first path segment so each route plays the same short entrance, while
+            /review-hub and /review-hub/:candidateId stay one mounted page */}
+        <div key={location.pathname.split('/')[1] || 'home'} className="page-enter">
         <Routes>
           <Route path="/" element={
             <DashboardPage
@@ -488,6 +492,7 @@ function App() {
           } />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
+        </div>
       </Suspense>
 
       <CommentDrawer

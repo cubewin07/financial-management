@@ -126,7 +126,8 @@ export default function AppShell({
       <div className="flex-1 lg:pl-[260px] flex flex-col min-h-[100dvh] min-w-0">
         <Topbar onMenuClick={() => setIsMobileMenuOpen(true)} subscriptions={subscriptions} defaultCurrency={defaultCurrency} />
         <main className="flex-1 p-4 sm:p-6 lg:p-10 pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-10 overflow-x-clip">
-          {children}
+          {/* Cap line length on wide monitors so cards keep their proportions */}
+          <div className="mx-auto w-full max-w-[1400px]">{children}</div>
         </main>
       </div>
 

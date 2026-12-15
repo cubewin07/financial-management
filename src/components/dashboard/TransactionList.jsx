@@ -1,9 +1,9 @@
-import { ShoppingBag, Coffee, Car, Film, Receipt, Heart, Book, CircleDollarSign, MessageCircle, ChevronRight } from 'lucide-react';
+import { ShoppingBag, Coffee, Car, Film, Receipt, Heart, Book, CircleDollarSign, MessageCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Link } from 'react-router-dom';
 import { isValid, parseISO } from 'date-fns';
 import { formatCurrency, formatShortDate } from '../../utils/finance';
 import EmptyState from '../shell/EmptyState';
+import CardHeader from '../ui/CardHeader';
 
 const getIconForCategory = (category) => {
   const normalized = category?.toLowerCase() || '';
@@ -28,20 +28,9 @@ export default function TransactionList({ expenses, maxItems = 3, onOpenComments
   return (
     <motion.div
       layout
-      className="glass-card p-4 sm:p-6 flex flex-col justify-start relative group transition-all duration-300 shadow-[0_0_15px_rgba(208,188,255,0.05)] hover:border-[rgba(255,255,255,0.2)] hover:shadow-[0_0_25px_rgba(208,188,255,0.1)] h-full"
+      className="glass-card p-4 sm:p-6 flex flex-col justify-start relative h-full"
     >
-      <div className="flex items-center justify-between gap-2 mb-3.5 sm:mb-4 shrink-0">
-        <div className="min-w-0">
-          <h3 className="text-headline-md text-[var(--on-surface)] font-bold tracking-tight truncate">Recent Transactions</h3>
-          <p className="text-overline text-[var(--outline)]">Latest Activity</p>
-        </div>
-        <Link
-          to="/breakdown"
-          className="text-label-sm text-[var(--primary)] hover:text-white inline-flex items-center gap-0.5 font-semibold transition-colors group/link shrink-0 min-h-[44px] sm:min-h-0 px-1 -mr-1"
-        >
-          View Breakdown <ChevronRight size={14} className="group-hover/link:translate-x-0.5 transition-transform" />
-        </Link>
-      </div>
+      <CardHeader title="Recent Transactions" eyebrow="Latest activity" linkTo="/breakdown" linkLabel="View Breakdown" className="shrink-0" />
 
       {displayExpenses.length > 0 ? (
         <div className="space-y-2.5">

@@ -27,6 +27,7 @@ import { useConfirm } from '../context/ConfirmationContext';
 import { CustomInput, CustomNumberInput, CustomSelect, CustomCheckbox } from '../components/ui/forms';
 import EmptyState from '../components/shell/EmptyState';
 import LoadingState from '../components/shell/LoadingState';
+import PageHeader from '../components/shell/PageHeader';
 
 export default function InvestmentsPage({
   defaultCurrency = 'NZD',
@@ -216,27 +217,16 @@ export default function InvestmentsPage({
 
   return (
     <div className="space-y-5 sm:space-y-8">
-      {/* Header */}
-      <div className="flex flex-col gap-3.5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-label-md text-[var(--primary)] uppercase tracking-wider mb-1 font-bold flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[var(--primary)] shadow-[0_0_8px_var(--primary)]" />
-            Net Worth &amp; Portfolio
-          </p>
-          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-100">Investments &amp; Assets</h2>
-          <p className="text-xs sm:text-sm text-slate-400 mt-1 font-medium">
-            Monitor total net worth, liquid reserves, and long-term asset allocation.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleOpenAdd}
-          className="btn-primary w-full sm:w-auto justify-center min-h-[44px] py-2.5 px-5 rounded-2xl flex items-center gap-2 text-xs sm:text-sm font-bold shadow-[0_0_20px_rgba(168,85,247,0.35)] shrink-0 cursor-pointer"
-        >
-          <Plus size={16} /> Add Asset
-        </button>
-      </div>
+      <PageHeader
+        eyebrow="Net worth & portfolio"
+        title="Investments & assets"
+        description="Total net worth, liquid reserves and long-term allocation in one place."
+        actions={
+          <button type="button" onClick={handleOpenAdd} className="btn-primary min-h-[44px] px-5 rounded-xl text-sm">
+            <Plus size={16} /> Add asset
+          </button>
+        }
+      />
 
       {visibleError && (
         <div
@@ -398,7 +388,7 @@ export default function InvestmentsPage({
                       <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: cat.color }} />
                       <div className="min-w-0">
                         <p className="text-xs font-semibold text-slate-200 truncate">{cat.name}</p>
-                        <p className="text-[11px] text-slate-400 font-mono">{cat.displayPercent}%</p>
+                        <p className="text-[11px] text-slate-400 tabular-nums">{cat.displayPercent}%</p>
                       </div>
                     </div>
                   ))}
@@ -451,7 +441,7 @@ export default function InvestmentsPage({
                           <div className="text-right shrink-0">
                             {asset.conversion_missing ? (
                               <>
-                                <span className="text-sm sm:text-lg font-mono font-extrabold text-amber-300 tabular-nums block">
+                                <span className="text-sm sm:text-lg tabular-nums font-extrabold text-amber-300 tabular-nums block">
                                   {formatCurrency(asset.market_value, assetCurrency)}
                                 </span>
                                 <span className="text-[11px] text-amber-300/90 font-medium block">
@@ -460,11 +450,11 @@ export default function InvestmentsPage({
                               </>
                             ) : (
                               <>
-                                <span className="text-sm sm:text-lg font-mono font-extrabold text-white tabular-nums block">
+                                <span className="text-sm sm:text-lg tabular-nums font-extrabold text-white tabular-nums block">
                                   {formatCurrency(asset.base_value, resolvedCurrency)}
                                 </span>
                                 {isNativeDifferent && (
-                                  <span className="text-[11px] text-slate-400 font-mono tabular-nums block">
+                                  <span className="text-[11px] text-slate-400 tabular-nums block">
                                     {formatCurrency(asset.market_value, assetCurrency)}
                                   </span>
                                 )}

@@ -1,12 +1,9 @@
 import { ShieldCheck, AlertTriangle, Flame, AlertCircle } from 'lucide-react';
 
-export const CARD =
-  'relative overflow-hidden rounded-3xl border border-white/[0.03] ' +
-  'bg-gradient-to-b from-[#1b1526]/90 via-[#161120]/95 to-[#110d19]/95 backdrop-blur-2xl ' +
-  'shadow-[0_12px_40px_rgba(0,0,0,0.5)]';
+// Same surfaces as the rest of the app, so the hub reads as part of it
+export const CARD = 'glass-card relative overflow-hidden';
 
-export const ROW =
-  'rounded-2xl bg-[#100d17]/50 hover:bg-[#1a1426]/70 border border-white/[0.02] transition-colors';
+export const ROW = 'card-row';
 
 export const FOCUS =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70';

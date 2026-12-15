@@ -16,6 +16,7 @@ import EmptyState from '../components/shell/EmptyState';
 import LoadingState from '../components/shell/LoadingState';
 import { CustomInput, CustomNumberInput, CustomSelect, CustomDatePicker } from '../components/ui/forms';
 import { useConfirm } from '../context/ConfirmationContext';
+import PageHeader from '../components/shell/PageHeader';
 
 const INITIAL_GOALS = [
   { id: 'starter-1', name: 'Emergency Fund', target_amount: 5000, current_amount: 3200, priority: 'high', deadline_date: '2026-12-31' },
@@ -374,7 +375,26 @@ export default function SavingsGoalsPage({
   };
 
   return (
-    <div className="space-y-5 sm:space-y-6 animate-in fade-in duration-500">
+    <div className="space-y-5 sm:space-y-6">
+      <PageHeader
+        eyebrow="Savings goals"
+        title="Build toward what matters"
+        description={`${goals.length} active goal${goals.length === 1 ? '' : 's'} · deadlines and milestone pace at a glance`}
+        actions={
+          <button
+            type="button"
+            onClick={() => {
+              setAddGoalError('');
+              setShowAddModal(true);
+            }}
+            className="btn-primary min-h-[44px] px-5 rounded-xl text-sm"
+          >
+            <Plus size={16} />
+            <span>New goal</span>
+          </button>
+        }
+      />
+
       {/* Header Savings Cockpit: Total Savings + Carry-Over Banner */}
       <div className="grid gap-3 sm:gap-4 md:grid-cols-12 items-stretch">
         {/* Total Goal Savings Card (Span 7 on desktop) */}
@@ -475,26 +495,6 @@ export default function SavingsGoalsPage({
         </div>
       </div>
 
-      {/* Action Header */}
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div>
-          <h3 className="text-xl sm:text-2xl font-bold text-slate-100">Savings Goals</h3>
-          <p className="text-xs sm:text-sm text-slate-400">
-            {goals.length} active goal{goals.length === 1 ? '' : 's'} • Track deadlines & milestone pace
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => {
-            setAddGoalError('');
-            setShowAddModal(true);
-          }}
-          className="flex items-center gap-1.5 min-h-[44px] py-2.5 px-4 rounded-xl font-semibold bg-purple-600 hover:bg-purple-500 text-white shadow-[0_0_18px_rgba(168,85,247,0.35)] transition-all text-xs sm:text-sm cursor-pointer"
-        >
-          <Plus size={16} />
-          <span>New Goal</span>
-        </button>
-      </div>
 
       {quickDepositError && (
         <div
@@ -772,7 +772,7 @@ export default function SavingsGoalsPage({
                   setAddGoalError('');
                   setShowAddModal(true);
                 }}
-                className="min-h-[44px] py-2.5 px-5 rounded-xl font-semibold bg-purple-600 text-white text-sm cursor-pointer"
+                className="btn-primary min-h-[44px] py-2.5 px-5 rounded-xl text-sm"
               >
                 Create First Goal
               </button>
@@ -885,7 +885,7 @@ export default function SavingsGoalsPage({
                     <button
                       type="submit"
                       disabled={isAddingGoal}
-                      className="flex-1 min-h-[44px] py-3 rounded-xl font-semibold bg-purple-600 hover:bg-purple-500 text-white shadow-[0_0_20px_rgba(168,85,247,0.35)] transition-all text-sm cursor-pointer disabled:opacity-50"
+                      className="btn-primary flex-1 min-h-[44px] py-3 rounded-xl text-sm"
                     >
                       {isAddingGoal ? 'Creating...' : 'Create Goal'}
                     </button>
@@ -1024,7 +1024,7 @@ export default function SavingsGoalsPage({
                     <button
                       type="submit"
                       disabled={isDepositing}
-                      className="flex-1 min-h-[44px] py-3 rounded-xl font-semibold bg-purple-600 hover:bg-purple-500 text-white shadow-[0_0_20px_rgba(168,85,247,0.35)] transition-all text-sm cursor-pointer disabled:opacity-50"
+                      className="btn-primary flex-1 min-h-[44px] py-3 rounded-xl text-sm"
                     >
                       {isDepositing ? 'Saving...' : 'Confirm Deposit'}
                     </button>

@@ -1,5 +1,4 @@
 import { useState, useMemo } from 'react';
-import { motion } from 'framer-motion';
 import BalanceHero from '../components/dashboard/BalanceHero';
 import FinancialPaceCard from '../components/dashboard/FinancialPaceCard';
 import MonthlySpendingChart from '../components/dashboard/MonthlySpendingChart';
@@ -80,12 +79,7 @@ function DashboardPage({
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
-      className="flex flex-col gap-3.5 sm:gap-6"
-    >
+    <div className="stagger-children flex flex-col gap-3.5 sm:gap-6">
       {/* Decoupled Agent Receipt Review Banner */}
       <div className="order-1 sm:order-none empty:hidden">
         <ReceiptReviewBanner
@@ -191,7 +185,7 @@ function DashboardPage({
         onDismissReceipt={dismissReceipt}
         defaultCurrency={defaultCurrency}
       />
-    </motion.div>
+    </div>
   );
 }
 

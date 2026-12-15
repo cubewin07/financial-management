@@ -174,6 +174,15 @@ async function runTests() {
   assert.match(devNavHtml, /href="\/breakdown"/, 'Dev mode Breakdown link renders href="/breakdown"');
   console.log('  ✓ Local dev mode routes and links resolve cleanly at root "/"');
 
+  // The entrance wrapper must not remount the Review Hub when only the candidate id changes.
+  {
+    const { readFileSync } = await import('node:fs');
+    const appSource = readFileSync(new URL('../App.jsx', import.meta.url), 'utf8');
+    assert.ok(!appSource.includes('key={location.pathname}'), 'route wrapper must not be keyed by the full path');
+    assert.ok(appSource.includes("location.pathname.split('/')[1]"), 'route wrapper is keyed by the first path segment');
+    console.log('✓ /review-hub/:candidateId stays mounted when switching candidates');
+  }
+
   console.log('\nAll routing contract tests passed!');
 }
 

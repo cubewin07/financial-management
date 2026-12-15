@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { formatCurrency } from '../../utils/finance';
-import { Calendar, ChevronRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Calendar } from 'lucide-react';
 import { getBillingAmount, getServicePresentation, getNextBillingDate, formatNextBilling, getUpcomingBillingAlerts, getTotalSubscriptionBurden } from '../../utils/subscriptions';
 import { differenceInCalendarDays } from 'date-fns';
 import EmptyState from '../shell/EmptyState';
 import { motion, AnimatePresence } from 'framer-motion';
+import CardHeader from '../ui/CardHeader';
 
 function SubscriptionWidgetLogo({ logoUrl, name, displayColor, displayInitials }) {
   const [imgError, setImgError] = useState(false);
@@ -56,27 +56,22 @@ export default function SubscriptionWidget({ subscriptions = [], defaultCurrency
   return (
     <motion.div
       layout
-      className="glass-card p-4 sm:p-6 flex flex-col justify-start relative overflow-hidden group transition-all duration-300 shadow-[0_0_15px_rgba(208,188,255,0.05)] hover:border-[rgba(255,255,255,0.2)] hover:shadow-[0_0_25px_rgba(211,251,255,0.1)] h-full"
+      className="glass-card p-4 sm:p-6 flex flex-col justify-start relative overflow-hidden h-full"
     >
       <div className="absolute bottom-0 right-0 w-40 h-40 bg-[var(--secondary)] opacity-10 blur-3xl rounded-full pointer-events-none" />
 
-      <div className="flex items-start sm:items-center justify-between gap-2 mb-3.5 sm:mb-4 relative z-10 shrink-0">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="text-headline-md text-[var(--on-surface)] font-bold tracking-tight">Active Subscriptions</h3>
-            <span className="badge-pill bg-[rgba(0,238,252,0.1)] text-[var(--secondary)] border border-[rgba(0,238,252,0.2)] font-semibold text-[11px] tabular-nums shrink-0">
+      <CardHeader
+        title="Active Subscriptions"
+        eyebrow="Recurring bills"
+        className="shrink-0"
+        badge={
+          <span className="badge-pill bg-[rgba(0,238,252,0.1)] text-[var(--secondary)] border border-[rgba(0,238,252,0.2)] font-semibold text-[11px] tabular-nums shrink-0">
               {formatCurrency(totalBurden, defaultCurrency || 'NZD')}/mo
             </span>
-          </div>
-          <p className="text-overline text-[var(--outline)]">Recurring Bills</p>
-        </div>
-        <Link
-          to="/subscriptions"
-          className="text-label-sm text-[var(--primary)] hover:text-white inline-flex items-center gap-0.5 font-semibold transition-colors group/link shrink-0 min-h-[44px] sm:min-h-0 px-1 -mr-1"
-        >
-          Manage <ChevronRight size={14} className="group-hover/link:translate-x-0.5 transition-transform" />
-        </Link>
-      </div>
+        }
+        linkTo="/subscriptions"
+        linkLabel="Manage"
+      />
 
       {displaySubs.length > 0 ? (
         <div className="space-y-2.5 relative z-10">

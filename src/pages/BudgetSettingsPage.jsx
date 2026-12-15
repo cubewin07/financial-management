@@ -4,6 +4,7 @@ import { Sliders, CheckCircle2, PieChart, Search, Plus, Trash2, X, Wallet, Save,
 import { formatCurrency, CATEGORIES, getCategoryColor } from '../utils/finance';
 import { CustomNumberInput, CustomSelect } from '../components/ui/forms';
 import { useConfirm } from '../context/ConfirmationContext';
+import PageHeader from '../components/shell/PageHeader';
 
 const CURRENCY_OPTIONS = [
   { label: 'NZD ($)', value: 'NZD' },
@@ -433,33 +434,29 @@ export default function BudgetSettingsPage({
   const isOverAllocated = unallocatedAmount < 0;
 
   return (
-    <div className="space-y-5 sm:space-y-8 animate-in fade-in duration-500 pb-8 sm:pb-16">
-      {/* Top Header Row with Title & Quick Save All Button */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
-        <div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-100">Budget Settings</h2>
-          <p className="text-xs sm:text-sm text-slate-400 mt-1">
-            Configure recurring income streams, base currency, and category spending ceilings.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto w-full sm:w-auto">
-          {hasUnsavedChanges && (
-            <span className="text-[11px] font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2.5 py-1 rounded-full shrink-0">
-              Unsaved changes
-            </span>
-          )}
+    <div className="space-y-5 sm:space-y-8 pb-8 sm:pb-16">
+      <PageHeader
+        eyebrow="Settings"
+        title="Budget settings"
+        description="Recurring income, base currency and the spending ceiling for each category."
+        actions={
           <button
             type="button"
             onClick={handleSaveAll}
             disabled={isSaving || isSaveBlocked}
-            className="flex-1 sm:flex-initial min-h-[44px] py-2.5 px-4 sm:px-5 rounded-xl font-bold bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white shadow-[0_0_20px_rgba(168,85,247,0.35)] transition-all text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer shrink-0"
+            className="btn-primary min-h-[44px] px-5 rounded-xl text-sm"
           >
             <Save size={16} />
-            <span>{isSaving ? 'Saving...' : 'Save All Settings'}</span>
+            <span>{isSaving ? 'Saving...' : 'Save all settings'}</span>
           </button>
-        </div>
-      </div>
+        }
+      >
+        {hasUnsavedChanges && (
+          <span className="inline-flex text-[11px] font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2.5 py-1 rounded-full">
+            Unsaved changes
+          </span>
+        )}
+      </PageHeader>
 
       {isSaveBlocked && (
         <p
@@ -863,7 +860,7 @@ export default function BudgetSettingsPage({
             type="button"
             onClick={handleSaveAll}
             disabled={isSaving || isSaveBlocked}
-            className="w-full sm:w-auto min-h-[44px] py-2.5 px-6 rounded-xl font-bold bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white shadow-[0_0_20px_rgba(168,85,247,0.35)] transition-all text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer"
+            className="btn-primary w-full sm:w-auto min-h-[44px] py-2.5 px-6 rounded-xl text-xs sm:text-sm gap-2"
           >
             <Save size={16} />
             <span>{isSaving ? 'Saving...' : 'Save All Settings'}</span>
