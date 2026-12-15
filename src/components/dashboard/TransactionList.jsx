@@ -48,7 +48,7 @@ export default function TransactionList({ expenses, maxItems = 3, onOpenComments
                   className="flex items-center justify-between p-3 sm:p-3.5 rounded-xl transition-all duration-200 bg-white/[0.02] border border-white/[0.06] hover:border-white/15 shadow-sm cursor-pointer hover:bg-white/[0.05] hover:scale-[1.005]"
                 >
                   <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
-                    <div className="w-9 h-9 rounded-xl bg-[rgba(208,188,255,0.12)] text-[var(--primary)] border border-[rgba(208,188,255,0.25)] flex items-center justify-center shrink-0 shadow-[0_0_12px_rgba(208,188,255,0.15)]">
+                    <div className="w-9 h-9 rounded-xl bg-[rgba(226,189,107,0.12)] text-[var(--primary)] border border-[rgba(226,189,107,0.25)] flex items-center justify-center shrink-0">
                       <CategoryIcon category={expense.category} />
                     </div>
                     <div className="min-w-0 flex flex-col justify-center">

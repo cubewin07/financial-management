@@ -16,36 +16,36 @@ export default function EmptyState({
       description: 'Add expenses this month to visualize your category breakdown.',
       icon: PieChart,
       color: 'var(--primary)',
-      accentBg: 'rgba(208,188,255,0.12)',
-      borderColor: 'rgba(208,188,255,0.25)',
-      glow: 'shadow-[0_0_30px_rgba(208,188,255,0.2)]',
+      accentBg: 'rgba(226,189,107,0.12)',
+      borderColor: 'rgba(226,189,107,0.25)',
+      glow: 'shadow-[0_0_30px_rgba(226,189,107,0.2)]',
     },
     transactions: {
       title: 'No Recent Transactions',
       description: 'Your logged purchases and payments for this month will appear here.',
       icon: Receipt,
       color: 'var(--secondary)',
-      accentBg: 'rgba(0,238,252,0.12)',
-      borderColor: 'rgba(0,238,252,0.25)',
-      glow: 'shadow-[0_0_30px_rgba(0,238,252,0.2)]',
+      accentBg: 'rgba(95,174,140,0.12)',
+      borderColor: 'rgba(95,174,140,0.25)',
+      glow: 'shadow-[0_0_30px_rgba(95,174,140,0.2)]',
     },
     subscriptions: {
       title: 'No Active Subscriptions',
       description: 'Track recurring monthly bills, software, and streaming services.',
       icon: CreditCard,
       color: 'var(--tertiary)',
-      accentBg: 'rgba(255,176,202,0.12)',
-      borderColor: 'rgba(255,176,202,0.25)',
-      glow: 'shadow-[0_0_30px_rgba(255,176,202,0.2)]',
+      accentBg: 'rgba(242,163,141,0.12)',
+      borderColor: 'rgba(242,163,141,0.25)',
+      glow: 'shadow-[0_0_30px_rgba(242,163,141,0.2)]',
     },
     default: {
       title: 'No Data Available',
       description: 'There are no records to display at this time.',
       icon: FolderOpen,
       color: 'var(--primary)',
-      accentBg: 'rgba(208,188,255,0.12)',
-      borderColor: 'rgba(208,188,255,0.25)',
-      glow: 'shadow-[0_0_30px_rgba(208,188,255,0.2)]',
+      accentBg: 'rgba(226,189,107,0.12)',
+      borderColor: 'rgba(226,189,107,0.25)',
+      glow: 'shadow-[0_0_30px_rgba(226,189,107,0.2)]',
     },
   };
 
@@ -93,7 +93,7 @@ export default function EmptyState({
         <button
           type="button"
           onClick={onAction}
-          className="btn-primary min-h-[44px] py-2 px-4 text-label-md inline-flex items-center gap-2 shadow-[0_0_20px_rgba(208,188,255,0.3)] hover:shadow-[0_0_30px_rgba(208,188,255,0.5)] transition-all cursor-pointer"
+          className="btn-primary min-h-[44px] py-2 px-4 text-label-md inline-flex items-center gap-2 transition-all cursor-pointer"
         >
           <Plus size={16} />
           {actionLabel}

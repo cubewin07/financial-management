@@ -11,12 +11,12 @@ export const INVESTMENT_CATEGORIES = [
 ];
 
 export const INVESTMENT_CATEGORY_COLORS = {
-  Cash: '#00eefc',
-  Equities: '#d0bcff',
-  Retirement: '#f15999',
-  Crypto: '#ffb0ca',
-  Property: '#9f78ff',
-  Other: '#d3fbff',
+  Cash: '#5fae8c',
+  Equities: '#e2bd6b',
+  Retirement: '#d9694e',
+  Crypto: '#f2a38d',
+  Property: '#b8893a',
+  Other: '#a9dcc3',
 };
 
 export const INVESTMENT_CURRENCY_OPTIONS = [
@@ -130,7 +130,7 @@ export function summarizeInvestments(convertedInvestments = []) {
         total,
         rawPercent,
         displayPercent,
-        color: INVESTMENT_CATEGORY_COLORS[name] || '#d0bcff',
+        color: INVESTMENT_CATEGORY_COLORS[name] || '#e2bd6b',
       };
     })
     .sort((a, b) => b.total - a.total);

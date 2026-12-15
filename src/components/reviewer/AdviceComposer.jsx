@@ -154,7 +154,7 @@ export default function AdviceComposer({
           <button
             type="submit"
             disabled={!draft.trim() || disabled || isSubmitting}
-            className={`inline-flex items-center justify-center gap-2 min-h-[44px] sm:min-h-0 px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white bg-gradient-to-r from-purple-600 via-indigo-600 to-indigo-700 hover:from-purple-500 hover:to-indigo-600 active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed shadow-[0_4px_18px_rgba(124,58,237,0.35)] transition-all cursor-pointer ${FOCUS}`}
+            className={`inline-flex items-center justify-center gap-2 min-h-[44px] sm:min-h-0 px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-500 hover:to-purple-600 active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed shadow-[0_4px_18px_rgba(0,0,0,0.45)] transition-all cursor-pointer ${FOCUS}`}
           >
             <Send size={14} />
             <span>{isSubmitting ? 'Posting...' : 'Post advice'}</span>

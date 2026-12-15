@@ -21,11 +21,11 @@ export default function SavingsGoalWidget({ goals = [], defaultCurrency }) {
   const getGoalBarGradient = (priority) => {
     switch (priority) {
       case 'high':
-        return 'bg-gradient-to-r from-pink-500 to-rose-400 shadow-[0_0_10px_rgba(244,63,94,0.4)]';
+        return 'bg-gradient-to-r from-pink-500 to-rose-400';
       case 'low':
-        return 'bg-gradient-to-r from-teal-400 to-cyan-400 shadow-[0_0_10px_rgba(45,212,191,0.4)]';
+        return 'bg-gradient-to-r from-teal-400 to-cyan-400';
       default:
-        return 'bg-gradient-to-r from-purple-400 to-indigo-400 shadow-[0_0_10px_rgba(192,132,252,0.4)]';
+        return 'bg-gradient-to-r from-purple-400 to-purple-300';
     }
   };
 
@@ -58,7 +58,7 @@ export default function SavingsGoalWidget({ goals = [], defaultCurrency }) {
           {/* Main glowing progress bar */}
           <div className="h-2 sm:h-2.5 rounded-full bg-white/10 overflow-hidden border border-white/10 relative">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-purple-400 via-pink-400 to-cyan-400 shadow-[0_0_12px_rgba(208,188,255,0.5)] transition-all duration-700"
+              className="h-full rounded-full bg-gradient-to-r from-purple-400 to-purple-300 transition-all duration-700"
               style={{ width: `${overallPercent > 0 ? Math.max(2, Math.min(100, overallPercent)) : 0}%` }}
             />
           </div>
@@ -103,7 +103,7 @@ export default function SavingsGoalWidget({ goals = [], defaultCurrency }) {
                   <div className="hidden sm:block">
                     <div className="flex items-center justify-between gap-2 mb-1.5">
                       <div className="flex items-center gap-2 min-w-0">
-                        <div className="w-6 h-6 rounded-lg bg-[rgba(208,188,255,0.12)] text-[var(--primary)] flex items-center justify-center shrink-0 border border-[rgba(208,188,255,0.2)]">
+                        <div className="w-6 h-6 rounded-lg bg-[rgba(226,189,107,0.12)] text-[var(--primary)] flex items-center justify-center shrink-0 border border-[rgba(226,189,107,0.2)]">
                           <Target size={13} />
                         </div>
                         <span className="text-label-md text-white font-extrabold truncate">{goal.name}</span>

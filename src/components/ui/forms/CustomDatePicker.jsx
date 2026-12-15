@@ -222,7 +222,7 @@ export function CustomDatePicker({
             disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
           } ${
             isOpen
-              ? 'border-cyan-400/50 bg-slate-900/90 shadow-[0_0_15px_rgba(0,238,252,0.15)] ring-2 ring-cyan-400/20'
+              ? 'border-cyan-400/50 bg-slate-900/90 ring-2 ring-cyan-400/20'
               : error
               ? 'border-red-500/50 bg-slate-900/60'
               : 'border-white/10 bg-slate-900/60 hover:border-white/20 hover:bg-slate-900/80'
@@ -353,7 +353,7 @@ export function CustomDatePicker({
                         aria-pressed={isSelected}
                         aria-current={isToday ? 'date' : undefined}
                         className={`min-h-[44px] sm:min-h-[32px] rounded-lg text-xs font-semibold flex items-center justify-center transition-all cursor-pointer ${isSelected
-                            ? 'bg-gradient-to-r from-cyan-400 to-teal-400 text-slate-950 font-extrabold shadow-[0_0_12px_rgba(0,238,252,0.5)] scale-105'
+                            ? 'bg-gradient-to-r from-cyan-400 to-teal-400 text-slate-950 font-extrabold scale-105'
                             : isToday
                               ? 'border border-cyan-400/60 text-cyan-300 font-bold bg-cyan-500/10 hover:bg-cyan-500/25'
                               : isCurrentMonth

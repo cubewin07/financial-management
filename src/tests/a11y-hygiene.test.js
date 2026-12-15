@@ -25,7 +25,9 @@ console.log('--- Running accessibility & UI hygiene tests ---');
       .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
     return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
   };
-  const ratio = (lum(hex) + 0.05) / (lum('#37333d') + 0.05);
+  const surface = css.match(/--surface-container-highest:\s*(#[0-9a-fA-F]{6})/)?.[1];
+  assert.ok(surface, '--surface-container-highest hex token exists');
+  const ratio = (lum(hex) + 0.05) / (lum(surface) + 0.05);
   assert.ok(ratio >= 4.5, `--outline (${hex}) must have >= 4.5:1 contrast on --surface-container-highest (got ${ratio.toFixed(2)})`);
   console.log('✓ SubscriptionWidget initials and --outline token meet contrast requirements');
 }

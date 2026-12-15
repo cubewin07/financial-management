@@ -374,7 +374,7 @@ export function getServicePresentation(subscription) {
   }
 
   const initials = label.slice(0, 2).toUpperCase();
-  const colors = ['#d0bcff', '#00eefc', '#f15999', '#9f78ff', '#d3fbff', '#ffb0ca'];
+  const colors = ['#e2bd6b', '#5fae8c', '#d9694e', '#b8893a', '#a9dcc3', '#f2a38d'];
   const hash = [...label].reduce((acc, char) => acc + char.charCodeAt(0), 0);
   const color = colors[hash % colors.length];
 

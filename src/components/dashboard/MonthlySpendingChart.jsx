@@ -68,7 +68,7 @@ export default function MonthlySpendingChart({ data = [], defaultCurrency }) {
                       const entry = payload[0].payload;
                       const color = entry.color || getCategoryColor(entry.name);
                       return (
-                        <div className="bg-[#191622]/95 border border-white/15 rounded-xl p-3 shadow-[0_12px_30px_rgba(0,0,0,0.5)] backdrop-blur-xl flex items-center gap-3">
+                        <div className="bg-[#141a17]/95 border border-white/15 rounded-xl p-3 shadow-[0_12px_30px_rgba(0,0,0,0.5)] backdrop-blur-xl flex items-center gap-3">
                           <div className="w-3 h-3 rounded-full shrink-0 shadow-sm" style={{ backgroundColor: color }} />
                           <div>
                             <p className="text-[11px] uppercase tracking-wider text-[var(--outline)] font-bold mb-0.5">{entry.name}</p>

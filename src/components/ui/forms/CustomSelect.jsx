@@ -244,7 +244,7 @@ export function CustomSelect({
           disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
         } ${
           isOpen
-            ? 'border-cyan-400/50 bg-slate-900/90 shadow-[0_0_15px_rgba(0,238,252,0.15)] ring-2 ring-cyan-400/20'
+            ? 'border-cyan-400/50 bg-slate-900/90 ring-2 ring-cyan-400/20'
             : error
             ? 'border-red-500/50 bg-slate-900/60'
             : 'border-white/10 bg-slate-900/60 hover:border-white/20 hover:bg-slate-900/80'

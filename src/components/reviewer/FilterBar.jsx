@@ -37,7 +37,7 @@ export default function FilterBar({
   };
 
   return (
-    <div className="py-2.5 bg-[#0e0a14]/90 backdrop-blur-xl border-b border-white/[0.04]">
+    <div className="py-2.5 bg-[#0b0f0d]/90 backdrop-blur-xl border-b border-white/[0.04]">
       {/* Mobile expanded search */}
       {mobileSearchOpen && (
         <div className="flex lg:hidden items-center gap-2 px-1">
@@ -112,7 +112,7 @@ export default function FilterBar({
               onClick={() => handleFilterTypeClick('all')}
               className={`snap-start min-h-[44px] sm:min-h-0 h-11 sm:h-9 px-3.5 rounded-full text-xs font-semibold shrink-0 transition-all cursor-pointer ${FOCUS} ${
                 filterType === 'all'
-                  ? 'bg-cyan-500/20 text-cyan-300 ring-1 ring-cyan-400/70 shadow-[0_0_12px_rgba(0,238,252,0.2)]'
+                  ? 'bg-cyan-500/20 text-cyan-300 ring-1 ring-cyan-400/70'
                   : 'bg-white/[0.04] text-slate-400 hover:text-slate-200 border border-white/[0.05]'
               }`}
             >
@@ -125,7 +125,7 @@ export default function FilterBar({
               onClick={() => handleFilterTypeClick('needs-review')}
               className={`snap-start min-h-[44px] sm:min-h-0 h-11 sm:h-9 px-3.5 rounded-full text-xs font-semibold shrink-0 transition-all flex items-center gap-1.5 cursor-pointer ${FOCUS} ${
                 filterType === 'needs-review'
-                  ? 'bg-cyan-500/20 text-cyan-300 ring-1 ring-cyan-400/70 shadow-[0_0_12px_rgba(0,238,252,0.2)]'
+                  ? 'bg-cyan-500/20 text-cyan-300 ring-1 ring-cyan-400/70'
                   : 'bg-white/[0.04] text-slate-400 hover:text-slate-200 border border-white/[0.05]'
               }`}
             >
@@ -143,7 +143,7 @@ export default function FilterBar({
               onClick={() => handleFilterTypeClick('has-comments')}
               className={`snap-start min-h-[44px] sm:min-h-0 h-11 sm:h-9 px-3.5 rounded-full text-xs font-semibold shrink-0 transition-all cursor-pointer ${FOCUS} ${
                 filterType === 'has-comments'
-                  ? 'bg-cyan-500/20 text-cyan-300 ring-1 ring-cyan-400/70 shadow-[0_0_12px_rgba(0,238,252,0.2)]'
+                  ? 'bg-cyan-500/20 text-cyan-300 ring-1 ring-cyan-400/70'
                   : 'bg-white/[0.04] text-slate-400 hover:text-slate-200 border border-white/[0.05]'
               }`}
             >

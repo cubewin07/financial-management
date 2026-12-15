@@ -339,7 +339,7 @@ export default function InvestmentsPage({
                     </div>
                     <div className="w-full bg-white/10 rounded-full h-1 sm:h-1.5 mt-1.5 sm:mt-2 overflow-hidden">
                       <div
-                        className="bg-cyan-400 h-full rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(0,238,252,0.5)]"
+                        className="bg-cyan-400 h-full rounded-full transition-all duration-500"
                         style={{ width: `${liquidPercent}%` }}
                       />
                     </div>
@@ -365,7 +365,7 @@ export default function InvestmentsPage({
                     </div>
                     <div className="w-full bg-white/10 rounded-full h-1 sm:h-1.5 mt-1.5 sm:mt-2 overflow-hidden">
                       <div
-                        className="bg-pink-400 h-full rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(244,63,94,0.5)]"
+                        className="bg-pink-400 h-full rounded-full transition-all duration-500"
                         style={{ width: `${illiquidPercent}%` }}
                       />
                     </div>

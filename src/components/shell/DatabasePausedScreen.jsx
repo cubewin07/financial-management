@@ -110,7 +110,7 @@ export default function DatabasePausedScreen({ onRetry }) {
   const isExhausted = status === 'exhausted';
 
   return (
-    <div className="min-h-[100dvh] w-full bg-[#0b0a12] text-slate-100 flex flex-col justify-between overflow-x-hidden relative select-none">
+    <div className="min-h-[100dvh] w-full bg-[#0a0d0c] text-slate-100 flex flex-col justify-between overflow-x-hidden relative select-none">
       {/* Background Ambience strictly clipped to prevent overscroll space */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute inset-0 bg-[radial-gradient(#ffffff0a_1px,transparent_1px)] [background-size:24px_24px] opacity-60" />
@@ -122,7 +122,7 @@ export default function DatabasePausedScreen({ onRetry }) {
       {/* Pinned Top Navigation Bar */}
       <header className="shrink-0 w-full border-b border-white/10 bg-slate-950/80 backdrop-blur-xl relative z-20 px-4 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-purple-600 to-indigo-500 text-white shadow-md shadow-purple-500/30">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-purple-500 to-purple-600 text-white shadow-md shadow-purple-500/30">
             <Sparkles className="h-5 w-5" />
           </div>
           <div>
@@ -174,7 +174,7 @@ export default function DatabasePausedScreen({ onRetry }) {
 
           {/* Title & Explanation */}
           <div className="flex items-start gap-4 mb-5">
-            <div className="flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500/20 to-purple-500/20 text-amber-300 border border-amber-500/30 shadow-[0_0_25px_rgba(245,158,11,0.2)]">
+            <div className="flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500/20 to-purple-500/20 text-amber-300 border border-amber-500/30">
               {retryResult === 'success' ? (
                 <CheckCircle2 className="h-7 w-7 text-emerald-400" />
               ) : isExhausted ? (
@@ -264,7 +264,7 @@ export default function DatabasePausedScreen({ onRetry }) {
                 href={dashboardUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2.5 py-3.5 px-5 rounded-2xl font-bold bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 hover:from-amber-400 hover:to-amber-300 text-slate-950 shadow-[0_0_35px_rgba(245,158,11,0.35)] transition-all duration-200 active:scale-[0.98] text-sm"
+                className="flex items-center justify-center gap-2.5 py-3.5 px-5 rounded-2xl font-bold bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 hover:from-amber-400 hover:to-amber-300 text-slate-950 transition-all duration-200 active:scale-[0.98] text-sm"
               >
                 <span>Unpause in Supabase Dashboard</span>
                 <ExternalLink className="h-4 w-4" />

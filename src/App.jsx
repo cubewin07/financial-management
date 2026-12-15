@@ -433,7 +433,7 @@ function App() {
             className="mb-6 rounded-2xl border border-[var(--outline-variant)] bg-[var(--surface-container)] px-4 py-3"
           >
             <div className="flex items-center gap-3 text-sm text-[var(--on-surface-variant)]">
-              <div className="w-4 h-4 rounded-full border-2 border-[rgba(208,188,255,0.2)] border-t-[var(--primary)] animate-spin" />
+              <div className="w-4 h-4 rounded-full border-2 border-[rgba(226,189,107,0.2)] border-t-[var(--primary)] animate-spin" />
               <span>Syncing shared expenses...</span>
             </div>
           </motion.div>

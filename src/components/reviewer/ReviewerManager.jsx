@@ -257,7 +257,7 @@ export default function ReviewerManager({
         </div>
 
         {myReviewers.length === 0 ? (
-          <div className="p-5 rounded-2xl bg-[#100d17]/50 border border-white/[0.02] text-center text-xs text-slate-400">
+          <div className="p-5 rounded-2xl bg-[#0e1311]/50 border border-white/[0.02] text-center text-xs text-slate-400">
             No reviewers added yet. Only you can view your financial reports.
           </div>
         ) : (

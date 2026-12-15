@@ -35,7 +35,7 @@ export default function CandidateRow({ candidate, overview, loading = false, com
     return (
     <Link
       to={`/review-hub/${ownerId}`}
-      className={`group block w-full min-h-[72px] px-4 py-3 bg-[#100d17]/50 active:bg-[#1a1426] border-b border-white/[0.04] last:border-b-0 transition-colors ${FOCUS}`}
+      className={`group block w-full min-h-[72px] px-4 py-3 bg-[#0e1311]/50 active:bg-[#151b18] border-b border-white/[0.04] last:border-b-0 transition-colors ${FOCUS}`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-1 basis-40 items-center gap-3 min-w-0">

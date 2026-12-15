@@ -138,7 +138,7 @@ export function CustomFileInput({
           disabled ? 'opacity-50 cursor-not-allowed border-white/10' : ''
         } ${
           isDragOver
-            ? 'border-cyan-400 bg-cyan-500/10 shadow-[0_0_25px_rgba(0,238,252,0.25)]'
+            ? 'border-cyan-400 bg-cyan-500/10'
             : files.length > 0
             ? 'border-emerald-500/50 bg-slate-900/80'
             : displayError

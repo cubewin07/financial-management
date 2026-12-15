@@ -146,8 +146,8 @@ function StarField({ mouse, warpRef, reduce }) {
           mouse.current.y * h,
           180
         );
-        g.addColorStop(0, 'rgba(208,188,255,0.12)');
-        g.addColorStop(1, 'rgba(208,188,255,0)');
+        g.addColorStop(0, 'rgba(226,189,107,0.12)');
+        g.addColorStop(1, 'rgba(226,189,107,0)');
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, w, h);
       }
@@ -202,7 +202,7 @@ function StarField({ mouse, warpRef, reduce }) {
             continue;
           }
           const g = ctx.createLinearGradient(s.x - s.vx * 9, s.y - s.vy * 9, s.x, s.y);
-          g.addColorStop(0, 'rgba(208,188,255,0)');
+          g.addColorStop(0, 'rgba(226,189,107,0)');
           g.addColorStop(1, `rgba(245,240,255,${s.life})`);
           ctx.strokeStyle = g;
           ctx.lineWidth = 1.6;
@@ -265,7 +265,7 @@ function LostCompass({ angle, found, clicks, onClick, compassRef, controls, redu
               cx="60"
               cy="60"
               r="54"
-              fill="rgba(208,188,255,0.06)"
+              fill="rgba(226,189,107,0.06)"
               stroke="var(--primary)"
               strokeOpacity="0.55"
               strokeWidth="2"
@@ -300,7 +300,7 @@ function LostCompass({ angle, found, clicks, onClick, compassRef, controls, redu
           animate={reduce ? undefined : { rotate: -360 }}
           transition={reduce ? undefined : { duration: 9, repeat: Infinity, ease: 'linear' }}
         >
-          <span className="absolute top-0 left-1/2 w-1.5 h-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--secondary)] shadow-[0_0_10px_var(--secondary)]" />
+          <span className="absolute top-0 left-1/2 w-1.5 h-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--secondary)]" />
         </motion.div>
 
         {/* needle */}
@@ -355,7 +355,7 @@ function GlitchDigit({ children, delay = 0, reduce }) {
       transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 160, damping: 14, delay }}
       className="relative inline-block text-7xl sm:text-8xl font-black font-mono leading-none"
     >
-      <span className="bg-gradient-to-b from-[var(--primary)] to-[var(--tertiary)] bg-clip-text text-transparent">
+      <span className="bg-gradient-to-b from-[var(--primary)] to-purple-400 bg-clip-text text-transparent">
         {children}
       </span>
       {!reduce && (
@@ -675,7 +675,7 @@ export default function NotFoundPage() {
             onPointerLeave={() => setFound(false)}
             onFocus={lockOnHome}
             onBlur={() => setFound(false)}
-            className="flex-1 min-h-[44px] py-3 px-4 rounded-xl bg-gradient-to-r from-[var(--primary)] to-[var(--tertiary)] text-[var(--on-primary)] text-label-md font-semibold flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(208,188,255,0.3)] hover:opacity-95 transition-opacity"
+            className="flex-1 min-h-[44px] py-3 px-4 rounded-xl bg-gradient-to-r from-[var(--primary)] to-purple-400 text-[var(--on-primary)] text-label-md font-semibold flex items-center justify-center gap-2 hover:opacity-95 transition-opacity"
           >
             <Home size={18} />
             <span>Dashboard</span>

@@ -58,7 +58,7 @@ export default function AdviceHistory({
           Monthly Advice
         </h3>
 
-        <div className="flex items-center gap-1 bg-[#100d17]/80 rounded-2xl p-1 border border-white/[0.05]">
+        <div className="flex items-center gap-1 bg-[#0e1311]/80 rounded-2xl p-1 border border-white/[0.05]">
           <button
             type="button"
             onClick={handlePrev}
@@ -103,7 +103,7 @@ export default function AdviceHistory({
                 key={note.id}
                 className={`p-4 rounded-2xl border text-xs leading-relaxed space-y-1.5 ${
                   isReviewer
-                    ? 'bg-[#9f78ff]/10 border-[#9f78ff]/25 text-slate-100'
+                    ? 'bg-[#b8893a]/10 border-[#b8893a]/25 text-slate-100'
                     : 'bg-white/[0.04] border-white/10 text-slate-200'
                 }`}
               >

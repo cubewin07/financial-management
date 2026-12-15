@@ -440,7 +440,7 @@ export default function SavingsGoalsPage({
             </div>
             <div className="h-2 rounded-full bg-slate-800 overflow-hidden border border-white/5">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-purple-500 to-teal-400 shadow-[0_0_12px_rgba(168,85,247,0.5)] transition-all duration-700"
+                className="h-full rounded-full bg-gradient-to-r from-purple-400 to-purple-300 transition-all duration-700"
                 style={{ width: `${Math.min(100, Math.max(0, fundedPercent))}%` }}
               />
             </div>
@@ -479,7 +479,7 @@ export default function SavingsGoalsPage({
               <button
                 type="button"
                 onClick={handleOpenAllocateModal}
-                className="w-full min-h-[44px] py-2.5 px-3 rounded-xl font-bold bg-teal-600 hover:bg-teal-500 text-white shadow-[0_0_15px_rgba(45,212,191,0.3)] transition-all text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                className="w-full min-h-[44px] py-2.5 px-3 rounded-xl font-bold bg-teal-600 hover:bg-teal-500 text-white transition-all text-xs flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Target size={14} />
                 <span>Allocate {formatCurrency(remainingCarryOver)} Funds</span>
@@ -635,7 +635,7 @@ export default function SavingsGoalsPage({
                   {/* Mini Progress Bar */}
                   <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-purple-500 to-teal-400 transition-all duration-500"
+                      className="h-full rounded-full bg-gradient-to-r from-purple-400 to-purple-300 transition-all duration-500"
                       style={{ width: `${clampedRenderPercent}%` }}
                     />
                   </div>
@@ -707,7 +707,7 @@ export default function SavingsGoalsPage({
                       {/* Progress Bar */}
                       <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-gradient-to-r from-purple-500 to-teal-400 shadow-[0_0_10px_rgba(168,85,247,0.4)] transition-all duration-700"
+                          className="h-full rounded-full bg-gradient-to-r from-purple-400 to-purple-300 transition-all duration-700"
                           style={{ width: `${clampedRenderPercent}%` }}
                         />
                       </div>
@@ -950,7 +950,7 @@ export default function SavingsGoalsPage({
                   </div>
                   <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-purple-500 to-teal-400 shadow-[0_0_10px_rgba(168,85,247,0.4)]"
+                      className="h-full rounded-full bg-gradient-to-r from-purple-400 to-purple-300"
                       style={{
                         width: `${getGoalProgress(goalForDeposit).clampedRenderPercent}%`,
                       }}
@@ -1159,7 +1159,7 @@ export default function SavingsGoalsPage({
                     <button
                       type="submit"
                       disabled={isAllocating}
-                      className="flex-1 min-h-[44px] py-3 rounded-xl font-semibold bg-teal-600 hover:bg-teal-500 text-white shadow-[0_0_20px_rgba(45,212,191,0.35)] transition-all text-sm cursor-pointer disabled:opacity-50"
+                      className="flex-1 min-h-[44px] py-3 rounded-xl font-semibold bg-teal-600 hover:bg-teal-500 text-white transition-all text-sm cursor-pointer disabled:opacity-50"
                     >
                       {isAllocating ? 'Allocating...' : 'Allocate Amount'}
                     </button>

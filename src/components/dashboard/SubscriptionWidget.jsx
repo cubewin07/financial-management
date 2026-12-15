@@ -21,14 +21,14 @@ function SubscriptionWidgetLogo({ logoUrl, name, displayColor, displayInitials }
         alt={`${name} logo`}
         referrerPolicy="no-referrer"
         onError={() => setImgError(true)}
-        className="w-9 h-9 rounded-xl object-cover shadow-[0_0_12px_rgba(255,255,255,0.1)] border border-white/15 bg-[var(--surface-container-high)]"
+        className="w-9 h-9 rounded-xl object-cover border border-white/15 bg-[var(--surface-container-high)]"
       />
     );
   }
 
   return (
     <div
-      className="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-label-sm text-slate-950 shadow-[0_0_12px_rgba(208,188,255,0.25)] border border-white/20"
+      className="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-label-sm text-slate-950 border border-white/20"
       style={{ backgroundColor: displayColor }}
     >
       {displayInitials}
@@ -65,7 +65,7 @@ export default function SubscriptionWidget({ subscriptions = [], defaultCurrency
         eyebrow="Recurring bills"
         className="shrink-0"
         badge={
-          <span className="badge-pill bg-[rgba(0,238,252,0.1)] text-[var(--secondary)] border border-[rgba(0,238,252,0.2)] font-semibold text-[11px] tabular-nums shrink-0">
+          <span className="badge-pill bg-[rgba(95,174,140,0.1)] text-[var(--secondary)] border border-[rgba(95,174,140,0.2)] font-semibold text-[11px] tabular-nums shrink-0">
               {formatCurrency(totalBurden, defaultCurrency || 'NZD')}/mo
             </span>
         }

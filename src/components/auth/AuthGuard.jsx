@@ -40,7 +40,7 @@ function OfflineScreen({ onRetry }) {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-[#0b0a12] text-slate-100 flex flex-col items-center justify-center p-4">
+    <div className="min-h-[100dvh] bg-[#0a0d0c] text-slate-100 flex flex-col items-center justify-center p-4">
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
@@ -267,7 +267,7 @@ export default function AuthGuard({ children }) {
           animate={{ opacity: 1, y: 0 }}
           className="glass-card p-8 flex flex-col items-center max-w-md w-full"
         >
-          <div className="w-12 h-12 rounded-full border-4 border-[rgba(208,188,255,0.2)] border-t-[var(--primary)] animate-spin mb-4" />
+          <div className="w-12 h-12 rounded-full border-4 border-[rgba(226,189,107,0.2)] border-t-[var(--primary)] animate-spin mb-4" />
           <p className="text-body-md text-[var(--on-surface)]">Checking secure session...</p>
         </motion.div>
       </div>

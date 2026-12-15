@@ -8,7 +8,7 @@ const VARIANT_CONFIGS = {
   danger: {
     eyebrow: 'DESTRUCTIVE ACTION',
     eyebrowColor: 'text-rose-400',
-    iconBadge: 'bg-rose-500/15 text-rose-400 border-rose-500/30 shadow-[0_0_24px_rgba(244,63,94,0.25)]',
+    iconBadge: 'bg-rose-500/15 text-rose-400 border-rose-500/30',
     pulseHalo: 'bg-rose-500/20',
     glowGradient: 'from-rose-500/20 via-rose-500/5 to-transparent',
     borderGlow: 'border-rose-500/30',
@@ -19,7 +19,7 @@ const VARIANT_CONFIGS = {
   warning: {
     eyebrow: 'ATTENTION REQUIRED',
     eyebrowColor: 'text-amber-400',
-    iconBadge: 'bg-amber-500/15 text-amber-400 border-amber-500/30 shadow-[0_0_24px_rgba(245,158,11,0.25)]',
+    iconBadge: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
     pulseHalo: 'bg-amber-500/20',
     glowGradient: 'from-amber-500/20 via-amber-500/5 to-transparent',
     borderGlow: 'border-amber-500/30',
@@ -30,13 +30,13 @@ const VARIANT_CONFIGS = {
   info: {
     eyebrow: 'ACTION REQUIRED',
     eyebrowColor: 'text-purple-400',
-    iconBadge: 'bg-purple-500/15 text-purple-400 border-purple-500/30 shadow-[0_0_24px_rgba(168,85,247,0.25)]',
+    iconBadge: 'bg-purple-500/15 text-purple-400 border-purple-500/30',
     pulseHalo: 'bg-purple-500/20',
     glowGradient: 'from-purple-500/20 via-purple-500/5 to-transparent',
     borderGlow: 'border-purple-500/30',
     borderAccent: 'border-l-purple-500/70',
     defaultIcon: Info,
-    confirmButton: 'bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 active:from-purple-700 active:to-indigo-700 text-white shadow-[0_4px_24px_rgba(168,85,247,0.4)] hover:shadow-[0_6px_28px_rgba(168,85,247,0.5)]',
+    confirmButton: 'bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-500 hover:to-purple-600 active:from-purple-700 active:to-purple-800 text-white shadow-[0_4px_24px_rgba(214,166,71,0.4)] hover:shadow-[0_6px_28px_rgba(214,166,71,0.5)]',
   },
 };
 

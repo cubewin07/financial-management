@@ -256,7 +256,7 @@ function SpendingBreakdownPage({
             Back
           </button>
           <p className="page-eyebrow">
-            <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary)] shadow-[0_0_8px_var(--primary)]" aria-hidden="true" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary)]" aria-hidden="true" />
             Spending breakdown
           </p>
           <h2 className="page-title mt-1.5">Where your money went</h2>
@@ -308,7 +308,7 @@ function SpendingBreakdownPage({
       {selectedCategory && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 p-3.5 rounded-2xl bg-purple-500/15 border border-purple-500/30 text-xs text-purple-200 animate-in fade-in shadow-md">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="w-2.5 h-2.5 rounded-full bg-purple-400 shadow-[0_0_8px_rgba(192,132,252,0.8)] shrink-0" />
+            <span className="w-2.5 h-2.5 rounded-full bg-purple-400 shrink-0" />
             <span className="min-w-0">
               <strong className="text-white font-bold">{selectedCategory}</strong> selected for Top Expenses ({expenses.filter((e) => (e.category || '').toLowerCase() === selectedCategory.toLowerCase()).length} transactions)
             </span>
@@ -634,7 +634,7 @@ function SpendingBreakdownPage({
 
       {/* Sticky mobile jump chip when a category is selected far down the Overview tab */}
       {selectedCategory && activeTab !== 'transactions' && (
-        <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] inset-x-4 z-30 lg:hidden flex items-center justify-between gap-2 px-3.5 py-2 rounded-2xl bg-[#1f1730]/95 backdrop-blur-xl border border-purple-400/40 shadow-[0_12px_32px_rgba(0,0,0,0.6)] text-xs">
+        <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] inset-x-4 z-30 lg:hidden flex items-center justify-between gap-2 px-3.5 py-2 rounded-2xl bg-[#18201c]/95 backdrop-blur-xl border border-purple-400/40 shadow-[0_12px_32px_rgba(0,0,0,0.6)] text-xs">
           <span className="text-purple-100 font-semibold truncate">
             Filtered: <strong className="text-white">{selectedCategory}</strong>
           </span>

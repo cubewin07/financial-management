@@ -42,8 +42,8 @@ export default function BalanceHero({
             <span
               className={`w-2 h-2 rounded-full animate-pulse ${
                 isOverBudget
-                  ? 'bg-rose-400 shadow-[0_0_8px_rgba(244,63,94,0.8)]'
-                  : 'bg-[var(--primary)] shadow-[0_0_8px_var(--primary)]'
+                  ? 'bg-rose-400'
+                  : 'bg-[var(--primary)]'
               }`}
             />
           </div>
@@ -66,7 +66,7 @@ export default function BalanceHero({
               <span
                 className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[10px] font-bold tabular-nums ${
                   carryOverAmount > 0
-                    ? 'bg-[rgba(0,238,252,0.1)] text-[var(--secondary)] border-[rgba(0,238,252,0.3)]'
+                    ? 'bg-[rgba(95,174,140,0.1)] text-[var(--secondary)] border-[rgba(95,174,140,0.3)]'
                     : 'bg-[rgba(255,180,171,0.1)] text-[var(--error)] border-[rgba(255,180,171,0.3)]'
                 }`}
               >
@@ -81,7 +81,7 @@ export default function BalanceHero({
             <div
               className={`hidden sm:inline-flex badge-pill border font-extrabold text-xs px-3 py-1.5 backdrop-blur-md shadow-sm ${
                 carryOverAmount > 0
-                  ? 'bg-[rgba(0,238,252,0.1)] text-[var(--secondary)] border-[rgba(0,238,252,0.3)] shadow-[0_0_12px_rgba(0,238,252,0.15)]'
+                  ? 'bg-[rgba(95,174,140,0.1)] text-[var(--secondary)] border-[rgba(95,174,140,0.3)]'
                   : 'bg-[rgba(255,180,171,0.1)] text-[var(--error)] border-[rgba(255,180,171,0.3)]'
               }`}
             >
@@ -142,7 +142,7 @@ export default function BalanceHero({
       <div className="relative z-10">
         <div className="flex flex-wrap justify-between items-center text-[11px] sm:text-xs mb-1.5 sm:mb-2 gap-x-2">
           <span className="font-extrabold text-white flex items-center gap-1.5 min-w-0 tabular-nums">
-            <span className="w-2 h-2 rounded-full bg-pink-400 shadow-[0_0_8px_rgba(244,63,94,0.6)] shrink-0" />
+            <span className="w-2 h-2 rounded-full bg-pink-400 shrink-0" />
             {formatCurrency(spent, currency)} spent{hasBudget ? ` (${percentSpent.toFixed(0)}%)` : ''}
           </span>
           <span className="text-[var(--outline)] font-bold shrink-0 tabular-nums">
@@ -154,8 +154,8 @@ export default function BalanceHero({
           <div
             className={`h-full rounded-full transition-all duration-1000 ${
               isOverBudget
-                ? 'bg-gradient-to-r from-amber-500 via-rose-500 to-rose-400 shadow-[0_0_15px_rgba(244,63,94,0.5)]'
-                : 'bg-gradient-to-r from-purple-400 via-pink-400 to-cyan-400 shadow-[0_0_15px_rgba(208,188,255,0.5)]'
+                ? 'bg-gradient-to-r from-amber-500 via-rose-500 to-rose-400'
+                : 'bg-gradient-to-r from-purple-400 to-purple-300'
             }`}
             style={{ width: `${Math.min(percentSpent, 100)}%` }}
           />

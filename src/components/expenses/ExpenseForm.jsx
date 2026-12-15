@@ -400,13 +400,13 @@ export default function ExpenseForm({ onSubmit, onCancel, userId = 'local-owner'
           onDrop={handleDropGlobal}
           className={`absolute inset-0 z-50 rounded-2xl backdrop-blur-md flex flex-col items-center justify-center text-center p-6 shadow-2xl transition-all duration-200 ${
             dragValidation === 'valid'
-              ? 'bg-cyan-950/90 border-2 border-dashed border-cyan-400/80 shadow-[0_0_30px_rgba(0,238,252,0.25)] cursor-copy'
+              ? 'bg-cyan-950/90 border-2 border-dashed border-cyan-400/80 cursor-copy'
               : 'bg-rose-950/90 border-2 border-dashed border-rose-500 cursor-not-allowed'
           }`}
         >
           {dragValidation === 'valid' ? (
             <div className="pointer-events-none flex flex-col items-center">
-              <div className="p-4 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 animate-bounce mb-3 shadow-[0_0_20px_rgba(0,238,252,0.35)]">
+              <div className="p-4 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 animate-bounce mb-3">
                 <UploadCloud className="w-9 h-9" />
               </div>
               <p className="text-lg font-bold text-slate-100">Drop receipt(s) anywhere to scan or queue</p>
@@ -414,7 +414,7 @@ export default function ExpenseForm({ onSubmit, onCancel, userId = 'local-owner'
             </div>
           ) : (
             <div className="pointer-events-none flex flex-col items-center">
-              <div className="p-4 rounded-full bg-rose-500/25 text-rose-300 animate-pulse mb-3 shadow-[0_0_20px_rgba(244,63,94,0.35)]">
+              <div className="p-4 rounded-full bg-rose-500/25 text-rose-300 animate-pulse mb-3">
                 <AlertCircle className="w-9 h-9" />
               </div>
               <p className="text-lg font-bold text-rose-100">Incompatible file type</p>

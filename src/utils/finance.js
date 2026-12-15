@@ -53,23 +53,23 @@ export const CATEGORIES = [
 ];
 
 export const CATEGORY_COLOR_PALETTE = [
-  '#d0bcff',
-  '#00eefc',
-  '#f15999',
-  '#9f78ff',
-  '#d3fbff',
-  '#ffb0ca',
+  '#e2bd6b',
+  '#7fc4a4',
+  '#e9826a',
+  '#8fa9d6',
+  '#c58fb0',
+  '#a8b45c',
 ];
 
-export const CHART_COLOR_PALETTE = ['#d0bcff', '#00eefc', '#f15999', '#9f78ff', '#d3fbff', '#ffb0ca'];
+export const CHART_COLOR_PALETTE = ['#e2bd6b', '#7fc4a4', '#e9826a', '#8fa9d6', '#c58fb0', '#a8b45c'];
 
 const CATEGORY_COLOR_OVERRIDES = {
-  food: '#00eefc',
-  transport: '#d0bcff',
-  health: '#f15999',
-  entertainment: '#9f78ff',
-  groceries: '#ffb0ca',
-  bills: '#d3fbff',
+  food: '#7fc4a4',
+  transport: '#8fa9d6',
+  health: '#e9826a',
+  entertainment: '#c58fb0',
+  groceries: '#a8b45c',
+  bills: '#e2bd6b',
 };
 
 export function roundCurrency(value) {

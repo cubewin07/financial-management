@@ -500,7 +500,7 @@ export default function ReceiptReviewDrawer({
                 type="button"
                 onClick={handleApproveCurrent}
                 disabled={isSubmitting || editingItems.length === 0}
-                className="flex-[2] min-h-[44px] py-2.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 active:scale-[0.98] text-white shadow-[0_0_20px_rgba(147,51,234,0.35)] transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                className="flex-[2] min-h-[44px] py-2.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-500 hover:to-purple-600 active:scale-[0.98] text-white transition-all flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <>

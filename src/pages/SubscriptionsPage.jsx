@@ -180,8 +180,8 @@ function SubscriptionsPage({
                 <div
                   className={`h-full rounded-full transition-all duration-500 ${
                     isBudgetExceeded
-                      ? 'bg-rose-500 shadow-[0_0_10px_rgba(244,63,94,0.6)]'
-                      : 'bg-[var(--tertiary)] shadow-[0_0_10px_var(--tertiary)]'
+                      ? 'bg-rose-500'
+                      : 'bg-[var(--tertiary)]'
                   }`}
                   style={{ width: `${clampedBudgetBar}%` }}
                 />

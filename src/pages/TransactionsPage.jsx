@@ -225,7 +225,7 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
                         onClick={() => onOpenComments?.(expense)}
                         className="card-row w-full min-h-[60px] px-3 sm:px-4 py-2.5 grid grid-cols-[auto_1fr_auto] items-center gap-3 text-left disabled:cursor-default"
                       >
-                        <span className="w-9 h-9 rounded-xl bg-[rgba(208,188,255,0.12)] text-[var(--primary)] border border-[rgba(208,188,255,0.25)] flex items-center justify-center shrink-0">
+                        <span className="w-9 h-9 rounded-xl bg-[rgba(226,189,107,0.12)] text-[var(--primary)] border border-[rgba(226,189,107,0.25)] flex items-center justify-center shrink-0">
                           <CategoryIcon category={expense.category} size={17} />
                         </span>
                         <div className="min-w-0">

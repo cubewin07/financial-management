@@ -109,7 +109,7 @@ export default function NotificationsPage({ subscriptions = [], defaultCurrency 
                   <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center shrink-0 ${
                     isUrgent
                       ? 'bg-rose-500/15 text-rose-300 border border-rose-500/25'
-                      : 'bg-[rgba(255,176,202,0.15)] text-[var(--tertiary)] border border-[color-mix(in_srgb,var(--tertiary)_20%,transparent)]'
+                      : 'bg-[rgba(242,163,141,0.15)] text-[var(--tertiary)] border border-[color-mix(in_srgb,var(--tertiary)_20%,transparent)]'
                   }`}>
                     <Bell size={18} className="sm:w-5 sm:h-5" />
                   </div>
