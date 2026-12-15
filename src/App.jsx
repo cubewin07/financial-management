@@ -439,8 +439,9 @@ function App() {
 
       {/* Routes setup with route-level lazy loading and Suspense boundary */}
       <Suspense fallback={<LoadingState message="Loading view..." />}>
-        {/* Keyed by path so each route plays the same short entrance */}
-        <div key={location.pathname} className="page-enter">
+        {/* Keyed by the first path segment so each route plays the same short entrance, while
+            /review-hub and /review-hub/:candidateId stay one mounted page */}
+        <div key={location.pathname.split('/')[1] || 'home'} className="page-enter">
         <Routes>
           <Route path="/" element={
             <DashboardPage
