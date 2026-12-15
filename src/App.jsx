@@ -610,6 +610,7 @@ function App() {
         onClose={() => setSelectedExpense(null)}
         expense={selectedExpense}
         comments={selectedExpenseComments}
+        currency={budgetCurrency}
         role="owner"
         onSubmitComment={(body) => {
           if (!selectedExpense) return;

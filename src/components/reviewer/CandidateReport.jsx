@@ -511,6 +511,7 @@ export default function CandidateReport({
         comments={selectedExpense ? getExpenseComments(selectedExpense.id) : []}
         onSubmitComment={(body) => selectedExpense && addCommentToExpense(selectedExpense.id, body, 'reviewer')}
         role="reviewer"
+        currency={defaultCurrency}
         quickReplies={REVIEWER_QUICK_REPLIES}
         hasNextExpense={Boolean(nextExpense)}
         onNextExpense={() => setSelectedExpense(nextExpense)}
