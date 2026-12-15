@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Users, ArrowLeft } from 'lucide-react';
 import LoadingState from '../components/shell/LoadingState';
+import PageHeader from '../components/shell/PageHeader';
 import HubHome from '../components/reviewer/HubHome';
 import CandidateReport from '../components/reviewer/CandidateReport';
 import { CARD } from '../components/reviewer/styles';
@@ -45,7 +46,7 @@ export default function ReviewerHubPage({
             <p className="text-xs text-slate-400">This budget isn't shared with you (anymore).</p>
             <Link
               to="/review-hub?view=reviewing"
-              className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl text-xs font-bold bg-white text-slate-950 hover:bg-slate-200 transition-colors"
+              className="btn-secondary inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl text-xs"
             >
               <ArrowLeft size={14} />
               <span>Back to reviewing</span>
@@ -67,21 +68,28 @@ export default function ReviewerHubPage({
 
   // 2. Hub Home View (/review-hub)
   return (
-    <HubHome
-      revieweeCandidates={revieweeCandidates}
-      myReviewers={myReviewers}
-      onAddReviewer={onAddReviewer}
-      onRemoveReviewer={onRemoveReviewer}
-      expenses={expenses}
-      expenseComments={expenseComments}
-      monthComments={monthComments}
-      onOpenExpenseComments={onOpenExpenseComments}
-      defaultCurrency={defaultCurrency}
-      membershipError={membershipError}
-      onRetryMembership={onRetryMembership}
-      ownerSeenIso={ownerSeenIso}
-      onMarkOwnerFeedbackSeen={onMarkOwnerFeedbackSeen}
-      currentUserId={currentUserId}
-    />
+    <div className="space-y-5 sm:space-y-8">
+      <PageHeader
+        eyebrow="Review hub"
+        title="A second pair of eyes"
+        description="Share your budget with people you trust, and leave feedback on budgets shared with you."
+      />
+      <HubHome
+        revieweeCandidates={revieweeCandidates}
+        myReviewers={myReviewers}
+        onAddReviewer={onAddReviewer}
+        onRemoveReviewer={onRemoveReviewer}
+        expenses={expenses}
+        expenseComments={expenseComments}
+        monthComments={monthComments}
+        onOpenExpenseComments={onOpenExpenseComments}
+        defaultCurrency={defaultCurrency}
+        membershipError={membershipError}
+        onRetryMembership={onRetryMembership}
+        ownerSeenIso={ownerSeenIso}
+        onMarkOwnerFeedbackSeen={onMarkOwnerFeedbackSeen}
+        currentUserId={currentUserId}
+      />
+    </div>
   );
 }
