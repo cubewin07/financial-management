@@ -44,7 +44,7 @@ export function CustomTextarea({
         placeholder={placeholder}
         aria-invalid={Boolean(error)}
         aria-describedby={describedBy}
-        className={`w-full p-3 rounded-xl text-base sm:text-sm font-medium bg-slate-900/60 border text-slate-100 placeholder-slate-500 transition-all duration-200 resize-y focus:bg-slate-900/90 focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-400/20 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed ${
+        className={`w-full p-3 rounded-xl text-base sm:text-sm font-medium bg-slate-900/60 border text-slate-100 placeholder-slate-500 transition-all duration-200 resize-y focus:bg-slate-900/90 focus:border-purple-300/50 focus:ring-2 focus:ring-purple-300/20 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed ${
           error ? 'border-red-500/50' : 'border-white/10 hover:border-white/20'
         }`}
         {...textareaProps}

@@ -43,13 +43,13 @@ export function CustomSwitch({
         aria-describedby={description ? descId : undefined}
         disabled={disabled}
         onClick={() => !disabled && onChange && onChange(!checked)}
-        className={`inline-flex min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 items-center justify-center shrink-0 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60 ${
+        className={`inline-flex min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 items-center justify-center shrink-0 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400/60 ${
           disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
         }`}
       >
         <span
           className={`relative inline-flex h-6 w-11 flex-shrink-0 rounded-full border-2 transition-colors duration-300 ease-in-out ${
-            checked ? 'bg-cyan-500 border-transparent' : 'bg-slate-800 border-white/10'
+            checked ? 'bg-purple-500 border-transparent' : 'bg-slate-800 border-white/10'
           }`}
         >
           <motion.span

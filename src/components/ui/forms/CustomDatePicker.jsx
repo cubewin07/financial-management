@@ -201,7 +201,7 @@ export function CustomDatePicker({
     <div className={`relative flex flex-col gap-1.5 ${className}`}>
       {label && (
         <label htmlFor={pickerId} className="text-xs font-medium text-slate-300 tracking-wide">
-          {label} {required && <span className="text-cyan-400">*</span>}
+          {label} {required && <span className="text-purple-400">*</span>}
         </label>
       )}
 
@@ -222,14 +222,14 @@ export function CustomDatePicker({
             disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
           } ${
             isOpen
-              ? 'border-cyan-400/50 bg-slate-900/90 ring-2 ring-cyan-400/20'
+              ? 'border-purple-400/50 bg-slate-900/90 ring-2 ring-purple-400/20'
               : error
               ? 'border-red-500/50 bg-slate-900/60'
               : 'border-white/10 bg-slate-900/60 hover:border-white/20 hover:bg-slate-900/80'
           }`}
         >
           <div className="flex items-center gap-2.5 overflow-hidden">
-            <CalendarIcon className="w-4 h-4 text-cyan-400 shrink-0" />
+            <CalendarIcon className="w-4 h-4 text-purple-400 shrink-0" />
             <span className={`truncate ${selectedDate ? 'text-slate-100 font-semibold' : 'text-slate-400'}`}>
               {selectedDate ? format(selectedDate, 'MMM dd, yyyy') : placeholder}
             </span>
@@ -276,28 +276,28 @@ export function CustomDatePicker({
                   width: `${coords.width}px`,
                   maxHeight: `${coords.maxHeight}px`,
                 }}
-                className="z-[200] p-3.5 rounded-2xl border border-cyan-400/30 bg-slate-950/[0.98] backdrop-blur-2xl shadow-[0_12px_45px_rgba(0,0,0,0.85)] text-slate-100 select-none overflow-y-auto overscroll-contain"
+                className="z-[200] p-3.5 rounded-2xl border border-purple-400/30 bg-slate-950/[0.98] backdrop-blur-2xl shadow-[0_12px_45px_rgba(0,0,0,0.85)] text-slate-100 select-none overflow-y-auto overscroll-contain"
               >
                 {/* Quick Presets Bar */}
                 <div className="flex items-center gap-1.5 pb-2 mb-2.5 border-b border-white/10 text-xs">
                   <button
                     type="button"
                     onClick={() => handleQuickPreset(0)}
-                    className="flex-1 min-h-[44px] sm:min-h-[34px] px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-cyan-500/20 hover:text-cyan-300 text-slate-300 font-medium transition-colors cursor-pointer"
+                    className="flex-1 min-h-[44px] sm:min-h-[34px] px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-purple-500/20 hover:text-purple-300 text-slate-300 font-medium transition-colors cursor-pointer"
                   >
                     Today
                   </button>
                   <button
                     type="button"
                     onClick={() => handleQuickPreset(-1)}
-                    className="flex-1 min-h-[44px] sm:min-h-[34px] px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-cyan-500/20 hover:text-cyan-300 text-slate-300 font-medium transition-colors cursor-pointer"
+                    className="flex-1 min-h-[44px] sm:min-h-[34px] px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-purple-500/20 hover:text-purple-300 text-slate-300 font-medium transition-colors cursor-pointer"
                   >
                     Yesterday
                   </button>
                   <button
                     type="button"
                     onClick={() => handleAddMonthsPreset(1)}
-                    className="flex-1 min-h-[44px] sm:min-h-[34px] px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-cyan-500/20 hover:text-cyan-300 text-slate-300 font-medium transition-colors cursor-pointer"
+                    className="flex-1 min-h-[44px] sm:min-h-[34px] px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-purple-500/20 hover:text-purple-300 text-slate-300 font-medium transition-colors cursor-pointer"
                   >
                     +1 Month
                   </button>
@@ -312,18 +312,18 @@ export function CustomDatePicker({
                     <button
                       type="button"
                       onClick={handlePrevMonth}
-                      className="w-11 h-11 sm:w-8 sm:h-8 rounded-lg bg-white/5 hover:bg-cyan-500/20 text-slate-300 hover:text-white flex items-center justify-center border border-white/10 transition-colors cursor-pointer"
+                      className="w-11 h-11 sm:w-8 sm:h-8 rounded-lg bg-white/5 hover:bg-purple-500/20 text-slate-300 hover:text-white flex items-center justify-center border border-white/10 transition-colors cursor-pointer"
                       aria-label="Previous month"
                     >
-                      <ChevronLeft className="w-4 h-4 text-cyan-400" />
+                      <ChevronLeft className="w-4 h-4 text-purple-400" />
                     </button>
                     <button
                       type="button"
                       onClick={handleNextMonth}
-                      className="w-11 h-11 sm:w-8 sm:h-8 rounded-lg bg-white/5 hover:bg-cyan-500/20 text-slate-300 hover:text-white flex items-center justify-center border border-white/10 transition-colors cursor-pointer"
+                      className="w-11 h-11 sm:w-8 sm:h-8 rounded-lg bg-white/5 hover:bg-purple-500/20 text-slate-300 hover:text-white flex items-center justify-center border border-white/10 transition-colors cursor-pointer"
                       aria-label="Next month"
                     >
-                      <ChevronRight className="w-4 h-4 text-cyan-400" />
+                      <ChevronRight className="w-4 h-4 text-purple-400" />
                     </button>
                   </div>
                 </div>
@@ -353,11 +353,11 @@ export function CustomDatePicker({
                         aria-pressed={isSelected}
                         aria-current={isToday ? 'date' : undefined}
                         className={`min-h-[44px] sm:min-h-[32px] rounded-lg text-xs font-semibold flex items-center justify-center transition-all cursor-pointer ${isSelected
-                            ? 'bg-gradient-to-r from-cyan-400 to-teal-400 text-slate-950 font-extrabold scale-105'
+                            ? 'bg-[var(--primary)] text-[var(--on-primary)] font-extrabold scale-105'
                             : isToday
-                              ? 'border border-cyan-400/60 text-cyan-300 font-bold bg-cyan-500/10 hover:bg-cyan-500/25'
+                              ? 'border border-purple-400/60 text-purple-300 font-bold bg-purple-500/10 hover:bg-purple-500/25'
                               : isCurrentMonth
-                                ? 'text-slate-200 hover:bg-cyan-500/20 hover:text-cyan-200'
+                                ? 'text-slate-200 hover:bg-purple-500/20 hover:text-purple-200'
                                 : 'text-slate-500 opacity-70 hover:bg-white/5'
                           }`}
                       >

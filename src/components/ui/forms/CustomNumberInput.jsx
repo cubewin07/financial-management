@@ -65,12 +65,12 @@ export function CustomNumberInput({
       )}
 
       <div
-        className={`flex items-center h-11 rounded-xl bg-slate-900/60 border transition-all duration-200 overflow-hidden focus-within:bg-slate-900/90 focus-within:border-cyan-400/50 focus-within:shadow-[0_0_15px_rgba(95,174,140,0.15)] focus-within:ring-2 focus-within:ring-cyan-400/20 ${
+        className={`flex items-center h-11 rounded-xl bg-slate-900/60 border transition-all duration-200 overflow-hidden focus-within:bg-slate-900/90 focus-within:border-purple-300/50 focus-within:ring-2 focus-within:ring-purple-300/20 ${
           disabled ? 'opacity-50 cursor-not-allowed' : ''
         } ${isInvalid ? 'border-red-500/50' : 'border-white/10 hover:border-white/20'}`}
       >
         {resolvedPrefix && (
-          <span className="pl-3 pr-1.5 text-cyan-400 font-semibold text-base sm:text-sm shrink-0 select-none pointer-events-none">
+          <span className="pl-3 pr-1.5 text-slate-400 font-semibold text-base sm:text-sm shrink-0 select-none pointer-events-none">
             {resolvedPrefix}
           </span>
         )}
@@ -108,7 +108,7 @@ export function CustomNumberInput({
               type="button"
               onClick={() => stepBy(-stepSize)}
               aria-label={`Decrease ${label || 'value'}`}
-              className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] rounded-lg flex items-center justify-center text-slate-400 hover:text-cyan-300 hover:bg-white/10 transition-colors cursor-pointer"
+              className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] rounded-lg flex items-center justify-center text-slate-400 hover:text-purple-300 hover:bg-white/10 transition-colors cursor-pointer"
             >
               <Minus className="w-3.5 h-3.5" />
             </button>
@@ -116,7 +116,7 @@ export function CustomNumberInput({
               type="button"
               onClick={() => stepBy(stepSize)}
               aria-label={`Increase ${label || 'value'}`}
-              className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] rounded-lg flex items-center justify-center text-slate-400 hover:text-cyan-300 hover:bg-white/10 transition-colors cursor-pointer"
+              className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] rounded-lg flex items-center justify-center text-slate-400 hover:text-purple-300 hover:bg-white/10 transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
             </button>

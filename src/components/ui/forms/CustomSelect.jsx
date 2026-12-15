@@ -195,12 +195,12 @@ export function CustomSelect({
                   onClick={() => handleSelect(optValue)}
                   className={`w-full min-h-[44px] sm:min-h-[38px] px-3.5 py-2.5 sm:py-2 text-base sm:text-sm flex items-center justify-between text-left transition-colors duration-150 cursor-pointer ${
                     isSelected
-                      ? 'bg-cyan-500/15 text-cyan-200 font-semibold'
+                      ? 'bg-purple-500/15 text-purple-200 font-semibold'
                       : 'text-slate-300 hover:bg-white/10 hover:text-slate-100'
                   }`}
                 >
                   <span className="truncate">{optLabel}</span>
-                  {isSelected && <Check className="w-4 h-4 text-cyan-400 flex-shrink-0" />}
+                  {isSelected && <Check className="w-4 h-4 text-purple-400 flex-shrink-0" />}
                 </button>
               );
             })
@@ -244,21 +244,21 @@ export function CustomSelect({
           disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
         } ${
           isOpen
-            ? 'border-cyan-400/50 bg-slate-900/90 ring-2 ring-cyan-400/20'
+            ? 'border-purple-400/50 bg-slate-900/90 ring-2 ring-purple-400/20'
             : error
             ? 'border-red-500/50 bg-slate-900/60'
             : 'border-white/10 bg-slate-900/60 hover:border-white/20 hover:bg-slate-900/80'
         }`}
       >
         <div className="flex items-center gap-2.5 overflow-hidden">
-          {Icon && <Icon className="w-4 h-4 text-cyan-400 flex-shrink-0" />}
+          {Icon && <Icon className="w-4 h-4 text-purple-400 flex-shrink-0" />}
           <span className={`truncate ${selectedLabel !== null ? 'text-slate-100' : 'text-slate-400'}`}>
             {selectedLabel !== null ? selectedLabel : placeholder}
           </span>
         </div>
         <ChevronDown
           className={`w-4 h-4 text-slate-400 transition-transform duration-300 flex-shrink-0 ${
-            isOpen ? 'rotate-180 text-cyan-400' : ''
+            isOpen ? 'rotate-180 text-purple-400' : ''
           }`}
         />
       </button>
