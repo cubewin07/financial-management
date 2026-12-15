@@ -27,11 +27,13 @@ export default function MonthlySpendingChart({ data = [], defaultCurrency }) {
       {hasData ? (
         <div className="flex-1 flex flex-col lg:flex-row gap-3.5 sm:gap-4 items-stretch min-h-0">
           {/* Bar Chart Container */}
-          <div className="flex-1 h-[190px] sm:h-[220px] lg:h-auto lg:min-h-[200px]">
-            <ResponsiveContainer width="100%" height="100%" minHeight={190}>
+          <div className="min-w-0 shrink-0 lg:flex-1 lg:shrink" style={{ height: Math.max(190, data.length * 34 + 30) }}>
+            <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={data}
-                margin={{ top: 10, right: 4, bottom: 4, left: 0 }}
+                layout="vertical"
+                barCategoryGap="22%"
+                margin={{ top: 4, right: 12, bottom: 0, left: 0 }}
                 onMouseMove={(state) => {
                   if (state && state.isTooltipActive) {
                     setHoveredIndex(state.activeTooltipIndex);
@@ -42,20 +44,22 @@ export default function MonthlySpendingChart({ data = [], defaultCurrency }) {
                 onMouseLeave={() => setHoveredIndex(null)}
               >
                 <XAxis
+                  type="number"
+                  axisLine={false}
+                  tickLine={false}
+                  tickCount={4}
+                  tick={{ fill: 'var(--on-surface-variant)', fontSize: 10, fontWeight: 500 }}
+                  tickFormatter={(value) => formatCompactCurrency(value, defaultCurrency)}
+                />
+                <YAxis
+                  type="category"
                   dataKey="name"
                   axisLine={false}
                   tickLine={false}
-                  interval="preserveStartEnd"
-                  tickFormatter={(val) => (String(val).length > 7 ? `${String(val).slice(0, 6)}…` : val)}
-                  tick={{ fill: 'var(--on-surface-variant)', fontSize: 10, fontWeight: 500 }}
-                  dy={8}
-                />
-                <YAxis
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: 'var(--on-surface-variant)', fontSize: 11, fontWeight: 500 }}
-                  width={56}
-                  tickFormatter={(value) => formatCompactCurrency(value, defaultCurrency)}
+                  interval={0}
+                  tick={{ fill: 'var(--on-surface-variant)', fontSize: 11, fontWeight: 600 }}
+                  width={92}
+                  tickFormatter={(val) => (String(val).length > 13 ? `${String(val).slice(0, 12)}…` : val)}
                 />
                 <Tooltip
                   cursor={false}
@@ -78,7 +82,8 @@ export default function MonthlySpendingChart({ data = [], defaultCurrency }) {
                 />
                 <Bar
                   dataKey="value"
-                  radius={[6, 6, 0, 0]}
+                  radius={[0, 6, 6, 0]}
+                  maxBarSize={18}
                   onClick={(_barData, index) => {
                     if (typeof index === 'number') {
                       setSelectedIndex((prev) => (prev === index ? null : index));
@@ -99,9 +104,9 @@ export default function MonthlySpendingChart({ data = [], defaultCurrency }) {
           </div>
 
           {/* Quick Legend List (Tap-friendly on Mobile & Hover on Desktop) */}
-          <div className="lg:w-48 shrink-0 flex flex-col justify-center space-y-2 border-t lg:border-t-0 lg:border-l border-white/10 pt-3 lg:pt-0 lg:pl-4">
+          <div className="lg:w-48 shrink-0 flex flex-col justify-start space-y-2 border-t lg:border-t-0 lg:border-l border-white/10 pt-3 lg:pt-0 lg:pl-4">
             <span className="text-[10px] uppercase font-bold text-[var(--outline)] tracking-wider">Top Breakdown</span>
-            <div className="space-y-1.5 max-h-[180px] overflow-y-auto pr-1 hide-scrollbar">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-1 gap-1.5">
               {data.map((item, idx) => {
                 const color = item.color || getCategoryColor(item.name);
                 const pct = totalSpent > 0 ? Math.round(((Number(item.value) || 0) / totalSpent) * 100) : 0;
