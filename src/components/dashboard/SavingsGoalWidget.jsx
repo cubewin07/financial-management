@@ -86,12 +86,7 @@ export default function SavingsGoalWidget({ goals = [], defaultCurrency }) {
                         <Target size={13} className="text-[var(--primary)] shrink-0" />
                         <span className="text-label-md text-white font-bold truncate">{goal.name}</span>
                       </div>
-                      <div className="flex items-center gap-1.5 shrink-0 tabular-nums">
-                        <span className="text-[11px] text-slate-300 font-semibold">
-                          {formatCurrency(current, goalCurrency)} / {formatCurrency(target, goalCurrency)}
-                        </span>
-                        <span className="font-extrabold text-white">{percent}%</span>
-                      </div>
+                      <span className="font-extrabold text-white shrink-0 tabular-nums">{percent}%</span>
                     </div>
                     <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
                       <div
@@ -99,6 +94,9 @@ export default function SavingsGoalWidget({ goals = [], defaultCurrency }) {
                         style={{ width: `${percent > 0 ? Math.max(2, percent) : 0}%` }}
                       />
                     </div>
+                    <p className="text-[11px] text-slate-300 font-semibold tabular-nums">
+                      {formatCurrency(current, goalCurrency)} / {formatCurrency(target, goalCurrency)}
+                    </p>
                   </div>
 
                   {/* Detailed card on tablet/desktop (>= sm) */}
