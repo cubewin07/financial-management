@@ -153,7 +153,7 @@ export default function LoginPage({ onDatabaseError }) {
           <div className="mx-auto mb-3 w-11 h-11 rounded-xl bg-gradient-to-b from-[var(--primary)] to-purple-400 flex items-center justify-center">
             <Wallet size={22} className="text-[var(--on-primary)]" aria-hidden="true" />
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-100 tracking-tight">
+          <h1 className="page-title text-[2rem] sm:text-[2.375rem]">
             Luminous
           </h1>
           <div className="min-h-[22px] flex items-center justify-center mt-1">
@@ -167,10 +167,10 @@ export default function LoginPage({ onDatabaseError }) {
                 className="text-xs sm:text-sm text-slate-400"
               >
                 {authMode === 'signup'
-                  ? 'Create your account to track & share finances'
+                  ? 'Create an account to track and share your budget'
                   : authMode === 'reset'
                   ? 'Reset your account password'
-                  : 'Sign in to your financial management portal'}
+                  : 'Sign in to see where this month stands'}
               </motion.p>
             </AnimatePresence>
           </div>
