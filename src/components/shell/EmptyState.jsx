@@ -18,7 +18,6 @@ export default function EmptyState({
       color: 'var(--primary)',
       accentBg: 'rgba(226,189,107,0.12)',
       borderColor: 'rgba(226,189,107,0.25)',
-      glow: 'shadow-[0_0_30px_rgba(226,189,107,0.2)]',
     },
     transactions: {
       title: 'No Recent Transactions',
@@ -27,7 +26,6 @@ export default function EmptyState({
       color: 'var(--secondary)',
       accentBg: 'rgba(95,174,140,0.12)',
       borderColor: 'rgba(95,174,140,0.25)',
-      glow: 'shadow-[0_0_30px_rgba(95,174,140,0.2)]',
     },
     subscriptions: {
       title: 'No Active Subscriptions',
@@ -36,7 +34,6 @@ export default function EmptyState({
       color: 'var(--tertiary)',
       accentBg: 'rgba(242,163,141,0.12)',
       borderColor: 'rgba(242,163,141,0.25)',
-      glow: 'shadow-[0_0_30px_rgba(242,163,141,0.2)]',
     },
     default: {
       title: 'No Data Available',
@@ -45,7 +42,6 @@ export default function EmptyState({
       color: 'var(--primary)',
       accentBg: 'rgba(226,189,107,0.12)',
       borderColor: 'rgba(226,189,107,0.25)',
-      glow: 'shadow-[0_0_30px_rgba(226,189,107,0.2)]',
     },
   };
 
@@ -60,23 +56,16 @@ export default function EmptyState({
       animate={{ opacity: 1, scale: 1 }}
       className="flex flex-col items-center justify-center text-center max-w-sm mx-auto w-full relative p-4 z-10"
     >
-      {/* Animated Glowing Icon Badge */}
-      <motion.div
-        animate={{ y: [0, -5, 0] }}
-        transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}
-        className={`w-16 h-16 rounded-2xl flex items-center justify-center mb-4 relative ${config.glow}`}
+      <div
+        className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4"
         style={{
           backgroundColor: config.accentBg,
           border: `1px solid ${config.borderColor}`,
           color: config.color,
         }}
       >
-        <div
-          className="absolute inset-0 rounded-2xl blur-md opacity-50 pointer-events-none"
-          style={{ backgroundColor: config.accentBg }}
-        />
-        <DisplayIcon size={28} className="relative z-10" />
-      </motion.div>
+        <DisplayIcon size={24} />
+      </div>
 
       {/* Title & Description */}
       <h2 className="text-headline-md text-[var(--on-surface)] font-bold mb-1.5 tracking-tight">

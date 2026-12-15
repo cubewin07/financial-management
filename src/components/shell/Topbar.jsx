@@ -207,7 +207,7 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, bu
               <PageIcon size={18} />
             </span>
             <div className="min-w-0">
-              <h1 className="text-headline-md text-[var(--on-surface)] font-extrabold tracking-tight leading-tight truncate">
+              <h1 className="text-headline-md max-[359px]:!text-xl text-[var(--on-surface)] font-extrabold tracking-tight leading-tight truncate">
                 {page.title}
               </h1>
               <p className="hidden sm:block text-label-sm text-[var(--on-surface-variant)] truncate leading-tight">
@@ -225,7 +225,7 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, bu
           className="hidden sm:flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-white/[0.03] border border-white/10 text-xs text-slate-300"
           title={`${monthPct}% of ${currentMonthName} has passed`}
         >
-          <span className="w-2 h-2 rounded-full bg-teal-400 animate-pulse" />
+          <span className="w-2 h-2 rounded-full bg-teal-400" />
           <span className="font-semibold">{currentMonthName}</span>
           <span className="hidden md:block lg:hidden xl:block w-14 h-1 rounded-full bg-white/10 overflow-hidden">
             <motion.span
@@ -269,20 +269,13 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, bu
               className="block"
               style={{ transformOrigin: '50% 10%' }}
               animate={hasAlerts && !reduce ? { rotate: [0, -14, 12, -8, 5, 0] } : { rotate: 0 }}
-              transition={{ duration: 0.8, repeat: Infinity, repeatDelay: 6 }}
+              transition={{ duration: 0.8 }}
             >
               <Bell size={20} />
             </motion.span>
 
             {hasAlerts && (
               <span className="absolute -top-0.5 -right-0.5 flex">
-                {!reduce && (
-                  <motion.span
-                    className="absolute inset-0 rounded-full bg-[var(--secondary-container)]"
-                    animate={{ scale: [1, 1.9], opacity: [0.6, 0] }}
-                    transition={{ duration: 1.8, repeat: Infinity, ease: 'easeOut' }}
-                  />
-                )}
                 <span className="relative min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--secondary-container)] text-slate-900 text-[10px] font-bold flex items-center justify-center">
                   {notificationCount > 9 ? '9+' : notificationCount}
                 </span>

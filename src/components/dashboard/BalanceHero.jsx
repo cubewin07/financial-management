@@ -40,7 +40,7 @@ export default function BalanceHero({
               Remaining Budget
             </span>
             <span
-              className={`w-2 h-2 rounded-full animate-pulse ${
+              className={`w-2 h-2 rounded-full ${
                 isOverBudget
                   ? 'bg-rose-400'
                   : 'bg-[var(--primary)]'

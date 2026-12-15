@@ -261,7 +261,7 @@ export default function SubscriptionCard({ subscription, onClick, onToggle, onUp
               )}
 
               {isAlert && active && alertText && (
-                <span className="text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/30 font-bold animate-pulse">
+                <span className="text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/30 font-bold">
                   {alertText}
                 </span>
               )}

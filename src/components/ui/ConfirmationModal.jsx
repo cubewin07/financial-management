@@ -9,7 +9,6 @@ const VARIANT_CONFIGS = {
     eyebrow: 'DESTRUCTIVE ACTION',
     eyebrowColor: 'text-rose-400',
     iconBadge: 'bg-rose-500/15 text-rose-400 border-rose-500/30',
-    pulseHalo: 'bg-rose-500/20',
     glowGradient: 'from-rose-500/20 via-rose-500/5 to-transparent',
     borderGlow: 'border-rose-500/30',
     borderAccent: 'border-l-rose-500/70',
@@ -20,7 +19,6 @@ const VARIANT_CONFIGS = {
     eyebrow: 'ATTENTION REQUIRED',
     eyebrowColor: 'text-amber-400',
     iconBadge: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
-    pulseHalo: 'bg-amber-500/20',
     glowGradient: 'from-amber-500/20 via-amber-500/5 to-transparent',
     borderGlow: 'border-amber-500/30',
     borderAccent: 'border-l-amber-500/70',
@@ -31,7 +29,6 @@ const VARIANT_CONFIGS = {
     eyebrow: 'ACTION REQUIRED',
     eyebrowColor: 'text-purple-400',
     iconBadge: 'bg-purple-500/15 text-purple-400 border-purple-500/30',
-    pulseHalo: 'bg-purple-500/20',
     glowGradient: 'from-purple-500/20 via-purple-500/5 to-transparent',
     borderGlow: 'border-purple-500/30',
     borderAccent: 'border-l-purple-500/70',
@@ -172,9 +169,6 @@ export default function ConfirmationModal({
                 transition={{ type: 'spring', damping: 16, stiffness: 280, delay: 0.05 }}
                 className="relative shrink-0"
               >
-                <div
-                  className={`absolute -inset-1 rounded-2xl ${config.pulseHalo} blur-sm opacity-60 animate-pulse`}
-                />
                 <div
                   className={`relative p-3.5 rounded-2xl border shrink-0 flex items-center justify-center ${config.iconBadge}`}
                 >
