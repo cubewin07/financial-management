@@ -430,7 +430,7 @@ export default function CategoryAnalysisTable({
           {/* Collapsible Row for Zero-Spend Categories */}
           {zeroSpendRows.length > 0 && (
             <div className="pt-3 mt-2 border-t border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-400">
-              <span className="min-w-0 truncate sm:whitespace-normal">
+              <span className="min-w-0">
                 {zeroSpendRows.length} {zeroSpendRows.length === 1 ? 'category' : 'categories'} with no spend ({zeroSpendRows.map((r) => r.name).join(', ')})
               </span>
               <button

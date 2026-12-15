@@ -217,7 +217,7 @@ export default function SubscriptionCard({ subscription, onClick, onToggle, onUp
               )}
               <div className="min-w-0">
                 <h3 className="text-base font-bold text-slate-100 tracking-tight truncate group-hover:text-[var(--primary)] transition-colors">{name}</h3>
-                <p className="text-xs text-slate-400 font-medium truncate mt-0.5 capitalize">
+                <p className="text-xs text-slate-400 font-medium leading-tight mt-0.5 capitalize">
                   {plan_tier || `${frequency} plan`}
                 </p>
               </div>

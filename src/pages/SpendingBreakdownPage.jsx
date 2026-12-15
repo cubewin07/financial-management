@@ -209,9 +209,9 @@ function SpendingBreakdownPage({
   }, [effectiveBudget, summary.remaining, summary.totalSpent, recurring, expenseStats.maxTransaction]);
 
   const tabs = [
-    { id: 'overview', label: 'Overview & Categories', icon: LayoutGrid },
-    { id: 'time-patterns', label: 'Time & Day Patterns', icon: Clock },
-    { id: 'transactions', label: 'Top Expenses & Insights', icon: ListOrdered },
+    { id: 'overview', label: 'Overview & Categories', short: 'Overview', icon: LayoutGrid },
+    { id: 'time-patterns', label: 'Time & Day Patterns', short: 'Patterns', icon: Clock },
+    { id: 'transactions', label: 'Top Expenses & Insights', short: 'Top spend', icon: ListOrdered },
   ];
 
   const handleTabKeyDown = (event, index) => {
@@ -473,7 +473,7 @@ function SpendingBreakdownPage({
 
       {/* Navigation View Tabs */}
       <div className="border-b border-white/10 pb-1">
-        <div role="tablist" aria-label="Spending breakdown views" className="flex items-center gap-2 overflow-x-auto hide-scrollbar">
+        <div role="tablist" aria-label="Spending breakdown views" className="grid grid-cols-3 gap-1.5 sm:flex sm:items-center sm:gap-2 sm:overflow-x-auto hide-scrollbar">
           {tabs.map((tab, idx) => {
             const Icon = tab.icon;
             const isSelected = activeTab === tab.id;
@@ -488,14 +488,15 @@ function SpendingBreakdownPage({
                 tabIndex={isSelected ? 0 : -1}
                 onClick={() => setActiveTab(tab.id)}
                 onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                className={`min-h-[44px] sm:min-h-0 px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition-all inline-flex items-center gap-2 shrink-0 cursor-pointer ${
+                className={`min-h-[44px] sm:min-h-0 px-2 sm:px-4 py-2 sm:py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition-all inline-flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 shrink-0 cursor-pointer ${
                   isSelected
                     ? 'bg-purple-500/25 text-purple-100 border border-purple-500/40 shadow-lg shadow-purple-500/15'
                     : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'
                 }`}
               >
                 <Icon size={16} />
-                <span>{tab.label}</span>
+                <span className="sm:hidden">{tab.short}</span>
+                <span className="hidden sm:inline">{tab.label}</span>
               </button>
             );
           })}
@@ -545,8 +546,8 @@ function SpendingBreakdownPage({
           </div>
 
           {/* Consolidated Category Analysis Table & Category Bar Chart Grid */}
-          <div className="grid gap-5 sm:gap-6 lg:grid-cols-12">
-            <div className="lg:col-span-7 min-w-0">
+          <div className="grid gap-5 sm:gap-6 xl:grid-cols-12">
+            <div className="xl:col-span-7 min-w-0">
               <CategoryAnalysisTable
                 expenses={expenses}
                 period={period}
@@ -561,7 +562,7 @@ function SpendingBreakdownPage({
               />
             </div>
 
-            <div className="lg:col-span-5 glass-card p-4 sm:p-6 flex flex-col justify-between min-w-0">
+            <div className="xl:col-span-5 glass-card p-4 sm:p-6 flex flex-col justify-between min-w-0">
               <div>
                 <h2 className="text-headline-md font-headline-md text-[var(--on-surface)] mb-1">
                   Category Spending Distribution

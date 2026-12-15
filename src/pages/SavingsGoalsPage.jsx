@@ -451,14 +451,14 @@ export default function SavingsGoalsPage({
         <div className="md:col-span-5 p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-white/15 bg-gradient-to-br from-teal-950/30 via-slate-900/80 to-slate-900/90 backdrop-blur-xl flex flex-col justify-between shadow-xl relative overflow-hidden space-y-3">
           <div className="absolute bottom-0 right-0 w-28 h-28 bg-teal-500/15 blur-3xl rounded-full pointer-events-none" />
 
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-teal-500/20 text-teal-300 border border-teal-500/30 flex items-center justify-center shrink-0">
                 <Target size={20} />
               </div>
               <div className="min-w-0">
-                <h3 className="text-sm sm:text-base font-bold text-slate-100 truncate">Carry-Over Funds</h3>
-                <p className="text-[11px] text-slate-400 truncate">Unused monthly budget</p>
+                <h3 className="text-sm sm:text-base font-bold text-slate-100">Carry-Over Funds</h3>
+                <p className="text-[11px] text-slate-400">Unused monthly budget</p>
               </div>
             </div>
             {normalizedPreviousCarryOver > 0 && (
@@ -528,7 +528,7 @@ export default function SavingsGoalsPage({
           variants={containerVariants}
           initial="hidden"
           animate="show"
-          className="space-y-3 sm:space-y-0 sm:grid sm:gap-4 sm:grid-cols-2 lg:grid-cols-3"
+          className="space-y-3 sm:space-y-0 sm:grid sm:gap-4 sm:grid-cols-2 xl:grid-cols-3"
         >
           {goals.map((goal) => {
             const goalCurrency = currencyOf(goal);
@@ -686,7 +686,7 @@ export default function SavingsGoalsPage({
 
                     {/* Prominent Numbers & Remaining */}
                     <div className="space-y-1.5">
-                      <div className="flex justify-between items-baseline gap-2">
+                      <div className="flex flex-wrap justify-between items-baseline gap-x-2 gap-y-0.5">
                         <div className="min-w-0">
                           <span className="text-2xl font-black text-slate-100 tabular-nums">{formatCurrency(current, goalCurrency)}</span>
                           {target > 0 && (

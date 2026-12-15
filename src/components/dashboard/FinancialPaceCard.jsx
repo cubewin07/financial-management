@@ -83,7 +83,7 @@ export default function FinancialPaceCard({
         <div className="grid grid-cols-2 gap-2.5 sm:gap-3 mb-3.5 sm:mb-4">
           <div className="min-w-0 p-2.5 sm:p-3 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col justify-between">
             <span className="text-[10px] sm:text-[11px] font-semibold text-[var(--outline)] uppercase tracking-wider flex items-center gap-1">
-              <Calendar size={12} className="text-teal-400 shrink-0" /> <span className="truncate">Projected End</span>
+              <Calendar size={12} className="text-teal-400 shrink-0" /> <span className="leading-tight">Projected End</span>
             </span>
             <p
               className={`text-base sm:text-lg font-black mt-1 truncate tabular-nums ${
@@ -101,7 +101,7 @@ export default function FinancialPaceCard({
 
           <div className="min-w-0 p-2.5 sm:p-3 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col justify-between">
             <span className="text-[10px] sm:text-[11px] font-semibold text-[var(--outline)] uppercase tracking-wider flex items-center gap-1">
-              <Compass size={12} className="text-[var(--primary)] shrink-0" /> <span className="truncate">Budget Velocity</span>
+              <Compass size={12} className="text-[var(--primary)] shrink-0" /> <span className="leading-tight">Budget Velocity</span>
             </span>
             <p className="text-base sm:text-lg font-black text-white mt-1 tabular-nums">
               {hasBudget ? `${budgetSpentPercent}%` : '—'}{' '}

@@ -131,7 +131,7 @@ function SubscriptionsPage({
         <div className="glass-card p-3.5 sm:p-6 flex flex-col justify-between relative overflow-hidden rounded-2xl sm:rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.04] to-transparent min-w-0">
           <div className="hidden sm:block absolute top-0 right-0 w-36 h-36 bg-[var(--primary)] opacity-10 blur-3xl rounded-full pointer-events-none" />
           <div className="flex items-center justify-between gap-2">
-            <p className="text-[10px] sm:text-xs uppercase font-extrabold tracking-wider sm:tracking-widest text-slate-400 truncate">
+            <p className="text-[10px] sm:text-xs uppercase font-extrabold tracking-wider sm:tracking-widest text-slate-400 leading-tight">
               Monthly <span className="hidden sm:inline">obligation</span>
             </p>
             <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-[var(--primary)] border border-[color-mix(in_srgb,var(--primary)_20%,transparent)] shrink-0">
@@ -156,7 +156,7 @@ function SubscriptionsPage({
         <div className="glass-card p-3.5 sm:p-6 flex flex-col justify-between relative overflow-hidden rounded-2xl sm:rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.04] to-transparent min-w-0">
           <div className="hidden sm:block absolute bottom-0 right-0 w-36 h-36 bg-[var(--tertiary)] opacity-10 blur-3xl rounded-full pointer-events-none" />
           <div className="flex items-center justify-between gap-2">
-            <p className="text-[10px] sm:text-xs uppercase font-extrabold tracking-wider sm:tracking-widest text-slate-400 truncate">
+            <p className="text-[10px] sm:text-xs uppercase font-extrabold tracking-wider sm:tracking-widest text-slate-400 leading-tight">
               Budget impact
             </p>
             <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-[color-mix(in_srgb,var(--tertiary)_10%,transparent)] text-[var(--tertiary)] border border-[color-mix(in_srgb,var(--tertiary)_20%,transparent)] shrink-0">

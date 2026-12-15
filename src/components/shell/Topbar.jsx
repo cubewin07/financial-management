@@ -227,7 +227,7 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, bu
         >
           <span className="w-2 h-2 rounded-full bg-teal-400 animate-pulse" />
           <span className="font-semibold">{currentMonthName}</span>
-          <span className="hidden md:block w-14 h-1 rounded-full bg-white/10 overflow-hidden">
+          <span className="hidden md:block lg:hidden xl:block w-14 h-1 rounded-full bg-white/10 overflow-hidden">
             <motion.span
               className="block h-full rounded-full bg-gradient-to-r from-teal-400 to-[var(--primary)]"
               initial={{ width: 0 }}
@@ -244,7 +244,7 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, bu
         {nextBill && (
           <Link
             to="/subscriptions"
-            className={`hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs transition-colors hover:brightness-125 ${dueTone(nextBillDays)}`}
+            className={`hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs transition-colors hover:brightness-125 ${dueTone(nextBillDays)}`}
             title="Next upcoming bill"
           >
             <Calendar size={12} />
