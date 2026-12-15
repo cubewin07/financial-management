@@ -6,34 +6,34 @@ import useModalDialog from '../../hooks/useModalDialog';
 
 const VARIANT_CONFIGS = {
   danger: {
-    eyebrow: 'DESTRUCTIVE ACTION',
+    eyebrow: 'Permanent',
     eyebrowColor: 'text-rose-400',
     iconBadge: 'bg-rose-500/15 text-rose-400 border-rose-500/30',
     glowGradient: 'from-rose-500/20 via-rose-500/5 to-transparent',
     borderGlow: 'border-rose-500/30',
     borderAccent: 'border-l-rose-500/70',
     defaultIcon: Trash2,
-    confirmButton: 'bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 active:from-rose-700 active:to-red-700 text-white shadow-[0_4px_24px_rgba(244,63,94,0.4)] hover:shadow-[0_6px_28px_rgba(244,63,94,0.5)]',
+    confirmButton: 'bg-pink-600 hover:bg-pink-500 active:bg-pink-700 text-white shadow-[0_4px_14px_rgba(0,0,0,0.35)]',
   },
   warning: {
-    eyebrow: 'ATTENTION REQUIRED',
+    eyebrow: 'Check first',
     eyebrowColor: 'text-amber-400',
     iconBadge: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
     glowGradient: 'from-amber-500/20 via-amber-500/5 to-transparent',
     borderGlow: 'border-amber-500/30',
     borderAccent: 'border-l-amber-500/70',
     defaultIcon: AlertTriangle,
-    confirmButton: 'bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 active:from-amber-700 active:to-orange-700 text-white shadow-[0_4px_24px_rgba(245,158,11,0.4)] hover:shadow-[0_6px_28px_rgba(245,158,11,0.5)]',
+    confirmButton: 'bg-amber-600 hover:bg-amber-500 active:bg-amber-700 text-white shadow-[0_4px_14px_rgba(0,0,0,0.35)]',
   },
   info: {
-    eyebrow: 'ACTION REQUIRED',
+    eyebrow: 'Confirm',
     eyebrowColor: 'text-purple-400',
     iconBadge: 'bg-purple-500/15 text-purple-400 border-purple-500/30',
     glowGradient: 'from-purple-500/20 via-purple-500/5 to-transparent',
     borderGlow: 'border-purple-500/30',
     borderAccent: 'border-l-purple-500/70',
     defaultIcon: Info,
-    confirmButton: 'bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-500 hover:to-purple-600 active:from-purple-700 active:to-purple-800 text-white shadow-[0_4px_24px_rgba(214,166,71,0.4)] hover:shadow-[0_6px_28px_rgba(214,166,71,0.5)]',
+    confirmButton: 'bg-gradient-to-b from-[var(--primary)] to-purple-400 hover:brightness-110 active:brightness-95 text-[var(--on-primary)] shadow-[0_4px_14px_rgba(0,0,0,0.35)]',
   },
 };
 

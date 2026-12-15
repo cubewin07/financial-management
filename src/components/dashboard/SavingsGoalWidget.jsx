@@ -18,17 +18,6 @@ export default function SavingsGoalWidget({ goals = [], defaultCurrency }) {
     }
   };
 
-  const getGoalBarGradient = (priority) => {
-    switch (priority) {
-      case 'high':
-        return 'bg-gradient-to-r from-pink-500 to-rose-400';
-      case 'low':
-        return 'bg-gradient-to-r from-teal-400 to-cyan-400';
-      default:
-        return 'bg-gradient-to-r from-purple-400 to-purple-300';
-    }
-  };
-
   return (
     <motion.div
       layout
@@ -90,7 +79,7 @@ export default function SavingsGoalWidget({ goals = [], defaultCurrency }) {
                     </div>
                     <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
                       <div
-                        className={`h-full rounded-full transition-all duration-500 ${getGoalBarGradient(goal.priority)}`}
+                        className={`h-full rounded-full transition-all duration-500 bg-gradient-to-r from-purple-400 to-purple-300`}
                         style={{ width: `${percent > 0 ? Math.max(2, percent) : 0}%` }}
                       />
                     </div>
@@ -122,7 +111,7 @@ export default function SavingsGoalWidget({ goals = [], defaultCurrency }) {
 
                     <div className="h-2 rounded-full bg-white/10 overflow-hidden border border-white/5">
                       <div
-                        className={`h-full rounded-full transition-all duration-500 ${getGoalBarGradient(goal.priority)}`}
+                        className={`h-full rounded-full transition-all duration-500 bg-gradient-to-r from-purple-400 to-purple-300`}
                         style={{ width: `${percent > 0 ? Math.max(2, percent) : 0}%` }}
                       />
                     </div>
