@@ -1,21 +1,10 @@
-import { ShoppingBag, Coffee, Car, Film, Receipt, Heart, Book, CircleDollarSign, MessageCircle } from 'lucide-react';
+import { MessageCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { isValid, parseISO } from 'date-fns';
 import { formatCurrency, formatShortDate } from '../../utils/finance';
 import EmptyState from '../shell/EmptyState';
 import CardHeader from '../ui/CardHeader';
-
-const getIconForCategory = (category) => {
-  const normalized = category?.toLowerCase() || '';
-  if (normalized.includes('grocer') || normalized.includes('food')) return <Coffee size={18} />;
-  if (normalized.includes('transport') || normalized.includes('travel') || normalized.includes('car')) return <Car size={18} />;
-  if (normalized.includes('entertain')) return <Film size={18} />;
-  if (normalized.includes('shop')) return <ShoppingBag size={18} />;
-  if (normalized.includes('bill') || normalized.includes('utilit')) return <Receipt size={18} />;
-  if (normalized.includes('health')) return <Heart size={18} />;
-  if (normalized.includes('educat')) return <Book size={18} />;
-  return <CircleDollarSign size={18} />;
-};
+import CategoryIcon from '../ui/CategoryIcon';
 
 const safeFormatShortDate = (dateStr) => {
   if (!dateStr || typeof dateStr !== 'string') return '—';
@@ -60,7 +49,7 @@ export default function TransactionList({ expenses, maxItems = 3, onOpenComments
                 >
                   <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
                     <div className="w-9 h-9 rounded-xl bg-[rgba(208,188,255,0.12)] text-[var(--primary)] border border-[rgba(208,188,255,0.25)] flex items-center justify-center shrink-0 shadow-[0_0_12px_rgba(208,188,255,0.15)]">
-                      {getIconForCategory(expense.category)}
+                      <CategoryIcon category={expense.category} />
                     </div>
                     <div className="min-w-0 flex flex-col justify-center">
                       <div className="flex items-center gap-2 min-w-0">

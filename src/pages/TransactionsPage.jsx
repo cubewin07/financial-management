@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
+import { format, isToday, isValid, isYesterday, parseISO } from 'date-fns';
 import { Download, MessageCircle, Repeat, Search, SlidersHorizontal, X } from 'lucide-react';
 import PageHeader from '../components/shell/PageHeader';
 import EmptyState from '../components/shell/EmptyState';
+import CategoryIcon from '../components/ui/CategoryIcon';
 import { CustomDatePicker, CustomInput, CustomNumberInput, CustomSelect } from '../components/ui/forms';
 import {
   formatCurrency,
@@ -22,6 +24,27 @@ import {
 
 const PAGE_SIZE = 50;
 const EMPTY_FILTERS = { query: '', category: 'all', from: '', to: '', min: '', max: '' };
+const DATE_SORTS = new Set(['newest', 'oldest']);
+
+function formatDayLabel(dateKey) {
+  const parsed = parseISO(dateKey);
+  if (!isValid(parsed)) return 'No date';
+  if (isToday(parsed)) return 'Today';
+  if (isYesterday(parsed)) return 'Yesterday';
+  return format(parsed, parsed.getFullYear() === new Date().getFullYear() ? 'EEE, MMM d' : 'EEE, MMM d, yyyy');
+}
+
+// Consecutive runs of the same day, so date sorts read as a day-by-day history.
+function groupByDay(expenses, dayTotals) {
+  const groups = [];
+  for (const expense of expenses) {
+    const key = String(expense.date || '').slice(0, 10);
+    const last = groups[groups.length - 1];
+    if (last && last.key === key) last.items.push(expense);
+    else groups.push({ key, label: formatDayLabel(key), total: dayTotals.get(key) || 0, items: [expense] });
+  }
+  return groups;
+}
 
 export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD', commentCounts = {}, onOpenComments, headerActions }) {
   const [filters, setFilters] = useState(EMPTY_FILTERS);
@@ -35,6 +58,17 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
     [expenses, filters, sort],
   );
   const { count, total } = summarizeTransactions(results);
+  const groupedByDay = DATE_SORTS.has(sort);
+  const dayTotals = useMemo(() => {
+    const totals = new Map();
+    for (const expense of results) {
+      const key = String(expense.date || '').slice(0, 10);
+      totals.set(key, (totals.get(key) || 0) + (Number(expense.amount) || 0));
+    }
+    return totals;
+  }, [results]);
+  const visible = results.slice(0, visibleCount);
+  const groups = groupedByDay ? groupByDay(visible, dayTotals) : [{ key: 'all', items: visible }];
   const activeFilterCount = ['category', 'from', 'to', 'min', 'max'].filter(
     (key) => filters[key] && filters[key] !== 'all',
   ).length;
@@ -167,44 +201,61 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
           />
         </div>
       ) : (
-        <ul className="space-y-2">
-          {results.slice(0, visibleCount).map((expense) => {
-            const recurring = isRecurringExpense(expense);
-            const comments = commentCounts?.[expense.id] || 0;
-            const title = expense.note || expense.item || expense.category || 'Expense';
-            return (
-              <li key={expense.id}>
-                <button
-                  type="button"
-                  disabled={recurring || !onOpenComments}
-                  onClick={() => onOpenComments?.(expense)}
-                  className="card-row w-full min-h-[60px] px-3.5 sm:px-4 py-2.5 grid grid-cols-[1fr_auto] items-center gap-3 text-left disabled:cursor-default"
-                >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <p className="text-sm font-bold text-[var(--on-surface)] truncate">{title}</p>
-                      {recurring && <Repeat size={13} className="text-[var(--secondary)] shrink-0" aria-label="Subscription" />}
-                      {comments > 0 && (
-                        <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[var(--tertiary)] shrink-0">
-                          <MessageCircle size={12} /> {comments}
-                        </span>
-                      )}
-                    </div>
-                    <div className="mt-0.5 flex items-center gap-2 text-xs text-[var(--on-surface-variant)]">
-                      <span className="px-1.5 py-px rounded-md border text-[11px] font-semibold" style={getCategoryBadgeStyle(expense.category)}>
-                        {expense.category}
-                      </span>
-                      <span>{formatShortDate(expense.date)}</span>
-                    </div>
-                  </div>
-                  <span className="text-sm sm:text-base font-extrabold tabular-nums text-[var(--on-surface)]">
-                    {formatCurrency(expense.amount, defaultCurrency)}
+        <div className="space-y-5">
+          {groups.map((group) => (
+            <section key={group.key} aria-label={group.label}>
+              {group.label && (
+                <div className="flex items-baseline justify-between gap-3 px-1 mb-2">
+                  <h2 className="text-[11px] font-bold uppercase tracking-wider text-[var(--on-surface-variant)]">{group.label}</h2>
+                  <span className="text-xs font-semibold tabular-nums text-[var(--outline)]">
+                    {formatCurrency(group.total, defaultCurrency)}
                   </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+                </div>
+              )}
+              <ul className="space-y-2">
+                {group.items.map((expense) => {
+                  const recurring = isRecurringExpense(expense);
+                  const comments = commentCounts?.[expense.id] || 0;
+                  const title = expense.note || expense.item || expense.category || 'Expense';
+                  return (
+                    <li key={expense.id}>
+                      <button
+                        type="button"
+                        disabled={recurring || !onOpenComments}
+                        onClick={() => onOpenComments?.(expense)}
+                        className="card-row w-full min-h-[60px] px-3 sm:px-4 py-2.5 grid grid-cols-[auto_1fr_auto] items-center gap-3 text-left disabled:cursor-default"
+                      >
+                        <span className="w-9 h-9 rounded-xl bg-[rgba(208,188,255,0.12)] text-[var(--primary)] border border-[rgba(208,188,255,0.25)] flex items-center justify-center shrink-0">
+                          <CategoryIcon category={expense.category} size={17} />
+                        </span>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <p className="text-sm font-bold text-[var(--on-surface)] truncate">{title}</p>
+                            {recurring && <Repeat size={13} className="text-[var(--secondary)] shrink-0" aria-label="Subscription" />}
+                            {comments > 0 && (
+                              <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[var(--tertiary)] shrink-0">
+                                <MessageCircle size={12} /> {comments}
+                              </span>
+                            )}
+                          </div>
+                          <div className="mt-0.5 flex items-center gap-2 text-xs text-[var(--on-surface-variant)]">
+                            <span className="px-1.5 py-px rounded-md border text-[11px] font-semibold" style={getCategoryBadgeStyle(expense.category)}>
+                              {expense.category}
+                            </span>
+                            {!groupedByDay && <span>{formatShortDate(expense.date)}</span>}
+                          </div>
+                        </div>
+                        <span className="text-sm sm:text-base font-extrabold tabular-nums text-[var(--on-surface)]">
+                          {formatCurrency(expense.amount, defaultCurrency)}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
+        </div>
       )}
 
       {results.length > visibleCount && (
