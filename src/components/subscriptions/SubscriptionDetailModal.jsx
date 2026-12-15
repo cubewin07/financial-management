@@ -406,9 +406,10 @@ export default function SubscriptionDetailModal({
                 />
 
                 {editRemindEnabled && (
-                  <div className="flex items-center flex-wrap gap-2 pl-1 sm:pl-7 text-xs text-slate-300">
-                    <span>Remind</span>
-                    <div className="w-28">
+                  <>
+                  <div className="flex items-center gap-2 pl-1 sm:pl-7 text-xs text-slate-300">
+                    <span>Remind me</span>
+                    <div className="w-20">
                       <CustomNumberInput
                         prefix=""
                         aria-label="Reminder days prior"
@@ -423,8 +424,10 @@ export default function SubscriptionDetailModal({
                         showStepper={false}
                       />
                     </div>
-                    <span>days prior (0 = same day)</span>
+                    <span>days before</span>
                   </div>
+                  <p className="pl-1 sm:pl-7 -mt-1 text-[11px] text-slate-400">0 sends it on the billing day.</p>
+                  </>
                 )}
               </div>
 
