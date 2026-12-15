@@ -195,7 +195,7 @@ function DailyTrendChart({ actualTrend, projectedTrend, previousMonthTrend, defa
               <Line
                 type="monotone"
                 dataKey="Ideal Budget"
-                stroke="#34d399"
+                stroke="#86c6a7"
                 strokeWidth={1.5}
                 strokeDasharray="4 4"
                 opacity={0.8}
