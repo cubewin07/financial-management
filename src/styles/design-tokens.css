@@ -196,11 +196,15 @@
   color: var(--primary);
 }
 
+/* Page headlines are set like the heading of a ledger page: a sturdy text serif,
+   so the app's voice isn't carried by the same geometric sans as every dashboard. */
 .page-title {
-  font-size: clamp(1.625rem, 1.2rem + 1.6vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.08;
-  letter-spacing: -0.03em;
+  font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
+  font-optical-sizing: auto;
+  font-size: clamp(1.875rem, 1.35rem + 1.8vw, 2.875rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
   color: var(--on-surface);
   text-wrap: balance;
 }
