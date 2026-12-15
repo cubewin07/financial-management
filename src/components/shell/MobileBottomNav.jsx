@@ -14,6 +14,9 @@ import {
   X,
   Users,
   LogOut,
+  ListFilter,
+  FileText,
+  HandCoins,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabaseClient';
 import useModalDialog from '../../hooks/useModalDialog';
@@ -52,6 +55,9 @@ export default function MobileBottomNav({ onAddExpense, unreadFeedbackCount = 0,
   };
 
   const moreNavItems = [
+    { name: 'Transactions', path: '/transactions', icon: ListFilter, desc: 'Search & export history' },
+    { name: 'Month Report', path: '/report', icon: FileText, desc: 'Close out the month' },
+    { name: 'Split Expenses', path: '/splits', icon: HandCoins, desc: 'Shared costs & balances' },
     {
       name: 'Review Hub',
       path: '/review-hub',
