@@ -19,7 +19,7 @@ export default function TransactionList({ expenses, maxItems = 3, onOpenComments
       layout
       className="glass-card p-4 sm:p-6 flex flex-col justify-start relative h-full"
     >
-      <CardHeader title="Recent Transactions" eyebrow="Latest activity" linkTo="/breakdown" linkLabel="View Breakdown" className="shrink-0" />
+      <CardHeader title="Recent Transactions" eyebrow="Latest activity" linkTo="/transactions" linkLabel="View All" className="shrink-0" />
 
       {displayExpenses.length > 0 ? (
         <div className="space-y-2.5">
@@ -64,7 +64,7 @@ export default function TransactionList({ expenses, maxItems = 3, onOpenComments
                     </div>
                   </div>
                   <div className="text-right shrink-0 ml-3 sm:ml-4">
-                    <span className="text-label-md text-[var(--on-surface)] font-extrabold px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/5 inline-block tabular-nums">
+                    <span className="text-label-md text-[var(--on-surface)] font-extrabold inline-block tabular-nums">
                       {formattedAmount}
                     </span>
                     <p className="text-[11px] text-[var(--outline)] mt-0.5 font-medium">{safeFormatShortDate(expense.date)}</p>

@@ -128,7 +128,7 @@ export default function SubscriptionWidget({ subscriptions = [], defaultCurrency
                     </div>
                   </div>
                   <div className="text-right shrink-0 ml-3">
-                    <span className="text-label-md text-[var(--on-surface)] font-extrabold px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/5 inline-block tabular-nums">
+                    <span className="text-label-md text-[var(--on-surface)] font-extrabold inline-block tabular-nums">
                       {displayAmount}
                       <span className="text-[10px] font-medium text-[var(--outline)]">/{sub.frequency === 'weekly' ? 'wk' : 'mo'}</span>
                     </span>
