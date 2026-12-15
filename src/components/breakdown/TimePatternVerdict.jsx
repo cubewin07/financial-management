@@ -2,6 +2,8 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { Clock, Sparkles } from 'lucide-react';
 import { getDayOfWeekPattern, getWeekdayVsWeekendSplit, getWeekOverWeekBreakdown, formatCurrency } from '../../utils/finance';
 
+const FULL_DAY_NAMES = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
+
 export default function TimePatternVerdict({ expenses = [], defaultCurrency = 'NZD', range = null }) {
   const reduceMotion = useReducedMotion();
   const pattern = getDayOfWeekPattern(expenses);
@@ -25,7 +27,7 @@ export default function TimePatternVerdict({ expenses = [], defaultCurrency = 'N
   const weekendAvg = weekendDays > 0 ? split.weekendTotal / weekendDays : 0;
   const weekendMultiplier = weekdayAvg > 0 && weekendDays > 0 ? (weekendAvg / weekdayAvg).toFixed(1) : null;
 
-  let verdictMessage = `You spend most heavily on ${peakDay.day}s (${peakDay.percent}% of total spend, ${formatCurrency(peakDay.total, defaultCurrency)}).`;
+  let verdictMessage = `You spend most heavily on ${FULL_DAY_NAMES[peakDay.day] || peakDay.day}s (${peakDay.percent}% of total spend, ${formatCurrency(peakDay.total, defaultCurrency)}).`;
   let actionAdvice = weekendDays === 0
     ? `All recorded spending fell on weekdays (${formatCurrency(weekdayAvg, defaultCurrency)}/day).`
     : weekendMultiplier
