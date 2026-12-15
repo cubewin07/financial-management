@@ -189,7 +189,7 @@ export default function CommentDrawer({
                         key={comment.id}
                         className={`max-w-[88%] rounded-[22px] border px-4 py-3 ${isSelf ? 'ml-auto' : 'mr-auto'} ${
                           isReviewer
-                            ? 'border-[color-mix(in_srgb,var(--tertiary)_30%,transparent)] bg-[color-mix(in_srgb,var(--tertiary)_10%,transparent)] text-[var(--on-surface)]'
+                            ? 'border-[color-mix(in_srgb,var(--info)_30%,transparent)] bg-[color-mix(in_srgb,var(--info)_10%,transparent)] text-[var(--on-surface)]'
                             : 'border-[color-mix(in_srgb,var(--primary)_30%,transparent)] bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-[var(--on-surface)]'
                         }`}
                       >

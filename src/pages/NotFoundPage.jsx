@@ -249,7 +249,7 @@ function LostCompass({ angle, found, clicks, onClick, compassRef, controls, redu
         {/* pulsing halo */}
         <motion.span
           className="absolute inset-0 rounded-full"
-          style={{ background: found ? 'var(--tertiary)' : 'var(--primary)', opacity: reduce ? 0.14 : undefined }}
+          style={{ background: found ? 'var(--secondary)' : 'var(--primary)', opacity: reduce ? 0.14 : undefined }}
           animate={reduce ? undefined : { scale: [1, 1.35], opacity: [0.28, 0] }}
           transition={reduce ? undefined : { duration: 2.2, repeat: Infinity, ease: 'easeOut' }}
         />
@@ -308,7 +308,7 @@ function LostCompass({ angle, found, clicks, onClick, compassRef, controls, redu
           <svg viewBox="0 0 120 120" className="w-full h-full">
             <polygon
               points="60,16 67,60 53,60"
-              style={{ fill: found ? 'var(--tertiary)' : 'var(--primary)', transition: 'fill 0.3s' }}
+              style={{ fill: found ? 'var(--secondary)' : 'var(--primary)', transition: 'fill 0.3s' }}
             />
             <polygon points="60,104 67,60 53,60" fill="rgba(255,255,255,0.22)" />
             <circle cx="60" cy="60" r="4.5" fill="var(--on-surface)" />
@@ -325,7 +325,7 @@ function LostCompass({ angle, found, clicks, onClick, compassRef, controls, redu
             style={
               reduce
                 ? {
-                    backgroundColor: i < clicks ? 'var(--tertiary)' : 'rgba(255,255,255,0.15)',
+                    backgroundColor: i < clicks ? 'var(--secondary)' : 'rgba(255,255,255,0.15)',
                     transform: i < clicks ? 'scale(1.3)' : 'scale(1)',
                   }
                 : undefined
@@ -334,7 +334,7 @@ function LostCompass({ angle, found, clicks, onClick, compassRef, controls, redu
               reduce
                 ? undefined
                 : {
-                    backgroundColor: i < clicks ? 'var(--tertiary)' : 'rgba(255,255,255,0.15)',
+                    backgroundColor: i < clicks ? 'var(--secondary)' : 'rgba(255,255,255,0.15)',
                     scale: i < clicks ? 1.3 : 1,
                   }
             }
@@ -370,7 +370,7 @@ function GlitchDigit({ children, delay = 0, reduce }) {
           </motion.span>
           <motion.span
             aria-hidden="true"
-            className={`${ghost} text-[var(--tertiary)]`}
+            className={`${ghost} text-[var(--secondary)]`}
             animate={{ x: [0, 4, -3, 0], opacity: [0, 0.8, 0.8, 0] }}
             transition={{ duration: 0.28, repeat: Infinity, repeatDelay: 3.5 + delay * 4 }}
           >
@@ -511,7 +511,7 @@ export default function NotFoundPage() {
   const toneClass = {
     dim: 'text-slate-400',
     warn: 'text-[var(--secondary)]',
-    ok: 'text-[var(--tertiary)]',
+    ok: 'text-[var(--secondary)]',
   };
 
   const handleGoBack = () => {
@@ -659,7 +659,7 @@ export default function NotFoundPage() {
               <Link
                 key={s.route}
                 to={s.route}
-                className="min-h-[44px] sm:min-h-[36px] inline-flex items-center text-xs font-mono px-3 py-1.5 rounded-full border border-[color-mix(in_srgb,var(--tertiary)_40%,transparent)] text-[var(--tertiary)] bg-[color-mix(in_srgb,var(--tertiary)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--tertiary)_20%,transparent)] transition-colors"
+                className="min-h-[44px] sm:min-h-[36px] inline-flex items-center text-xs font-mono px-3 py-1.5 rounded-full border border-[color-mix(in_srgb,var(--secondary)_40%,transparent)] text-[var(--secondary)] bg-[color-mix(in_srgb,var(--secondary)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--secondary)_20%,transparent)] transition-colors"
               >
                 {s.route} · {Math.round(s.score * 100)}%
               </Link>

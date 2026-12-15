@@ -233,7 +233,7 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
                             <p className="text-sm font-bold text-[var(--on-surface)] truncate">{title}</p>
                             {recurring && <Repeat size={13} className="text-[var(--secondary)] shrink-0" aria-label="Subscription" />}
                             {comments > 0 && (
-                              <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[var(--tertiary)] shrink-0">
+                              <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[var(--info)] shrink-0">
                                 <MessageCircle size={12} /> {comments}
                               </span>
                             )}

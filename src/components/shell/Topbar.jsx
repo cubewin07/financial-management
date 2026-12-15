@@ -319,7 +319,7 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, bu
                         )}
                       </div>
                       {hasAlerts && (
-                        <span className="text-label-sm px-2 py-0.5 rounded-full bg-[color-mix(in_srgb,var(--tertiary)_20%,transparent)] text-[var(--tertiary)] font-bold">
+                        <span className="text-label-sm px-2 py-0.5 rounded-full bg-[color-mix(in_srgb,var(--info)_20%,transparent)] text-[var(--info)] font-bold">
                           {notificationCount} new
                         </span>
                       )}

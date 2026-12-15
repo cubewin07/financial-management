@@ -22,6 +22,9 @@
   
   --tertiary: #f2a38d;
   --tertiary-container: #d9694e;
+
+  /* Steel: neutral information (comment counts, reviewer notes, "new" badges) — not a warning. */
+  --info: #a9bde3;
   
   --error: #ef977c;
   --error-container: #6f2f23;

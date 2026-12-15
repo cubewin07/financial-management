@@ -31,9 +31,9 @@ export default function EmptyState({
       title: 'No Active Subscriptions',
       description: 'Track recurring monthly bills, software, and streaming services.',
       icon: CreditCard,
-      color: 'var(--tertiary)',
-      accentBg: 'rgba(242,163,141,0.12)',
-      borderColor: 'rgba(242,163,141,0.25)',
+      color: 'var(--info)',
+      accentBg: 'rgba(169,189,227,0.12)',
+      borderColor: 'rgba(169,189,227,0.25)',
     },
     default: {
       title: 'No Data Available',
