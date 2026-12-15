@@ -9,6 +9,7 @@ import {
   getSubscriptionBudgetShare,
   computeSkipPayload,
   getBillingAmount,
+  getServicePresentation,
 } from '../../utils/subscriptions';
 import { CustomInput, CustomNumberInput, CustomSelect, CustomCheckbox, CustomDatePicker } from '../ui/forms';
 import { FastForward, X } from 'lucide-react';
@@ -26,6 +27,9 @@ export default function SubscriptionDetailModal({
   const resolvedCurrency = defaultCurrency || 'NZD';
   const confirm = useConfirm();
   const { id, label, amount, frequency, start_date, active, currency, plan_tier, remind_days_before } = subscription;
+  const service = getServicePresentation(subscription);
+  const [logoFailed, setLogoFailed] = useState(false);
+  useEffect(() => setLogoFailed(false), [service.logoUrl]);
   const brandDomain = subscription.brand_domain ?? subscription.domain ?? '';
 
   const [isEditing, setIsEditing] = useState(false);
@@ -278,9 +282,22 @@ export default function SubscriptionDetailModal({
         >
           <div className="flex justify-between items-start gap-2">
             <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-              <div className="w-12 h-12 sm:w-[52px] sm:h-[52px] shrink-0 rounded-2xl flex items-center justify-center text-xl sm:text-2xl font-bold bg-purple-500/20 text-purple-300 border border-purple-400/30 shadow-[0_0_20px_rgba(168,85,247,0.25)]">
-                {label ? label.trim().charAt(0).toUpperCase() || '?' : '?'}
-              </div>
+              {service.logoUrl && !logoFailed ? (
+                <img
+                  src={service.logoUrl}
+                  alt={`${service.name} logo`}
+                  referrerPolicy="no-referrer"
+                  onError={() => setLogoFailed(true)}
+                  className="w-12 h-12 sm:w-[52px] sm:h-[52px] shrink-0 rounded-2xl object-cover border border-white/15 bg-slate-900"
+                />
+              ) : (
+                <div
+                  className="w-12 h-12 sm:w-[52px] sm:h-[52px] shrink-0 rounded-2xl flex items-center justify-center text-base sm:text-lg font-bold text-slate-950 border border-white/20"
+                  style={{ backgroundColor: service.color || 'var(--primary-container)' }}
+                >
+                  {service.initials || (label || '?').trim().substring(0, 2).toUpperCase() || '?'}
+                </div>
+              )}
               <div className="min-w-0">
                 <h2 id="subscription-detail-title" className="text-lg sm:text-xl font-bold text-slate-100 truncate">{label}</h2>
                 <p className="text-xs text-slate-400 capitalize mt-0.5 truncate">
@@ -515,7 +532,7 @@ export default function SubscriptionDetailModal({
                   type="button"
                   onClick={safeClose}
                   disabled={isSubmitting}
-                  className="btn-primary w-full min-h-[44px] py-3 rounded-xl"
+                  className="btn-secondary w-full min-h-[44px] py-3 rounded-xl"
                 >
                   Close
                 </button>
