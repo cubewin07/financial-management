@@ -203,11 +203,11 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, bu
             transition={{ duration: 0.18 }}
             className="flex items-center gap-3 min-w-0"
           >
-            <span className="hidden sm:flex w-9 h-9 shrink-0 rounded-xl items-center justify-center bg-gradient-to-tr from-[color-mix(in_srgb,var(--primary)_25%,transparent)] to-[color-mix(in_srgb,var(--tertiary)_10%,transparent)] border border-[color-mix(in_srgb,var(--primary)_30%,transparent)] text-[var(--primary)] shadow-[0_0_18px_rgba(208,188,255,0.18)]">
+            <span className="hidden sm:flex w-9 h-9 shrink-0 rounded-xl items-center justify-center bg-gradient-to-tr from-[color-mix(in_srgb,var(--primary)_25%,transparent)] to-[color-mix(in_srgb,var(--tertiary)_10%,transparent)] border border-[color-mix(in_srgb,var(--primary)_30%,transparent)] text-[var(--primary)]">
               <PageIcon size={18} />
             </span>
             <div className="min-w-0">
-              <h1 className="text-headline-md text-[var(--on-surface)] font-extrabold tracking-tight leading-tight truncate">
+              <h1 className="text-headline-md max-[359px]:!text-xl text-[var(--on-surface)] font-extrabold tracking-tight leading-tight truncate">
                 {page.title}
               </h1>
               <p className="hidden sm:block text-label-sm text-[var(--on-surface-variant)] truncate leading-tight">
@@ -225,9 +225,9 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, bu
           className="hidden sm:flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-white/[0.03] border border-white/10 text-xs text-slate-300"
           title={`${monthPct}% of ${currentMonthName} has passed`}
         >
-          <span className="w-2 h-2 rounded-full bg-teal-400 shadow-[0_0_8px_rgba(45,212,191,0.8)] animate-pulse" />
+          <span className="w-2 h-2 rounded-full bg-teal-400" />
           <span className="font-semibold">{currentMonthName}</span>
-          <span className="hidden md:block w-14 h-1 rounded-full bg-white/10 overflow-hidden">
+          <span className="hidden md:block lg:hidden xl:block w-14 h-1 rounded-full bg-white/10 overflow-hidden">
             <motion.span
               className="block h-full rounded-full bg-gradient-to-r from-teal-400 to-[var(--primary)]"
               initial={{ width: 0 }}
@@ -244,7 +244,7 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, bu
         {nextBill && (
           <Link
             to="/subscriptions"
-            className={`hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs transition-colors hover:brightness-125 ${dueTone(nextBillDays)}`}
+            className={`hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs transition-colors hover:brightness-125 ${dueTone(nextBillDays)}`}
             title="Next upcoming bill"
           >
             <Calendar size={12} />
@@ -269,21 +269,14 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, bu
               className="block"
               style={{ transformOrigin: '50% 10%' }}
               animate={hasAlerts && !reduce ? { rotate: [0, -14, 12, -8, 5, 0] } : { rotate: 0 }}
-              transition={{ duration: 0.8, repeat: Infinity, repeatDelay: 6 }}
+              transition={{ duration: 0.8 }}
             >
               <Bell size={20} />
             </motion.span>
 
             {hasAlerts && (
               <span className="absolute -top-0.5 -right-0.5 flex">
-                {!reduce && (
-                  <motion.span
-                    className="absolute inset-0 rounded-full bg-[var(--secondary-container)]"
-                    animate={{ scale: [1, 1.9], opacity: [0.6, 0] }}
-                    transition={{ duration: 1.8, repeat: Infinity, ease: 'easeOut' }}
-                  />
-                )}
-                <span className="relative min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--secondary-container)] text-slate-900 text-[10px] font-bold flex items-center justify-center shadow-[0_0_8px_rgba(0,238,252,0.8)]">
+                <span className="relative min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--secondary-container)] text-slate-900 text-[10px] font-bold flex items-center justify-center">
                   {notificationCount > 9 ? '9+' : notificationCount}
                 </span>
               </span>
@@ -326,7 +319,7 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, bu
                         )}
                       </div>
                       {hasAlerts && (
-                        <span className="text-label-sm px-2 py-0.5 rounded-full bg-[color-mix(in_srgb,var(--tertiary)_20%,transparent)] text-[var(--tertiary)] font-bold">
+                        <span className="text-label-sm px-2 py-0.5 rounded-full bg-[color-mix(in_srgb,var(--info)_20%,transparent)] text-[var(--info)] font-bold">
                           {notificationCount} new
                         </span>
                       )}
@@ -419,7 +412,7 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, bu
       {/* ---------- Month progress line along the bottom edge ---------- */}
       <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-white/[0.04] pointer-events-none" aria-hidden="true">
         <motion.div
-          className="relative h-full bg-gradient-to-r from-teal-400 via-[var(--primary)] to-[var(--tertiary)]"
+          className="relative h-full bg-[var(--primary)]"
           initial={{ width: 0 }}
           animate={{ width: `${monthPct}%` }}
           transition={{ duration: 1.2, ease: 'easeOut' }}

@@ -52,9 +52,9 @@ export default function ReceiptScanner({
           aria-live="polite"
           className={`w-full p-3 rounded-xl text-xs font-medium flex items-center justify-center gap-2 border transition-all ${
             isQueueError
-              ? 'bg-rose-950/60 text-rose-300 border-rose-500/40 shadow-[0_0_15px_rgba(244,63,94,0.2)]'
+              ? 'bg-rose-950/60 text-rose-300 border-rose-500/40'
               : queueSuccess
-              ? 'bg-emerald-950/50 text-emerald-300 border-emerald-500/40 shadow-[0_0_15px_rgba(16,185,129,0.2)]'
+              ? 'bg-emerald-950/50 text-emerald-300 border-emerald-500/40'
               : 'bg-indigo-950/40 text-indigo-300 border-indigo-500/30'
           }`}
         >
@@ -79,7 +79,7 @@ export default function ReceiptScanner({
             type="button"
             onClick={() => onScan && onScan(files)}
             disabled={count === 0 || isBusy}
-            className="w-full min-h-[44px] py-3 px-4 rounded-xl font-bold bg-gradient-to-r from-cyan-400 to-teal-400 hover:from-cyan-300 hover:to-teal-300 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 shadow-[0_0_20px_rgba(0,238,252,0.3)] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
+            className="w-full min-h-[44px] py-3 px-4 rounded-xl font-bold bg-gradient-to-r from-cyan-400 to-teal-400 hover:from-cyan-300 hover:to-teal-300 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
           >
             {isProcessing ? (
               <>

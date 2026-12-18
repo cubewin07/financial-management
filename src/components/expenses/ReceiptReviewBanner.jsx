@@ -168,7 +168,7 @@ export default function ReceiptReviewBanner({
                   type="button"
                   onClick={handleApproveAllClick}
                   disabled={isApproving}
-                  className="flex-1 sm:flex-initial min-h-[44px] sm:min-h-[36px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 active:scale-[0.98] text-white shadow-[0_0_18px_rgba(147,51,234,0.35)] transition-all disabled:opacity-50"
+                  className="flex-1 sm:flex-initial min-h-[44px] sm:min-h-[36px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-500 hover:to-purple-600 active:scale-[0.98] text-white transition-all disabled:opacity-50"
                 >
                   {isApproving ? (
                     <>

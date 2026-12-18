@@ -109,10 +109,10 @@ export default function AdviceSheet({
               stiffness: 350,
               duration: reduceMotion ? 0.05 : 0.25,
             }}
-            className="relative z-10 w-full max-w-lg mx-auto max-h-[85dvh] overflow-y-auto overscroll-contain rounded-t-3xl bg-[#161120] border-t border-white/10 shadow-[0_-12px_40px_rgba(0,0,0,0.8)] pb-[max(1.5rem,env(safe-area-inset-bottom))] focus:outline-none"
+            className="relative z-10 w-full max-w-lg mx-auto max-h-[85dvh] overflow-y-auto overscroll-contain rounded-t-3xl bg-[#121815] border-t border-white/10 shadow-[0_-12px_40px_rgba(0,0,0,0.8)] pb-[max(1.5rem,env(safe-area-inset-bottom))] focus:outline-none"
           >
             {/* Drag Handle & Close Bar */}
-            <div className="sticky top-0 z-10 flex items-center justify-between px-6 pt-6 pb-2.5 bg-[#161120]/95 backdrop-blur-md">
+            <div className="sticky top-0 z-10 flex items-center justify-between px-6 pt-6 pb-2.5 bg-[#121815]/95 backdrop-blur-md">
               <div className="w-12 h-1.5 rounded-full bg-white/20 mx-auto absolute left-1/2 -translate-x-1/2 top-2.5" aria-hidden="true" />
               <h2 id="advice-sheet-title" className="text-sm font-bold text-slate-100">
                 Leave Monthly Advice

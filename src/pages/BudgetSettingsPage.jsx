@@ -683,7 +683,7 @@ export default function BudgetSettingsPage({
               className={`h-full rounded-full transition-all duration-500 ${
                 isOverAllocated
                   ? 'bg-rose-500'
-                  : 'bg-gradient-to-r from-purple-400 to-teal-400'
+                  : 'bg-gradient-to-r from-purple-400 to-purple-300'
               }`}
               style={{ width: `${allocationBarWidth}%` }}
             />

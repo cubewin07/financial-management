@@ -52,7 +52,7 @@ export default function HubViewSwitch({
     <div
       role="tablist"
       aria-label="Review Hub views"
-      className="inline-flex items-center w-full sm:w-auto h-12 p-1 rounded-2xl bg-[#100d17]/80 border border-white/[0.06] backdrop-blur-md"
+      className="inline-flex items-center w-full sm:w-auto h-12 p-1 rounded-2xl bg-[#0e1311]/80 border border-white/[0.06] backdrop-blur-md"
     >
       {options.map((opt, index) => {
         const isSelected = activeView === opt.id;
@@ -96,7 +96,7 @@ export default function HubViewSwitch({
 
             {opt.showDot && (
               <span
-                className="relative z-10 w-2 h-2 rounded-full bg-amber-400 ring-2 ring-[#100d17] animate-pulse"
+                className="relative z-10 w-2 h-2 rounded-full bg-amber-400 ring-2 ring-[#0e1311] animate-pulse"
                 title="New feedback from reviewers"
               />
             )}

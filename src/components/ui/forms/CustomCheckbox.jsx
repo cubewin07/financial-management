@@ -25,8 +25,8 @@ export function CustomCheckbox({
         <motion.div
           animate={{
             scale: checked ? [0.85, 1.08, 1] : 1,
-            backgroundColor: checked ? 'rgba(168, 85, 247, 0.9)' : 'rgba(15, 23, 42, 0.6)',
-            borderColor: checked ? 'rgba(208, 188, 255, 0.8)' : 'rgba(255, 255, 255, 0.2)',
+            backgroundColor: checked ? 'rgba(214, 166, 71, 0.9)' : 'rgba(15, 23, 42, 0.6)',
+            borderColor: checked ? 'rgba(226, 189, 107, 0.8)' : 'rgba(255, 255, 255, 0.2)',
           }}
           transition={{ duration: 0.2 }}
           className="w-5 h-5 rounded-md border flex items-center justify-center shadow-inner transition-colors duration-200 peer-focus-visible:ring-2 peer-focus-visible:ring-purple-400/70 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-slate-950"

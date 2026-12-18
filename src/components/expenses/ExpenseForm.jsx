@@ -400,13 +400,13 @@ export default function ExpenseForm({ onSubmit, onCancel, userId = 'local-owner'
           onDrop={handleDropGlobal}
           className={`absolute inset-0 z-50 rounded-2xl backdrop-blur-md flex flex-col items-center justify-center text-center p-6 shadow-2xl transition-all duration-200 ${
             dragValidation === 'valid'
-              ? 'bg-cyan-950/90 border-2 border-dashed border-cyan-400/80 shadow-[0_0_30px_rgba(0,238,252,0.25)] cursor-copy'
+              ? 'bg-cyan-950/90 border-2 border-dashed border-cyan-400/80 cursor-copy'
               : 'bg-rose-950/90 border-2 border-dashed border-rose-500 cursor-not-allowed'
           }`}
         >
           {dragValidation === 'valid' ? (
             <div className="pointer-events-none flex flex-col items-center">
-              <div className="p-4 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 animate-bounce mb-3 shadow-[0_0_20px_rgba(0,238,252,0.35)]">
+              <div className="p-4 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 animate-bounce mb-3">
                 <UploadCloud className="w-9 h-9" />
               </div>
               <p className="text-lg font-bold text-slate-100">Drop receipt(s) anywhere to scan or queue</p>
@@ -414,7 +414,7 @@ export default function ExpenseForm({ onSubmit, onCancel, userId = 'local-owner'
             </div>
           ) : (
             <div className="pointer-events-none flex flex-col items-center">
-              <div className="p-4 rounded-full bg-rose-500/25 text-rose-300 animate-pulse mb-3 shadow-[0_0_20px_rgba(244,63,94,0.35)]">
+              <div className="p-4 rounded-full bg-rose-500/25 text-rose-300 animate-pulse mb-3">
                 <AlertCircle className="w-9 h-9" />
               </div>
               <p className="text-lg font-bold text-rose-100">Incompatible file type</p>
@@ -552,7 +552,7 @@ export default function ExpenseForm({ onSubmit, onCancel, userId = 'local-owner'
                   type="button"
                   onClick={onCancel}
                   disabled={isSubmitting || isSaving}
-                  className="min-h-[44px] px-5 py-3 rounded-xl font-medium bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 border border-white/10 hover:border-white/20 transition-all duration-200 text-sm cursor-pointer active:scale-[0.98] disabled:opacity-50"
+                  className="btn-secondary min-h-[44px] px-5 py-3 rounded-xl text-sm"
                 >
                   Cancel
                 </button>
@@ -560,7 +560,7 @@ export default function ExpenseForm({ onSubmit, onCancel, userId = 'local-owner'
               <button
                 type="submit"
                 disabled={isSubmitting || isSaving}
-                className="flex-1 min-h-[44px] py-3 px-6 rounded-xl font-bold bg-gradient-to-r from-cyan-400 via-teal-400 to-cyan-500 hover:from-cyan-300 hover:via-teal-300 hover:to-cyan-400 active:scale-[0.98] text-slate-950 shadow-[0_0_25px_rgba(0,238,252,0.35)] hover:shadow-[0_0_35px_rgba(0,238,252,0.5)] transition-all duration-200 flex items-center justify-center gap-2 text-sm cursor-pointer disabled:opacity-50"
+                className="btn-primary flex-1 min-h-[44px] py-3 px-6 rounded-xl text-sm"
               >
                 <Check className="w-4 h-4 stroke-[2.5]" />
                 <span>{isSaving ? 'Saving...' : 'Save Expense'}</span>

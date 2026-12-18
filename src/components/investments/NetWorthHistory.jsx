@@ -3,7 +3,7 @@ import { LineChart as LineChartIcon } from 'lucide-react';
 import { formatCompactCurrency, formatCurrency, formatMonthLabel } from '../../utils/finance';
 import { getNetWorthChange, getNetWorthSeries } from '../../utils/netWorth';
 
-const LINE = '#d0bcff';
+const LINE = '#e2bd6b';
 
 function NetWorthTooltip({ active, payload, currency }) {
   if (!active || !payload?.length) return null;

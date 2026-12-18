@@ -4,7 +4,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { MessageCircle, ArrowRight, Zap } from 'lucide-react';
 import { CustomTextarea } from '../ui/forms';
 import { displayName } from '../../utils/reviewInsights';
-import { isRecurringExpense } from '../../utils/finance';
+import { formatCurrency, formatShortDate, isRecurringExpense } from '../../utils/finance';
 import useModalDialog from '../../hooks/useModalDialog';
 
 function formatCommentTimestamp(value) {
@@ -24,6 +24,7 @@ export default function CommentDrawer({
   quickReplies = [],
   onNextExpense = null,
   hasNextExpense = false,
+  currency = 'NZD',
 }) {
   const reduceMotion = useReducedMotion();
   const [draft, setDraft] = useState('');
@@ -128,7 +129,7 @@ export default function CommentDrawer({
             role="dialog"
             aria-modal="true"
             aria-labelledby="comment-drawer-title"
-            className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col border-l border-[var(--outline-variant)] bg-[var(--surface-container-highest)] shadow-[0_24px_80px_rgba(0,0,0,0.8)] focus:outline-none"
+            className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col border-l border-[var(--outline-variant)] bg-[var(--surface-container-low)] shadow-[0_24px_80px_rgba(0,0,0,0.8)] focus:outline-none"
             initial={reduceMotion ? { opacity: 0 } : { x: '100%' }}
             animate={reduceMotion ? { opacity: 1 } : { x: 0 }}
             exit={reduceMotion ? { opacity: 0 } : { x: '100%' }}
@@ -147,7 +148,8 @@ export default function CommentDrawer({
                   </h3>
                   {expense ? (
                     <p className="mt-1 text-label-sm text-[var(--on-surface-variant)] truncate">
-                      {expense.category} • {expense.date}
+                      <span className="font-bold text-[var(--on-surface)] tabular-nums">{formatCurrency(expense.amount, currency)}</span>
+                      {' · '}{expense.category} · {formatShortDate(expense.date)}
                     </p>
                   ) : null}
                 </div>
@@ -187,7 +189,7 @@ export default function CommentDrawer({
                         key={comment.id}
                         className={`max-w-[88%] rounded-[22px] border px-4 py-3 ${isSelf ? 'ml-auto' : 'mr-auto'} ${
                           isReviewer
-                            ? 'border-[color-mix(in_srgb,var(--tertiary)_30%,transparent)] bg-[color-mix(in_srgb,var(--tertiary)_10%,transparent)] text-[var(--on-surface)]'
+                            ? 'border-[color-mix(in_srgb,var(--info)_30%,transparent)] bg-[color-mix(in_srgb,var(--info)_10%,transparent)] text-[var(--on-surface)]'
                             : 'border-[color-mix(in_srgb,var(--primary)_30%,transparent)] bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-[var(--on-surface)]'
                         }`}
                       >

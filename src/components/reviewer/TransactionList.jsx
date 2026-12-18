@@ -91,7 +91,7 @@ export default function TransactionList({
                 return (
                   <div
                     key={expense.id}
-                    className="min-h-[56px] px-3.5 py-2.5 rounded-2xl bg-[#100d17]/40 border border-white/[0.02] grid grid-cols-[36px_1fr_auto] gap-3 items-center opacity-80 cursor-default"
+                    className="min-h-[56px] px-3.5 py-2.5 rounded-2xl bg-[#0e1311]/40 border border-white/[0.02] grid grid-cols-[36px_1fr_auto] gap-3 items-center opacity-80 cursor-default"
                   >
                     {/* Category Icon Tile */}
                     <div

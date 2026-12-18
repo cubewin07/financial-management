@@ -237,8 +237,8 @@ export default function VerdictBlock({
                 <div
                   className={`h-full rounded-full transition-all duration-700 ${
                     isBurningAhead
-                      ? 'bg-gradient-to-r from-amber-500 to-rose-500 shadow-[0_0_10px_rgba(244,63,94,0.4)]'
-                      : 'bg-gradient-to-r from-emerald-500 to-teal-400 shadow-[0_0_10px_rgba(52,211,153,0.4)]'
+                      ? 'bg-gradient-to-r from-amber-500 to-rose-500'
+                      : 'bg-gradient-to-r from-emerald-500 to-teal-400'
                   }`}
                   style={{ width: `${budgetSpentPercent > 0 ? Math.min(100, Math.max(1.5, budgetSpentPercent)) : 0}%` }}
                 />
@@ -248,7 +248,7 @@ export default function VerdictBlock({
                   className="absolute -top-2 -bottom-2 flex flex-col items-center pointer-events-none z-10 -translate-x-1/2"
                   style={{ left: `${clampedMarkerLeft}%` }}
                 >
-                  <div className="w-1 h-full rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.9)]" />
+                  <div className="w-1 h-full rounded-full bg-white" />
                   {/* Floating marker chip */}
                   <span className="absolute -top-4 px-1.5 py-px rounded bg-slate-900 border border-white/30 text-[9px] font-black text-white whitespace-nowrap shadow-md">
                     Today

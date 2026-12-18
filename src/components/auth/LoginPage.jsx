@@ -2,7 +2,7 @@ import { useState, useRef } from 'react';
 import { supabase } from '../../lib/supabaseClient';
 import { analyzeSupabaseError } from '../../lib/connectionHealth';
 import { CustomInput } from '../ui/forms';
-import { Mail, Lock, LogIn, UserPlus, KeyRound, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { Mail, Lock, LogIn, UserPlus, KeyRound, AlertCircle, CheckCircle2, Wallet } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 
 /**
@@ -134,9 +134,8 @@ export default function LoginPage({ onDatabaseError }) {
 
   return (
     <div className="min-h-[100dvh] bg-slate-950 flex items-center justify-center p-4 relative overflow-x-hidden">
-      {/* Subtle, Sophisticated Slate Lighting (No AI Purple Gradients) */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-96 h-96 bg-slate-800/25 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-1/4 left-1/3 w-80 h-80 bg-slate-800/15 rounded-full blur-[120px] pointer-events-none" />
+      {/* Faint brass wash, same as the app background */}
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-96 h-96 bg-purple-300/[0.06] rounded-full blur-[140px] pointer-events-none" />
 
       <motion.div
         layout={!reduceMotion}
@@ -151,7 +150,10 @@ export default function LoginPage({ onDatabaseError }) {
       >
         {/* Brand Header */}
         <div className="text-center mb-6">
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-100 tracking-tight">
+          <div className="mx-auto mb-3 w-11 h-11 rounded-xl bg-gradient-to-b from-[var(--primary)] to-purple-400 flex items-center justify-center">
+            <Wallet size={22} className="text-[var(--on-primary)]" aria-hidden="true" />
+          </div>
+          <h1 className="page-title text-[2rem] sm:text-[2.375rem]">
             Luminous
           </h1>
           <div className="min-h-[22px] flex items-center justify-center mt-1">
@@ -165,10 +167,10 @@ export default function LoginPage({ onDatabaseError }) {
                 className="text-xs sm:text-sm text-slate-400"
               >
                 {authMode === 'signup'
-                  ? 'Create your account to track & share finances'
+                  ? 'Create an account to track and share your budget'
                   : authMode === 'reset'
                   ? 'Reset your account password'
-                  : 'Sign in to your financial management portal'}
+                  : 'Sign in to see where this month stands'}
               </motion.p>
             </AnimatePresence>
           </div>
@@ -361,12 +363,11 @@ export default function LoginPage({ onDatabaseError }) {
             )}
           </AnimatePresence>
 
-          {/* Crisp, High-End Contrast Action Button */}
           <motion.button
             whileTap={reduceMotion ? undefined : { scale: 0.985 }}
             type="submit"
             disabled={loading}
-            className="w-full min-h-[44px] py-3 mt-3 rounded-xl font-semibold bg-white hover:bg-slate-100 text-slate-900 transition-colors duration-150 shadow-sm disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer text-xs sm:text-sm"
+            className="btn-primary w-full min-h-[44px] py-3 mt-3 rounded-xl text-xs sm:text-sm"
           >
             <AnimatePresence mode="wait" initial={false}>
               <motion.span

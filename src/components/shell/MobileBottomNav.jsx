@@ -14,6 +14,9 @@ import {
   X,
   Users,
   LogOut,
+  ListFilter,
+  FileText,
+  HandCoins,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabaseClient';
 import useModalDialog from '../../hooks/useModalDialog';
@@ -52,6 +55,9 @@ export default function MobileBottomNav({ onAddExpense, unreadFeedbackCount = 0,
   };
 
   const moreNavItems = [
+    { name: 'Transactions', path: '/transactions', icon: ListFilter, desc: 'Search & export history' },
+    { name: 'Month Report', path: '/report', icon: FileText, desc: 'Close out the month' },
+    { name: 'Split Expenses', path: '/splits', icon: HandCoins, desc: 'Shared costs & balances' },
     {
       name: 'Review Hub',
       path: '/review-hub',
@@ -104,7 +110,7 @@ export default function MobileBottomNav({ onAddExpense, unreadFeedbackCount = 0,
             >
               <div className="flex items-center justify-between mb-4 pb-2 border-b border-white/10">
                 <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-[var(--primary)] shadow-[0_0_8px_var(--primary)]" />
+                  <div className="w-2 h-2 rounded-full bg-[var(--primary)]" />
                   <h3 className="text-base font-bold text-[var(--on-surface)]">More Features</h3>
                 </div>
                 <button
@@ -180,7 +186,7 @@ export default function MobileBottomNav({ onAddExpense, unreadFeedbackCount = 0,
                   {isActive && (
                     <motion.div
                       layoutId="mobile-indicator"
-                      className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-0.5 rounded-full bg-[var(--primary)] shadow-[0_0_8px_var(--primary)]"
+                      className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-0.5 rounded-full bg-[var(--primary)]"
                     />
                   )}
                 </div>
@@ -205,7 +211,7 @@ export default function MobileBottomNav({ onAddExpense, unreadFeedbackCount = 0,
                   {isActive && (
                     <motion.div
                       layoutId="mobile-indicator"
-                      className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-0.5 rounded-full bg-[var(--primary)] shadow-[0_0_8px_var(--primary)]"
+                      className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-0.5 rounded-full bg-[var(--primary)]"
                     />
                   )}
                 </div>
@@ -222,7 +228,7 @@ export default function MobileBottomNav({ onAddExpense, unreadFeedbackCount = 0,
                 setIsMoreOpen(false);
                 onAddExpense?.();
               }}
-              className="w-12 h-12 rounded-full bg-gradient-to-tr from-[var(--primary)] via-purple-500 to-[var(--secondary)] text-[var(--background)] flex items-center justify-center shadow-[0_4px_20px_rgba(208,188,255,0.45)] hover:scale-105 active:scale-95 transition-transform"
+              className="w-12 h-12 rounded-full bg-gradient-to-b from-[var(--primary)] to-purple-400 text-[var(--background)] flex items-center justify-center shadow-[0_4px_20px_rgba(226,189,107,0.45)] hover:scale-105 active:scale-95 transition-transform"
               aria-label="Add transaction"
             >
               <Plus size={24} strokeWidth={2.5} />
@@ -245,7 +251,7 @@ export default function MobileBottomNav({ onAddExpense, unreadFeedbackCount = 0,
                   {isActive && (
                     <motion.div
                       layoutId="mobile-indicator"
-                      className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-0.5 rounded-full bg-[var(--primary)] shadow-[0_0_8px_var(--primary)]"
+                      className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-0.5 rounded-full bg-[var(--primary)]"
                     />
                   )}
                 </div>
@@ -270,7 +276,7 @@ export default function MobileBottomNav({ onAddExpense, unreadFeedbackCount = 0,
                 <span className="absolute top-0.5 right-0.5 w-2 h-2 rounded-full bg-amber-400 ring-2 ring-[var(--surface-container-lowest)] animate-pulse" />
               )}
               {(isMoreActive || isMoreOpen) && (
-                <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-0.5 rounded-full bg-[var(--primary)] shadow-[0_0_8px_var(--primary)]" />
+                <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-0.5 rounded-full bg-[var(--primary)]" />
               )}
             </div>
             <span className="text-[10px] font-semibold mt-0.5">More</span>

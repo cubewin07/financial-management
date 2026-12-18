@@ -339,7 +339,7 @@ export default function InvestmentsPage({
                     </div>
                     <div className="w-full bg-white/10 rounded-full h-1 sm:h-1.5 mt-1.5 sm:mt-2 overflow-hidden">
                       <div
-                        className="bg-cyan-400 h-full rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(0,238,252,0.5)]"
+                        className="bg-cyan-400 h-full rounded-full transition-all duration-500"
                         style={{ width: `${liquidPercent}%` }}
                       />
                     </div>
@@ -365,7 +365,7 @@ export default function InvestmentsPage({
                     </div>
                     <div className="w-full bg-white/10 rounded-full h-1 sm:h-1.5 mt-1.5 sm:mt-2 overflow-hidden">
                       <div
-                        className="bg-pink-400 h-full rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(244,63,94,0.5)]"
+                        className="bg-pink-400 h-full rounded-full transition-all duration-500"
                         style={{ width: `${illiquidPercent}%` }}
                       />
                     </div>
@@ -440,8 +440,9 @@ export default function InvestmentsPage({
                               {getAssetIcon(asset.category)}
                             </div>
                             <div className="min-w-0">
-                              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-                                <p className="text-sm font-bold text-slate-100 truncate">{asset.name}</p>
+                              <p className="text-sm font-bold text-slate-100 truncate">{asset.name}</p>
+                              <div className="flex items-center gap-1.5 mt-0.5 min-w-0">
+                                <p className="text-xs text-slate-400 truncate capitalize">{asset.category}</p>
                                 <span
                                   className={`text-[10px] px-2 py-0.5 rounded-full font-semibold border shrink-0 ${
                                     asset.is_liquid
@@ -452,7 +453,6 @@ export default function InvestmentsPage({
                                   {asset.is_liquid ? 'Liquid' : 'Illiquid'}
                                 </span>
                               </div>
-                              <p className="text-xs text-slate-400 mt-0.5 truncate">{asset.category}</p>
                             </div>
                           </div>
 

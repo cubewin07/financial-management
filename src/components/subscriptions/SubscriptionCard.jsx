@@ -82,7 +82,7 @@ export default function SubscriptionCard({ subscription, onClick, onToggle, onUp
   return (
     <div className={`glass-card relative overflow-hidden group transition-all duration-300 rounded-2xl sm:rounded-3xl ${
       active 
-        ? 'hover:border-[color-mix(in_srgb,var(--primary)_40%,transparent)] hover:shadow-[0_0_30px_rgba(208,188,255,0.12)] bg-gradient-to-br from-white/[0.03] to-transparent' 
+        ? 'hover:border-[color-mix(in_srgb,var(--primary)_40%,transparent)] bg-gradient-to-br from-white/[0.03] to-transparent' 
         : 'opacity-60 border-white/5 bg-slate-950/40'
     }`}>
       {/* Background ambient glow (desktop only) */}
@@ -155,7 +155,7 @@ export default function SubscriptionCard({ subscription, onClick, onToggle, onUp
           >
             <span
               className={`relative inline-flex items-center h-[22px] rounded-full w-10 shrink-0 transition-colors ${
-                active ? 'bg-purple-600 shadow-[0_0_10px_rgba(168,85,247,0.4)]' : 'bg-slate-700/80 border border-white/10'
+                active ? 'bg-purple-600' : 'bg-slate-700/80 border border-white/10'
               }`}
             >
               <span
@@ -217,7 +217,7 @@ export default function SubscriptionCard({ subscription, onClick, onToggle, onUp
               )}
               <div className="min-w-0">
                 <h3 className="text-base font-bold text-slate-100 tracking-tight truncate group-hover:text-[var(--primary)] transition-colors">{name}</h3>
-                <p className="text-xs text-slate-400 font-medium truncate mt-0.5 capitalize">
+                <p className="text-xs text-slate-400 font-medium leading-tight mt-0.5 capitalize">
                   {plan_tier || `${frequency} plan`}
                 </p>
               </div>
@@ -231,7 +231,7 @@ export default function SubscriptionCard({ subscription, onClick, onToggle, onUp
                 disabled={isPending}
                 onClick={handleToggleClick}
                 className={`relative inline-flex items-center h-6 rounded-full w-11 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400/60 cursor-pointer disabled:opacity-50 ${
-                  active ? 'bg-purple-600 shadow-[0_0_12px_rgba(168,85,247,0.4)]' : 'bg-slate-700/80 border border-white/10'
+                  active ? 'bg-purple-600' : 'bg-slate-700/80 border border-white/10'
                 }`}
                 title={active ? 'Click to stop / disable subscription' : 'Click to activate subscription'}
                 aria-label={`Toggle active status for ${name}`}
@@ -250,7 +250,7 @@ export default function SubscriptionCard({ subscription, onClick, onToggle, onUp
             <div className="flex items-center gap-2 flex-wrap">
               {active ? (
                 <span className="text-[10px] uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-[color-mix(in_srgb,var(--primary)_15%,transparent)] text-[var(--primary)] font-extrabold border border-[color-mix(in_srgb,var(--primary)_30%,transparent)] flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary)] shadow-[0_0_5px_var(--primary)]" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary)]" />
                   Active
                 </span>
               ) : (
@@ -261,7 +261,7 @@ export default function SubscriptionCard({ subscription, onClick, onToggle, onUp
               )}
 
               {isAlert && active && alertText && (
-                <span className="text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/30 font-bold shadow-[0_0_10px_rgba(239,68,68,0.2)] animate-pulse">
+                <span className="text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/30 font-bold">
                   {alertText}
                 </span>
               )}

@@ -82,7 +82,7 @@ export default function SplitsPage({ splits = [], onAddSplit, onSettle, onRemove
         description="Only your share counts toward your budget. The rest stays as a balance until you settle up."
       />
 
-      <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr] items-start">
+      <div className="grid gap-5 xl:grid-cols-[1.3fr_1fr] items-start">
         <form onSubmit={handleSubmit} className="glass-card p-4 sm:p-6 space-y-4" aria-label="Add a shared expense">
           <CardHeader title="Add a shared expense" className="!mb-0" />
 

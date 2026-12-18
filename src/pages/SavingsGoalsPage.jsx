@@ -440,7 +440,7 @@ export default function SavingsGoalsPage({
             </div>
             <div className="h-2 rounded-full bg-slate-800 overflow-hidden border border-white/5">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-purple-500 to-teal-400 shadow-[0_0_12px_rgba(168,85,247,0.5)] transition-all duration-700"
+                className="h-full rounded-full bg-gradient-to-r from-purple-400 to-purple-300 transition-all duration-700"
                 style={{ width: `${Math.min(100, Math.max(0, fundedPercent))}%` }}
               />
             </div>
@@ -451,14 +451,14 @@ export default function SavingsGoalsPage({
         <div className="md:col-span-5 p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-white/15 bg-gradient-to-br from-teal-950/30 via-slate-900/80 to-slate-900/90 backdrop-blur-xl flex flex-col justify-between shadow-xl relative overflow-hidden space-y-3">
           <div className="absolute bottom-0 right-0 w-28 h-28 bg-teal-500/15 blur-3xl rounded-full pointer-events-none" />
 
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-teal-500/20 text-teal-300 border border-teal-500/30 flex items-center justify-center shrink-0">
                 <Target size={20} />
               </div>
               <div className="min-w-0">
-                <h3 className="text-sm sm:text-base font-bold text-slate-100 truncate">Carry-Over Funds</h3>
-                <p className="text-[11px] text-slate-400 truncate">Unused monthly budget</p>
+                <h3 className="text-sm sm:text-base font-bold text-slate-100">Carry-Over Funds</h3>
+                <p className="text-[11px] text-slate-400">Unused monthly budget</p>
               </div>
             </div>
             {normalizedPreviousCarryOver > 0 && (
@@ -479,7 +479,7 @@ export default function SavingsGoalsPage({
               <button
                 type="button"
                 onClick={handleOpenAllocateModal}
-                className="w-full min-h-[44px] py-2.5 px-3 rounded-xl font-bold bg-teal-600 hover:bg-teal-500 text-white shadow-[0_0_15px_rgba(45,212,191,0.3)] transition-all text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                className="w-full min-h-[44px] py-2.5 px-3 rounded-xl font-bold bg-teal-600 hover:bg-teal-500 text-white transition-all text-xs flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Target size={14} />
                 <span>Allocate {formatCurrency(remainingCarryOver)} Funds</span>
@@ -528,7 +528,7 @@ export default function SavingsGoalsPage({
           variants={containerVariants}
           initial="hidden"
           animate="show"
-          className="space-y-3 sm:space-y-0 sm:grid sm:gap-4 sm:grid-cols-2 lg:grid-cols-3"
+          className="space-y-3 sm:space-y-0 sm:grid sm:gap-4 sm:grid-cols-2 xl:grid-cols-3"
         >
           {goals.map((goal) => {
             const goalCurrency = currencyOf(goal);
@@ -635,7 +635,7 @@ export default function SavingsGoalsPage({
                   {/* Mini Progress Bar */}
                   <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-purple-500 to-teal-400 transition-all duration-500"
+                      className="h-full rounded-full bg-gradient-to-r from-purple-400 to-purple-300 transition-all duration-500"
                       style={{ width: `${clampedRenderPercent}%` }}
                     />
                   </div>
@@ -686,7 +686,7 @@ export default function SavingsGoalsPage({
 
                     {/* Prominent Numbers & Remaining */}
                     <div className="space-y-1.5">
-                      <div className="flex justify-between items-baseline gap-2">
+                      <div className="flex flex-wrap justify-between items-baseline gap-x-2 gap-y-0.5">
                         <div className="min-w-0">
                           <span className="text-2xl font-black text-slate-100 tabular-nums">{formatCurrency(current, goalCurrency)}</span>
                           {target > 0 && (
@@ -707,7 +707,7 @@ export default function SavingsGoalsPage({
                       {/* Progress Bar */}
                       <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-gradient-to-r from-purple-500 to-teal-400 shadow-[0_0_10px_rgba(168,85,247,0.4)] transition-all duration-700"
+                          className="h-full rounded-full bg-gradient-to-r from-purple-400 to-purple-300 transition-all duration-700"
                           style={{ width: `${clampedRenderPercent}%` }}
                         />
                       </div>
@@ -950,7 +950,7 @@ export default function SavingsGoalsPage({
                   </div>
                   <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-purple-500 to-teal-400 shadow-[0_0_10px_rgba(168,85,247,0.4)]"
+                      className="h-full rounded-full bg-gradient-to-r from-purple-400 to-purple-300"
                       style={{
                         width: `${getGoalProgress(goalForDeposit).clampedRenderPercent}%`,
                       }}
@@ -1159,7 +1159,7 @@ export default function SavingsGoalsPage({
                     <button
                       type="submit"
                       disabled={isAllocating}
-                      className="flex-1 min-h-[44px] py-3 rounded-xl font-semibold bg-teal-600 hover:bg-teal-500 text-white shadow-[0_0_20px_rgba(45,212,191,0.35)] transition-all text-sm cursor-pointer disabled:opacity-50"
+                      className="flex-1 min-h-[44px] py-3 rounded-xl font-semibold bg-teal-600 hover:bg-teal-500 text-white transition-all text-sm cursor-pointer disabled:opacity-50"
                     >
                       {isAllocating ? 'Allocating...' : 'Allocate Amount'}
                     </button>

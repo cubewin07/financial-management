@@ -59,10 +59,10 @@ export default function Sidebar({
     <div className="flex flex-col h-full w-[260px] bg-[var(--surface-container-lowest)] border-r border-[var(--outline-variant)]">
       {/* Brand */}
       <div className="h-16 flex items-center gap-3 px-6 shrink-0">
-        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[var(--primary)] to-[var(--secondary-container)] flex items-center justify-center shadow-[0_0_15px_rgba(208,188,255,0.3)]">
+        <div className="w-9 h-9 rounded-xl bg-gradient-to-b from-[var(--primary)] to-purple-400 flex items-center justify-center">
           <Wallet size={18} className="text-[var(--background)]" />
         </div>
-        <span className="text-headline-md text-transparent bg-clip-text bg-gradient-to-r from-[var(--primary)] to-[var(--tertiary)]">
+        <span className="text-headline-md text-[var(--on-surface)]">
           Luminous
         </span>
       </div>
@@ -102,7 +102,7 @@ export default function Sidebar({
                     className={({ isActive }) =>
                       `group/nav flex items-center gap-3 pl-4 pr-3 py-2.5 min-h-[44px] rounded-xl text-label-md transition-colors duration-200 relative overflow-hidden ${
                         isActive
-                          ? 'bg-[rgba(208,188,255,0.12)] text-[var(--on-surface)] font-semibold'
+                          ? 'bg-[rgba(226,189,107,0.12)] text-[var(--on-surface)] font-semibold'
                           : 'text-[var(--on-surface-variant)] hover:text-[var(--on-surface)] hover:bg-white/[0.04]'
                       }`
                     }
@@ -112,7 +112,7 @@ export default function Sidebar({
                         {isActive && (
                           <motion.div
                             layoutId={layoutId}
-                            className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-[var(--primary)] shadow-[0_0_12px_var(--primary)]"
+                            className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-[var(--primary)]"
                             transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                           />
                         )}

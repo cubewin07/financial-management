@@ -304,7 +304,7 @@ export default function CandidateReport({
           <button
             type="button"
             onClick={() => setAdviceSheetOpen(true)}
-            className={`lg:hidden inline-flex items-center gap-2 min-h-[44px] h-11 px-4 rounded-xl font-bold text-xs bg-cyan-400 text-slate-950 hover:bg-cyan-300 active:scale-95 shadow-[0_4px_16px_rgba(0,238,252,0.25)] transition-all cursor-pointer shrink-0 ${FOCUS}`}
+            className={`lg:hidden inline-flex items-center gap-2 min-h-[44px] h-11 px-4 rounded-xl font-bold text-xs bg-cyan-400 text-slate-950 hover:bg-cyan-300 active:scale-95 shadow-[0_4px_16px_rgba(95,174,140,0.25)] transition-all cursor-pointer shrink-0 ${FOCUS}`}
           >
             <MessageSquarePlus size={15} />
             <span>Advise</span>
@@ -511,6 +511,7 @@ export default function CandidateReport({
         comments={selectedExpense ? getExpenseComments(selectedExpense.id) : []}
         onSubmitComment={(body) => selectedExpense && addCommentToExpense(selectedExpense.id, body, 'reviewer')}
         role="reviewer"
+        currency={defaultCurrency}
         quickReplies={REVIEWER_QUICK_REPLIES}
         hasNextExpense={Boolean(nextExpense)}
         onNextExpense={() => setSelectedExpense(nextExpense)}

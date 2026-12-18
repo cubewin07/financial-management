@@ -1,21 +1,10 @@
-import { ShoppingBag, Coffee, Car, Film, Receipt, Heart, Book, CircleDollarSign, MessageCircle } from 'lucide-react';
+import { MessageCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { isValid, parseISO } from 'date-fns';
 import { formatCurrency, formatShortDate } from '../../utils/finance';
 import EmptyState from '../shell/EmptyState';
 import CardHeader from '../ui/CardHeader';
-
-const getIconForCategory = (category) => {
-  const normalized = category?.toLowerCase() || '';
-  if (normalized.includes('grocer') || normalized.includes('food')) return <Coffee size={18} />;
-  if (normalized.includes('transport') || normalized.includes('travel') || normalized.includes('car')) return <Car size={18} />;
-  if (normalized.includes('entertain')) return <Film size={18} />;
-  if (normalized.includes('shop')) return <ShoppingBag size={18} />;
-  if (normalized.includes('bill') || normalized.includes('utilit')) return <Receipt size={18} />;
-  if (normalized.includes('health')) return <Heart size={18} />;
-  if (normalized.includes('educat')) return <Book size={18} />;
-  return <CircleDollarSign size={18} />;
-};
+import CategoryIcon from '../ui/CategoryIcon';
 
 const safeFormatShortDate = (dateStr) => {
   if (!dateStr || typeof dateStr !== 'string') return '—';
@@ -30,7 +19,7 @@ export default function TransactionList({ expenses, maxItems = 3, onOpenComments
       layout
       className="glass-card p-4 sm:p-6 flex flex-col justify-start relative h-full"
     >
-      <CardHeader title="Recent Transactions" eyebrow="Latest activity" linkTo="/breakdown" linkLabel="View Breakdown" className="shrink-0" />
+      <CardHeader title="Recent Transactions" eyebrow="Latest activity" linkTo="/transactions" linkLabel="View All" className="shrink-0" />
 
       {displayExpenses.length > 0 ? (
         <div className="space-y-2.5">
@@ -59,14 +48,14 @@ export default function TransactionList({ expenses, maxItems = 3, onOpenComments
                   className="flex items-center justify-between p-3 sm:p-3.5 rounded-xl transition-all duration-200 bg-white/[0.02] border border-white/[0.06] hover:border-white/15 shadow-sm cursor-pointer hover:bg-white/[0.05] hover:scale-[1.005]"
                 >
                   <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
-                    <div className="w-9 h-9 rounded-xl bg-[rgba(208,188,255,0.12)] text-[var(--primary)] border border-[rgba(208,188,255,0.25)] flex items-center justify-center shrink-0 shadow-[0_0_12px_rgba(208,188,255,0.15)]">
-                      {getIconForCategory(expense.category)}
+                    <div className="w-9 h-9 rounded-xl bg-[rgba(226,189,107,0.12)] text-[var(--primary)] border border-[rgba(226,189,107,0.25)] flex items-center justify-center shrink-0">
+                      <CategoryIcon category={expense.category} />
                     </div>
                     <div className="min-w-0 flex flex-col justify-center">
                       <div className="flex items-center gap-2 min-w-0">
                         <p className="text-label-md text-white truncate font-bold">{title}</p>
                         {count > 0 && (
-                          <span className="badge-pill bg-[color-mix(in_srgb,var(--tertiary)_20%,transparent)] text-[var(--tertiary)] border border-[color-mix(in_srgb,var(--tertiary)_30%,transparent)] shrink-0">
+                          <span className="badge-pill bg-[color-mix(in_srgb,var(--info)_20%,transparent)] text-[var(--info)] border border-[color-mix(in_srgb,var(--info)_30%,transparent)] shrink-0">
                             <MessageCircle size={10} /> {count}
                           </span>
                         )}
@@ -75,7 +64,7 @@ export default function TransactionList({ expenses, maxItems = 3, onOpenComments
                     </div>
                   </div>
                   <div className="text-right shrink-0 ml-3 sm:ml-4">
-                    <span className="text-label-md text-[var(--on-surface)] font-extrabold px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/5 inline-block tabular-nums">
+                    <span className="text-label-md text-[var(--on-surface)] font-extrabold inline-block tabular-nums">
                       {formattedAmount}
                     </span>
                     <p className="text-[11px] text-[var(--outline)] mt-0.5 font-medium">{safeFormatShortDate(expense.date)}</p>

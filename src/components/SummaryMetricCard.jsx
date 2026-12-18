@@ -94,11 +94,11 @@ export default function SummaryMetricCard({
   // Color themes for each variant
   const themes = {
     cyan: {
-      border: 'hover:border-[#00eefc]/50 border-[#00eefc]/20',
-      glow: 'bg-[#00eefc]/15',
-      iconBg: 'bg-[#00eefc]/15 text-[#00eefc] border-[#00eefc]/30',
-      accentText: 'text-[#00eefc]',
-      featuredBg: 'bg-gradient-to-br from-[#00eefc]/10 via-slate-900/90 to-slate-900/95',
+      border: 'hover:border-[#5fae8c]/50 border-[#5fae8c]/20',
+      glow: 'bg-[#5fae8c]/15',
+      iconBg: 'bg-[#5fae8c]/15 text-[#5fae8c] border-[#5fae8c]/30',
+      accentText: 'text-[#5fae8c]',
+      featuredBg: 'bg-gradient-to-br from-[#5fae8c]/10 via-slate-900/90 to-slate-900/95',
     },
     emerald: {
       border: 'hover:border-emerald-400/50 border-emerald-500/20',

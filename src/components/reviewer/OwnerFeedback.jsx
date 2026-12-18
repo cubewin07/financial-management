@@ -83,7 +83,7 @@ export default function OwnerFeedback({
           </div>
 
           {/* Month Switcher */}
-          <div className="flex items-center gap-1 bg-[#100d17]/80 rounded-xl p-0.5 border border-white/[0.05] shrink-0">
+          <div className="flex items-center gap-1 bg-[#0e1311]/80 rounded-xl p-0.5 border border-white/[0.05] shrink-0">
             <button
               type="button"
               onClick={handlePrevMonth}
@@ -127,7 +127,7 @@ export default function OwnerFeedback({
               return (
                 <div
                   key={note.id}
-                  className="p-4 rounded-2xl bg-[#9f78ff]/10 border border-[#9f78ff]/25 space-y-2"
+                  className="p-4 rounded-2xl bg-[#b8893a]/10 border border-[#b8893a]/25 space-y-2"
                 >
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-bold text-purple-300">

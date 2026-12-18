@@ -11,11 +11,11 @@ export default function ErrorState({
       role="alert"
       initial={{ opacity: 0, scale: 0.96 }}
       animate={{ opacity: 1, scale: 1 }}
-      className="glass-card p-8 rounded-2xl flex flex-col items-center justify-center text-center max-w-md mx-auto w-full relative overflow-hidden my-4 border-[rgba(255,180,171,0.3)] shadow-[0_0_30px_rgba(255,180,171,0.15)]"
+      className="glass-card p-8 rounded-2xl flex flex-col items-center justify-center text-center max-w-md mx-auto w-full relative overflow-hidden my-4 border-[rgba(255,180,171,0.3)]"
     >
       <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--error)] opacity-10 blur-3xl rounded-full pointer-events-none" />
 
-      <div className="w-14 h-14 rounded-2xl bg-[rgba(255,180,171,0.15)] text-[var(--error)] flex items-center justify-center mb-4 border border-[rgba(255,180,171,0.3)] shadow-[0_0_15px_rgba(255,180,171,0.2)]">
+      <div className="w-14 h-14 rounded-2xl bg-[rgba(255,180,171,0.15)] text-[var(--error)] flex items-center justify-center mb-4 border border-[rgba(255,180,171,0.3)]">
         <AlertTriangle size={28} />
       </div>
 

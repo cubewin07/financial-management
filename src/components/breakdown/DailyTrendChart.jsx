@@ -107,7 +107,7 @@ function DailyTrendChart({ actualTrend, projectedTrend, previousMonthTrend, defa
 
         <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
           <div className="flex items-center gap-1.5">
-            <div className="w-3 h-1 rounded bg-[#00eefc]" />
+            <div className="w-3 h-1 rounded bg-[#5fae8c]" />
             <span className="text-slate-200">{periodLabel}</span>
           </div>
 
@@ -195,7 +195,7 @@ function DailyTrendChart({ actualTrend, projectedTrend, previousMonthTrend, defa
               <Line
                 type="monotone"
                 dataKey="Ideal Budget"
-                stroke="#34d399"
+                stroke="#86c6a7"
                 strokeWidth={1.5}
                 strokeDasharray="4 4"
                 opacity={0.8}
@@ -218,10 +218,10 @@ function DailyTrendChart({ actualTrend, projectedTrend, previousMonthTrend, defa
             <Line
               type="monotone"
               dataKey="Actual"
-              stroke="#00eefc"
+              stroke="#5fae8c"
               strokeWidth={3}
-              dot={showSinglePointDot ? { r: 4, fill: '#00eefc', strokeWidth: 0 } : false}
-              activeDot={{ r: 5, fill: '#00eefc' }}
+              dot={showSinglePointDot ? { r: 4, fill: '#5fae8c', strokeWidth: 0 } : false}
+              activeDot={{ r: 5, fill: '#5fae8c' }}
             />
             {showProjection && hasProjectionData && (
               <Line

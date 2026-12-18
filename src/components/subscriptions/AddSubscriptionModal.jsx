@@ -220,9 +220,10 @@ export default function AddSubscriptionModal({ onClose, onAdd, defaultCurrency =
               />
 
               {remindEnabled && (
-                <div className="flex items-center flex-wrap gap-2 pl-1 sm:pl-7 text-xs text-slate-300">
-                  <span>Remind</span>
-                  <div className="w-28">
+                <>
+                <div className="flex items-center gap-2 pl-1 sm:pl-7 text-xs text-slate-300">
+                  <span>Remind me</span>
+                  <div className="w-20">
                     <CustomNumberInput
                       prefix=""
                       aria-label="Reminder days prior"
@@ -237,8 +238,10 @@ export default function AddSubscriptionModal({ onClose, onAdd, defaultCurrency =
                       showStepper={false}
                     />
                   </div>
-                  <span>days prior (0 = same day)</span>
+                  <span>days before</span>
                 </div>
+                <p className="pl-1 sm:pl-7 -mt-1 text-[11px] text-slate-400">0 sends it on the billing day.</p>
+                </>
               )}
             </div>
 
@@ -256,16 +259,16 @@ export default function AddSubscriptionModal({ onClose, onAdd, defaultCurrency =
                 type="button"
                 onClick={onClose}
                 disabled={isSubmitting}
-                className="flex-1 min-h-[44px] py-3 rounded-xl font-semibold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 transition-colors cursor-pointer disabled:opacity-50"
+                className="btn-secondary min-h-[44px] px-5 py-3 rounded-xl"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="btn-primary flex-1 min-h-[44px] py-3 rounded-xl"
+                className="btn-primary flex-1 min-h-[44px] py-3 rounded-xl whitespace-nowrap"
               >
-                {isSubmitting ? 'Adding...' : 'Add Subscription'}
+                {isSubmitting ? 'Adding…' : 'Add subscription'}
               </button>
             </div>
           </form>

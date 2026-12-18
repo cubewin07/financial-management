@@ -117,16 +117,16 @@ export default function ReviewerManager({
   return (
     <div className={`${CARD} p-5 sm:p-7 space-y-5 ${className}`}>
       {/* Header */}
-      <div className="flex items-center justify-between gap-3 pb-1">
-        <div className="flex items-center gap-3 min-w-0">
+      <div className="flex items-start justify-between gap-3 pb-1">
+        <div className="flex items-start gap-3 min-w-0">
           <div className="w-10 h-10 rounded-2xl bg-cyan-500/10 border border-cyan-400/20 text-cyan-400 flex items-center justify-center shrink-0">
             <Users size={20} />
           </div>
           <div className="min-w-0">
-            <h2 className="text-base sm:text-lg font-bold text-slate-100 truncate">
+            <h2 className="text-base sm:text-lg font-bold text-slate-100 leading-snug">
               Who can review your budget
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5 truncate">
+            <p className="text-xs text-slate-400 mt-0.5">
               Grant trusted reviewers read-only access to your spending breakdown.
             </p>
           </div>
@@ -257,7 +257,7 @@ export default function ReviewerManager({
         </div>
 
         {myReviewers.length === 0 ? (
-          <div className="p-5 rounded-2xl bg-[#100d17]/50 border border-white/[0.02] text-center text-xs text-slate-400">
+          <div className="p-5 rounded-2xl bg-[#0e1311]/50 border border-white/[0.02] text-center text-xs text-slate-400">
             No reviewers added yet. Only you can view your financial reports.
           </div>
         ) : (

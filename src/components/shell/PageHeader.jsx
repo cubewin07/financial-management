@@ -8,7 +8,7 @@ export default function PageHeader({ eyebrow, title, description, actions, child
       <div className="min-w-0 space-y-1.5">
         {eyebrow ? (
           <p className="page-eyebrow">
-            <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary)] shadow-[0_0_8px_var(--primary)]" aria-hidden="true" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary)]" aria-hidden="true" />
             {eyebrow}
           </p>
         ) : null}

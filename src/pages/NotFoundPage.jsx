@@ -146,8 +146,8 @@ function StarField({ mouse, warpRef, reduce }) {
           mouse.current.y * h,
           180
         );
-        g.addColorStop(0, 'rgba(208,188,255,0.12)');
-        g.addColorStop(1, 'rgba(208,188,255,0)');
+        g.addColorStop(0, 'rgba(226,189,107,0.12)');
+        g.addColorStop(1, 'rgba(226,189,107,0)');
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, w, h);
       }
@@ -202,7 +202,7 @@ function StarField({ mouse, warpRef, reduce }) {
             continue;
           }
           const g = ctx.createLinearGradient(s.x - s.vx * 9, s.y - s.vy * 9, s.x, s.y);
-          g.addColorStop(0, 'rgba(208,188,255,0)');
+          g.addColorStop(0, 'rgba(226,189,107,0)');
           g.addColorStop(1, `rgba(245,240,255,${s.life})`);
           ctx.strokeStyle = g;
           ctx.lineWidth = 1.6;
@@ -249,7 +249,7 @@ function LostCompass({ angle, found, clicks, onClick, compassRef, controls, redu
         {/* pulsing halo */}
         <motion.span
           className="absolute inset-0 rounded-full"
-          style={{ background: found ? 'var(--tertiary)' : 'var(--primary)', opacity: reduce ? 0.14 : undefined }}
+          style={{ background: found ? 'var(--secondary)' : 'var(--primary)', opacity: reduce ? 0.14 : undefined }}
           animate={reduce ? undefined : { scale: [1, 1.35], opacity: [0.28, 0] }}
           transition={reduce ? undefined : { duration: 2.2, repeat: Infinity, ease: 'easeOut' }}
         />
@@ -265,7 +265,7 @@ function LostCompass({ angle, found, clicks, onClick, compassRef, controls, redu
               cx="60"
               cy="60"
               r="54"
-              fill="rgba(208,188,255,0.06)"
+              fill="rgba(226,189,107,0.06)"
               stroke="var(--primary)"
               strokeOpacity="0.55"
               strokeWidth="2"
@@ -300,7 +300,7 @@ function LostCompass({ angle, found, clicks, onClick, compassRef, controls, redu
           animate={reduce ? undefined : { rotate: -360 }}
           transition={reduce ? undefined : { duration: 9, repeat: Infinity, ease: 'linear' }}
         >
-          <span className="absolute top-0 left-1/2 w-1.5 h-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--secondary)] shadow-[0_0_10px_var(--secondary)]" />
+          <span className="absolute top-0 left-1/2 w-1.5 h-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--secondary)]" />
         </motion.div>
 
         {/* needle */}
@@ -308,7 +308,7 @@ function LostCompass({ angle, found, clicks, onClick, compassRef, controls, redu
           <svg viewBox="0 0 120 120" className="w-full h-full">
             <polygon
               points="60,16 67,60 53,60"
-              style={{ fill: found ? 'var(--tertiary)' : 'var(--primary)', transition: 'fill 0.3s' }}
+              style={{ fill: found ? 'var(--secondary)' : 'var(--primary)', transition: 'fill 0.3s' }}
             />
             <polygon points="60,104 67,60 53,60" fill="rgba(255,255,255,0.22)" />
             <circle cx="60" cy="60" r="4.5" fill="var(--on-surface)" />
@@ -325,7 +325,7 @@ function LostCompass({ angle, found, clicks, onClick, compassRef, controls, redu
             style={
               reduce
                 ? {
-                    backgroundColor: i < clicks ? 'var(--tertiary)' : 'rgba(255,255,255,0.15)',
+                    backgroundColor: i < clicks ? 'var(--secondary)' : 'rgba(255,255,255,0.15)',
                     transform: i < clicks ? 'scale(1.3)' : 'scale(1)',
                   }
                 : undefined
@@ -334,7 +334,7 @@ function LostCompass({ angle, found, clicks, onClick, compassRef, controls, redu
               reduce
                 ? undefined
                 : {
-                    backgroundColor: i < clicks ? 'var(--tertiary)' : 'rgba(255,255,255,0.15)',
+                    backgroundColor: i < clicks ? 'var(--secondary)' : 'rgba(255,255,255,0.15)',
                     scale: i < clicks ? 1.3 : 1,
                   }
             }
@@ -355,7 +355,7 @@ function GlitchDigit({ children, delay = 0, reduce }) {
       transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 160, damping: 14, delay }}
       className="relative inline-block text-7xl sm:text-8xl font-black font-mono leading-none"
     >
-      <span className="bg-gradient-to-b from-[var(--primary)] to-[var(--tertiary)] bg-clip-text text-transparent">
+      <span className="bg-gradient-to-b from-[var(--primary)] to-purple-400 bg-clip-text text-transparent">
         {children}
       </span>
       {!reduce && (
@@ -370,7 +370,7 @@ function GlitchDigit({ children, delay = 0, reduce }) {
           </motion.span>
           <motion.span
             aria-hidden="true"
-            className={`${ghost} text-[var(--tertiary)]`}
+            className={`${ghost} text-[var(--secondary)]`}
             animate={{ x: [0, 4, -3, 0], opacity: [0, 0.8, 0.8, 0] }}
             transition={{ duration: 0.28, repeat: Infinity, repeatDelay: 3.5 + delay * 4 }}
           >
@@ -511,7 +511,7 @@ export default function NotFoundPage() {
   const toneClass = {
     dim: 'text-slate-400',
     warn: 'text-[var(--secondary)]',
-    ok: 'text-[var(--tertiary)]',
+    ok: 'text-[var(--secondary)]',
   };
 
   const handleGoBack = () => {
@@ -659,7 +659,7 @@ export default function NotFoundPage() {
               <Link
                 key={s.route}
                 to={s.route}
-                className="min-h-[44px] sm:min-h-[36px] inline-flex items-center text-xs font-mono px-3 py-1.5 rounded-full border border-[color-mix(in_srgb,var(--tertiary)_40%,transparent)] text-[var(--tertiary)] bg-[color-mix(in_srgb,var(--tertiary)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--tertiary)_20%,transparent)] transition-colors"
+                className="min-h-[44px] sm:min-h-[36px] inline-flex items-center text-xs font-mono px-3 py-1.5 rounded-full border border-[color-mix(in_srgb,var(--secondary)_40%,transparent)] text-[var(--secondary)] bg-[color-mix(in_srgb,var(--secondary)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--secondary)_20%,transparent)] transition-colors"
               >
                 {s.route} · {Math.round(s.score * 100)}%
               </Link>
@@ -675,7 +675,7 @@ export default function NotFoundPage() {
             onPointerLeave={() => setFound(false)}
             onFocus={lockOnHome}
             onBlur={() => setFound(false)}
-            className="flex-1 min-h-[44px] py-3 px-4 rounded-xl bg-gradient-to-r from-[var(--primary)] to-[var(--tertiary)] text-[var(--on-primary)] text-label-md font-semibold flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(208,188,255,0.3)] hover:opacity-95 transition-opacity"
+            className="flex-1 min-h-[44px] py-3 px-4 rounded-xl bg-gradient-to-r from-[var(--primary)] to-purple-400 text-[var(--on-primary)] text-label-md font-semibold flex items-center justify-center gap-2 hover:opacity-95 transition-opacity"
           >
             <Home size={18} />
             <span>Dashboard</span>

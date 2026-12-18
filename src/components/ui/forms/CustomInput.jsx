@@ -37,12 +37,12 @@ export function CustomInput({
       )}
 
       <div
-        className={`flex items-center h-11 rounded-xl bg-slate-900/60 border transition-all duration-200 overflow-hidden focus-within:bg-slate-900/90 focus-within:border-cyan-400/50 focus-within:shadow-[0_0_15px_rgba(0,238,252,0.15)] focus-within:ring-2 focus-within:ring-cyan-400/20 ${
+        className={`group flex items-center h-11 rounded-xl bg-slate-900/60 border transition-all duration-200 overflow-hidden focus-within:bg-slate-900/90 focus-within:border-purple-300/50 focus-within:ring-2 focus-within:ring-purple-300/20 ${
           disabled ? 'opacity-50 cursor-not-allowed' : ''
         } ${error ? 'border-red-500/50' : 'border-white/10 hover:border-white/20'}`}
       >
         {Icon && (
-          <div className="pl-3.5 pr-2 text-cyan-400 flex-shrink-0 pointer-events-none">
+          <div className="pl-3.5 pr-2 text-slate-400 group-focus-within:text-purple-300 transition-colors flex-shrink-0 pointer-events-none">
             <Icon className="w-4 h-4" />
           </div>
         )}
@@ -77,7 +77,7 @@ export function CustomInput({
           <button
             type="button"
             onClick={() => setShowPassword((prev) => !prev)}
-            className="min-w-[44px] sm:min-w-[36px] h-[42px] mr-0.5 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-200 hover:bg-white/10 transition-colors cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400 shrink-0"
+            className="min-w-[44px] sm:min-w-[36px] h-[42px] mr-0.5 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-200 hover:bg-white/10 transition-colors cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-purple-300 shrink-0"
             aria-label={showPassword ? 'Hide password' : 'Show password'}
             aria-pressed={showPassword}
             title={showPassword ? 'Hide password' : 'Show password'}

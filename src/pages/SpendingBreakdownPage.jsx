@@ -209,9 +209,9 @@ function SpendingBreakdownPage({
   }, [effectiveBudget, summary.remaining, summary.totalSpent, recurring, expenseStats.maxTransaction]);
 
   const tabs = [
-    { id: 'overview', label: 'Overview & Categories', icon: LayoutGrid },
-    { id: 'time-patterns', label: 'Time & Day Patterns', icon: Clock },
-    { id: 'transactions', label: 'Top Expenses & Insights', icon: ListOrdered },
+    { id: 'overview', label: 'Overview & Categories', short: 'Overview', icon: LayoutGrid },
+    { id: 'time-patterns', label: 'Time & Day Patterns', short: 'Patterns', icon: Clock },
+    { id: 'transactions', label: 'Top Expenses & Insights', short: 'Top spend', icon: ListOrdered },
   ];
 
   const handleTabKeyDown = (event, index) => {
@@ -256,7 +256,7 @@ function SpendingBreakdownPage({
             Back
           </button>
           <p className="page-eyebrow">
-            <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary)] shadow-[0_0_8px_var(--primary)]" aria-hidden="true" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary)]" aria-hidden="true" />
             Spending breakdown
           </p>
           <h2 className="page-title mt-1.5">Where your money went</h2>
@@ -308,7 +308,7 @@ function SpendingBreakdownPage({
       {selectedCategory && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 p-3.5 rounded-2xl bg-purple-500/15 border border-purple-500/30 text-xs text-purple-200 animate-in fade-in shadow-md">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="w-2.5 h-2.5 rounded-full bg-purple-400 shadow-[0_0_8px_rgba(192,132,252,0.8)] shrink-0" />
+            <span className="w-2.5 h-2.5 rounded-full bg-purple-400 shrink-0" />
             <span className="min-w-0">
               <strong className="text-white font-bold">{selectedCategory}</strong> selected for Top Expenses ({expenses.filter((e) => (e.category || '').toLowerCase() === selectedCategory.toLowerCase()).length} transactions)
             </span>
@@ -473,7 +473,7 @@ function SpendingBreakdownPage({
 
       {/* Navigation View Tabs */}
       <div className="border-b border-white/10 pb-1">
-        <div role="tablist" aria-label="Spending breakdown views" className="flex items-center gap-2 overflow-x-auto hide-scrollbar">
+        <div role="tablist" aria-label="Spending breakdown views" className="grid grid-cols-3 gap-1.5 sm:flex sm:items-center sm:gap-2 sm:overflow-x-auto hide-scrollbar">
           {tabs.map((tab, idx) => {
             const Icon = tab.icon;
             const isSelected = activeTab === tab.id;
@@ -488,14 +488,15 @@ function SpendingBreakdownPage({
                 tabIndex={isSelected ? 0 : -1}
                 onClick={() => setActiveTab(tab.id)}
                 onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                className={`min-h-[44px] sm:min-h-0 px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition-all inline-flex items-center gap-2 shrink-0 cursor-pointer ${
+                className={`min-h-[44px] sm:min-h-0 px-2 sm:px-4 py-2 sm:py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition-all inline-flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 shrink-0 cursor-pointer ${
                   isSelected
                     ? 'bg-purple-500/25 text-purple-100 border border-purple-500/40 shadow-lg shadow-purple-500/15'
                     : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'
                 }`}
               >
                 <Icon size={16} />
-                <span>{tab.label}</span>
+                <span className="sm:hidden">{tab.short}</span>
+                <span className="hidden sm:inline">{tab.label}</span>
               </button>
             );
           })}
@@ -545,8 +546,8 @@ function SpendingBreakdownPage({
           </div>
 
           {/* Consolidated Category Analysis Table & Category Bar Chart Grid */}
-          <div className="grid gap-5 sm:gap-6 lg:grid-cols-12">
-            <div className="lg:col-span-7 min-w-0">
+          <div className="grid gap-5 sm:gap-6 xl:grid-cols-12">
+            <div className="xl:col-span-7 min-w-0">
               <CategoryAnalysisTable
                 expenses={expenses}
                 period={period}
@@ -561,7 +562,7 @@ function SpendingBreakdownPage({
               />
             </div>
 
-            <div className="lg:col-span-5 glass-card p-4 sm:p-6 flex flex-col justify-between min-w-0">
+            <div className="xl:col-span-5 glass-card p-4 sm:p-6 flex flex-col justify-between min-w-0">
               <div>
                 <h2 className="text-headline-md font-headline-md text-[var(--on-surface)] mb-1">
                   Category Spending Distribution
@@ -634,7 +635,7 @@ function SpendingBreakdownPage({
 
       {/* Sticky mobile jump chip when a category is selected far down the Overview tab */}
       {selectedCategory && activeTab !== 'transactions' && (
-        <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] inset-x-4 z-30 lg:hidden flex items-center justify-between gap-2 px-3.5 py-2 rounded-2xl bg-[#1f1730]/95 backdrop-blur-xl border border-purple-400/40 shadow-[0_12px_32px_rgba(0,0,0,0.6)] text-xs">
+        <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] inset-x-4 z-30 lg:hidden flex items-center justify-between gap-2 px-3.5 py-2 rounded-2xl bg-[#18201c]/95 backdrop-blur-xl border border-purple-400/40 shadow-[0_12px_32px_rgba(0,0,0,0.6)] text-xs">
           <span className="text-purple-100 font-semibold truncate">
             Filtered: <strong className="text-white">{selectedCategory}</strong>
           </span>

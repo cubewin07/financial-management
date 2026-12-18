@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { X } from 'lucide-react';
 import ExpenseForm from './expenses/ExpenseForm';
 import useModalDialog from '../hooks/useModalDialog';
 import useBodyScrollLock from '../hooks/useBodyScrollLock';
@@ -63,10 +64,10 @@ export default function AddExpenseModal({ open, onClose, onAddExpense, userId, o
                 type="button"
                 onClick={safeClose}
                 disabled={isBusy}
-                className="btn-secondary disabled:opacity-50 min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-xl text-label-md transition-all duration-300 flex items-center gap-1.5 hover:bg-[var(--surface-container-high)] shrink-0"
+                className="min-w-[44px] min-h-[44px] -mr-2 -mt-2 flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-100 hover:bg-white/10 transition-colors shrink-0 cursor-pointer disabled:opacity-50"
                 aria-label="Close modal"
               >
-                <span>Close</span>
+                <X className="w-5 h-5" />
               </button>
             </div>
             
