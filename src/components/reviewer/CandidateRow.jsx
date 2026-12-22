@@ -1,13 +1,11 @@
 import { Link } from 'react-router-dom';
-import { ChevronRight, ArrowUpRight } from 'lucide-react';
-import { useReducedMotion } from 'framer-motion';
+import { ChevronRight } from 'lucide-react';
 import { displayName } from '../../utils/reviewInsights';
 import { formatCurrency } from '../../utils/finance';
 import StatusChip from './StatusChip';
 import { STATUS, FOCUS, CARD } from './styles';
 
 export default function CandidateRow({ candidate, overview, loading = false, compact = false }) {
-  const reduceMotion = useReducedMotion();
   const ownerId = candidate.owner_user_id;
   const name = displayName(candidate.owner_email || candidate.email);
   const initial = name.charAt(0).toUpperCase() || 'U';
@@ -23,11 +21,11 @@ export default function CandidateRow({ candidate, overview, loading = false, com
   const newCount = overview?.newCount ?? 0;
 
   const newCountLabel = newCount > 0 ? (
-    <span className="text-cyan-300 font-semibold">
+    <span className="text-[var(--primary)] font-semibold">
       {newCount} new since you last looked
     </span>
   ) : (
-    <span>Up to date</span>
+    <span>Nothing new</span>
   );
 
   // Phones: dense row. Tablet and desktop: roomy card.
@@ -35,12 +33,12 @@ export default function CandidateRow({ candidate, overview, loading = false, com
     return (
     <Link
       to={`/review-hub/${ownerId}`}
-      className={`group block w-full min-h-[72px] px-4 py-3 bg-[#0e1311]/50 active:bg-[#151b18] border-b border-white/[0.04] last:border-b-0 transition-colors ${FOCUS}`}
+      className={`group block w-full min-h-[72px] px-4 py-3 active:bg-white/[0.04] transition-colors ${FOCUS}`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-1 basis-40 items-center gap-3 min-w-0">
           {/* Avatar 40px */}
-          <div className="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-400/20 text-cyan-300 flex items-center justify-center font-bold text-sm shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-400/20 text-purple-300 flex items-center justify-center font-bold text-sm shrink-0">
             {initial}
           </div>
 
@@ -68,15 +66,15 @@ export default function CandidateRow({ candidate, overview, loading = false, com
           </div>
         ) : status === 'unavailable' ? (
           <div className="flex items-center justify-between text-xs text-rose-300 py-1">
-            <span>{overview ? 'Failed to load summary' : 'Summary not loaded'}</span>
-            <span className="text-[11px] text-slate-400">Open report →</span>
+            <span>{overview ? 'Couldn’t load the summary' : 'No summary yet'}</span>
+            <span className="text-[11px] text-slate-400">Open the report</span>
           </div>
         ) : (
           <>
             <div className="flex flex-wrap items-center justify-between gap-x-2 text-xs tabular-nums text-slate-300">
               <span>
                 <strong className="text-white font-bold">{formatCurrency(spent, currency)}</strong>
-                {hasBudget && <span> / {formatCurrency(budget, currency)} · {rawPct}%</span>}
+                {hasBudget && <span> of {formatCurrency(budget, currency)}</span>}
               </span>
               <span className="text-[11px] font-medium text-slate-400">
                 {newCountLabel}
@@ -98,22 +96,20 @@ export default function CandidateRow({ candidate, overview, loading = false, com
   );
 }
 
-return (
+  return (
     <Link
       to={`/review-hub/${ownerId}`}
-      className={`group flex flex-col justify-between ${CARD} p-5 hover:border-cyan-400/30 transition-all ${
-        reduceMotion ? '' : 'hover:-translate-y-0.5'
-      } ${FOCUS}`}
+      className={`group flex flex-col justify-between ${CARD} p-5 hover:border-white/20 transition-colors ${FOCUS}`}
     >
       <div className="space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-400/20 text-cyan-300 flex items-center justify-center font-bold text-sm shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-400/20 text-purple-300 flex items-center justify-center font-bold text-sm shrink-0">
               {initial}
             </div>
             <div className="min-w-0">
-              <h3 className="text-sm font-bold text-white truncate">{name}</h3>
-              <p className="text-[11px] text-slate-400 truncate mt-0.5">
+              <h3 className="text-base font-bold text-white break-words">{name}</h3>
+              <p className="text-xs text-slate-400 truncate mt-0.5">
                 {candidate.owner_email || 'Shared budget'}
               </p>
             </div>
@@ -134,17 +130,17 @@ return (
           </div>
         ) : status === 'unavailable' ? (
           <div className="py-2 text-xs text-rose-300">
-            {overview ? 'Failed to load summary.' : 'Summary not loaded.'} Open the full report below.
+            {overview ? 'Couldn’t load the summary.' : 'No summary yet.'} The full report still opens.
           </div>
         ) : (
           <div className="space-y-2">
             <div className="flex items-baseline justify-between">
-              <span className="text-xl font-bold tabular-nums text-white">
+              <span className="text-2xl font-bold tracking-tight tabular-nums text-white">
                 {formatCurrency(spent, currency)}
               </span>
               {hasBudget && (
                 <span className="text-xs text-slate-400 tabular-nums">
-                  of {formatCurrency(budget, currency)} ({rawPct}%)
+                  of {formatCurrency(budget, currency)}, {rawPct}%
                 </span>
               )}
             </div>
@@ -167,9 +163,9 @@ return (
           {newCountLabel}
         </span>
 
-        <span className="text-cyan-400 font-semibold inline-flex items-center gap-1 group">
+        <span className="text-purple-400 font-semibold inline-flex items-center gap-0.5">
           <span>Open report</span>
-          <ArrowUpRight size={13} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          <ChevronRight size={14} aria-hidden="true" />
         </span>
       </div>
     </Link>

@@ -32,7 +32,7 @@ export default function ReviewerHubPage({
   );
 
   if (accessLoading) {
-    return <LoadingState message="Verifying access…" />;
+    return <LoadingState message="Checking access…" />;
   }
 
   // 1. Candidate Report View (/review-hub/:candidateId)
@@ -43,7 +43,7 @@ export default function ReviewerHubPage({
           <div className={`${CARD} p-8 text-center space-y-4`}>
             <Users size={32} className="mx-auto text-rose-400" />
             <h2 className="text-lg font-bold text-white">Budget not found</h2>
-            <p className="text-xs text-slate-400">This budget isn't shared with you (anymore).</p>
+            <p className="text-sm text-slate-400">It isn't shared with you any more.</p>
             <Link
               to="/review-hub?view=reviewing"
               className="btn-secondary inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl text-xs"

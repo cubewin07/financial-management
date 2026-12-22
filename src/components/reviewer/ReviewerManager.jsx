@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Users,
   Eye,
   EyeOff,
   UserPlus,
@@ -14,7 +13,7 @@ import {
 import { CustomInput } from '../ui/forms';
 import { useConfirm } from '../../context/ConfirmationContext';
 import { displayName } from '../../utils/reviewInsights';
-import { CARD, ROW, FOCUS } from './styles';
+import { CARD, FOCUS } from './styles';
 
 export default function ReviewerManager({
   myReviewers = [],
@@ -68,14 +67,14 @@ export default function ReviewerManager({
     try {
       const res = await onAddReviewer(cleanEmail);
       if (res?.success) {
-        setReviewerSuccess(res.message || 'Reviewer added successfully!');
+        setReviewerSuccess(res.message || 'Reviewer added.');
         setReviewerEmail('');
         scheduleClearSuccess(4000);
       } else {
-        setReviewerError(res?.message || 'Failed to add reviewer.');
+        setReviewerError(res?.message || 'They weren’t added. Try again.');
       }
     } catch (err) {
-      setReviewerError(err?.message || 'Error adding reviewer.');
+      setReviewerError(err?.message || 'They weren’t added. Try again.');
     } finally {
       setIsAddingReviewer(false);
     }
@@ -86,10 +85,10 @@ export default function ReviewerManager({
     removingIdRef.current = memberUserId;
     try {
       const isConfirmed = await confirm({
-        title: 'Revoke Reviewer Access',
-        message: `Are you sure you want to remove ${email} as a reviewer? They will no longer be able to view your financial reports.`,
-        description: 'You can re-invite them at any time.',
-        confirmText: 'Revoke Access',
+        title: 'Remove this reviewer?',
+        message: `${email} will no longer see your spending or leave comments.`,
+        description: 'You can invite them again at any time.',
+        confirmText: 'Remove reviewer',
         cancelText: 'Cancel',
         variant: 'danger',
       });
@@ -100,14 +99,14 @@ export default function ReviewerManager({
         setReviewerSuccess('');
         const res = await onRemoveReviewer(memberUserId);
         if (res && !res.success) {
-          setReviewerError(res.message || 'Failed to remove reviewer.');
+          setReviewerError(res.message || 'They weren’t removed. Try again.');
         } else {
-          setReviewerSuccess('Reviewer access revoked.');
+          setReviewerSuccess('Reviewer removed.');
           scheduleClearSuccess(3000);
         }
       }
     } catch (err) {
-      setReviewerError(err?.message || 'Error revoking access.');
+      setReviewerError(err?.message || 'They weren’t removed. Try again.');
     } finally {
       removingIdRef.current = null;
       setRemovingId(null);
@@ -119,15 +118,12 @@ export default function ReviewerManager({
       {/* Header */}
       <div className="flex items-start justify-between gap-3 pb-1">
         <div className="flex items-start gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-2xl bg-cyan-500/10 border border-cyan-400/20 text-cyan-400 flex items-center justify-center shrink-0">
-            <Users size={20} />
-          </div>
           <div className="min-w-0">
-            <h2 className="text-base sm:text-lg font-bold text-slate-100 leading-snug">
+            <h2 className="card-title">
               Who can review your budget
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Grant trusted reviewers read-only access to your spending breakdown.
+            <p className="card-eyebrow mt-0.5">
+              They can read your spending and leave comments, but not change anything
             </p>
           </div>
         </div>
@@ -135,7 +131,7 @@ export default function ReviewerManager({
         <button
           type="button"
           onClick={() => setShowInviteForm((prev) => !prev)}
-          className={`inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/15 text-white border border-white/10 transition-colors shrink-0 cursor-pointer ${FOCUS}`}
+          className={`btn-secondary min-h-[44px] sm:min-h-[36px] px-3.5 rounded-xl text-xs shrink-0`}
         >
           <Plus size={14} className={showInviteForm ? 'rotate-45 transition-transform' : 'transition-transform'} />
           <span>{showInviteForm ? 'Close' : 'Invite'}</span>
@@ -143,11 +139,11 @@ export default function ReviewerManager({
       </div>
 
       {/* Collapsible Privacy Details */}
-      <details className="group rounded-2xl bg-black/30 border border-white/[0.04] p-3 text-xs transition-all">
+      <details className="group rounded-2xl bg-white/[0.03] px-3.5 py-2 text-sm">
         <summary className="min-h-[44px] sm:min-h-0 flex items-center justify-between cursor-pointer font-bold text-slate-300 select-none py-0.5">
           <span className="flex items-center gap-1.5 text-slate-400 group-hover:text-slate-200">
-            <Eye size={14} className="text-cyan-400" />
-            <span>Privacy breakdown: What reviewers see</span>
+            <Eye size={14} className="text-purple-400" />
+            <span>What reviewers can see</span>
           </span>
           <ChevronDown size={14} className="text-slate-400 group-open:rotate-180 transition-transform" />
         </summary>
@@ -156,20 +152,20 @@ export default function ReviewerManager({
           <div className="space-y-1">
             <div className="flex items-center gap-1.5 font-bold text-emerald-400">
               <Eye size={13} />
-              <span>Reviewers can see:</span>
+              <span>They can see</span>
             </div>
-            <p className="text-[11px] text-slate-400 leading-relaxed">
-              Spending by category · Individual transactions · Your monthly budget amount
+            <p className="text-sm text-slate-300 leading-relaxed">
+              Spending by category, individual transactions and your monthly budget
             </p>
           </div>
 
           <div className="space-y-1">
             <div className="flex items-center gap-1.5 font-bold text-slate-400">
               <EyeOff size={13} />
-              <span>Reviewers never see:</span>
+              <span>They never see</span>
             </div>
-            <p className="text-[11px] text-slate-400 leading-relaxed">
-              Bank accounts · Investments · Savings goals · Income · Receipts
+            <p className="text-sm text-slate-300 leading-relaxed">
+              Bank accounts, investments, savings goals, income and receipts
             </p>
           </div>
         </div>
@@ -187,7 +183,7 @@ export default function ReviewerManager({
             className="space-y-3 overflow-hidden pt-1 px-1 -mx-1 pb-1 -mb-1"
           >
             <label htmlFor="reviewer-invite-email" className="block text-xs font-semibold text-slate-300">
-              Invite by Email
+              Their email
             </label>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
@@ -195,7 +191,7 @@ export default function ReviewerManager({
                 <CustomInput
                   id="reviewer-invite-email"
                   type="email"
-                  placeholder="e.g. dad@example.com"
+                  placeholder="dad@example.com"
                   value={reviewerEmail}
                   onChange={(e) => {
                     setReviewerEmail(e.target.value);
@@ -208,10 +204,10 @@ export default function ReviewerManager({
               <button
                 type="submit"
                 disabled={isAddingReviewer || !reviewerEmail.trim()}
-                className={`h-11 px-5 rounded-xl font-bold bg-white hover:bg-slate-100 active:scale-[0.99] disabled:opacity-40 text-slate-900 shadow-sm transition-all text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer shrink-0 ${FOCUS}`}
+                className={`btn-primary h-11 px-5 rounded-xl text-sm shrink-0`}
               >
                 <UserPlus size={16} />
-                <span>{isAddingReviewer ? 'Adding...' : 'Add reviewer'}</span>
+                <span>{isAddingReviewer ? 'Adding…' : 'Add reviewer'}</span>
               </button>
             </div>
           </motion.form>
@@ -249,19 +245,12 @@ export default function ReviewerManager({
 
       {/* Reviewers List */}
       <div className="space-y-3 pt-1">
-        <div className="flex items-center justify-between text-xs font-bold  text-slate-400">
-          <span>Active Reviewers</span>
-          <span className="text-slate-400 font-medium normal-case">
-            {myReviewers.length} {myReviewers.length === 1 ? 'person' : 'people'}
-          </span>
-        </div>
-
         {myReviewers.length === 0 ? (
-          <div className="p-5 rounded-2xl bg-[#0e1311]/50 border border-white/[0.02] text-center text-xs text-slate-400">
-            No reviewers added yet. Only you can view your financial reports.
+          <div className="py-3 text-sm text-slate-400">
+            Only you can see your budget. Invite someone to change that.
           </div>
         ) : (
-          <div className="space-y-2">
+          <div className="ruled-list">
             {myReviewers.map((rev) => {
               const name = displayName(rev.member_email);
               const initial = name.charAt(0).toUpperCase() || 'R';
@@ -269,18 +258,18 @@ export default function ReviewerManager({
               return (
                 <div
                   key={rev.id || rev.member_user_id}
-                  className={`${ROW} p-3 sm:p-4 flex items-center justify-between gap-3`}
+                  className="py-3 flex items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-9 h-9 rounded-xl bg-purple-500/15 border border-purple-400/20 text-purple-300 flex items-center justify-center font-bold text-xs shrink-0">
                       {initial}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs sm:text-sm font-bold text-white truncate">
+                      <p className="text-sm font-semibold text-white truncate">
                         {name}
                       </p>
-                      <p className="text-[11px] text-slate-400 truncate mt-0.5">
-                        {rev.member_email} · Read-only + comments
+                      <p className="text-xs text-slate-400 truncate mt-0.5">
+                        {rev.member_email}
                       </p>
                     </div>
                   </div>
@@ -289,8 +278,8 @@ export default function ReviewerManager({
                     type="button"
                     disabled={Boolean(removingId)}
                     onClick={() => handleRemoveClick(rev.member_user_id, rev.member_email)}
-                    title="Revoke reviewer access"
-                    aria-label={`Revoke access for ${rev.member_email}`}
+                    title="Remove reviewer"
+                    aria-label={`Remove ${rev.member_email}`}
                     className={`w-11 h-11 rounded-xl flex items-center justify-center text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer shrink-0 ${FOCUS}`}
                   >
                     <Trash2 size={16} />

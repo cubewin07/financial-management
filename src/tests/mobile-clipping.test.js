@@ -64,7 +64,7 @@ const has = (classes, name) => classes.includes(name);
 {
   const html = await renderPage('components/reviewer/AdviceHistory.jsx', { monthKey: '2026-09' });
   assert.match(html, /flex flex-wrap items-center justify-between gap-2/);
-  assert.ok(has(classesOf(html, 'Monthly Advice'), 'whitespace-nowrap'));
+  assert.ok(has(classesOf(html, 'Monthly advice'), 'whitespace-nowrap'));
   console.log('✓ advice month switcher wraps below its heading');
 }
 

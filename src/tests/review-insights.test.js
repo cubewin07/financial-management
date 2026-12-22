@@ -199,7 +199,7 @@ async function runTests() {
     currency: 'NZD',
   });
   assert.ok(noteOnTrack.includes('380.00'));
-  assert.ok(noteOnTrack.includes('keep it up!'));
+  assert.ok(noteOnTrack.includes('Keep it up!'));
 
   const noteNone = getSuggestedNote({ status: 'none' });
   assert.ok(noteNone.includes('setting a monthly budget'));

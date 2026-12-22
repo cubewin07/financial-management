@@ -51,11 +51,11 @@ export default function AdviceHistory({
   };
 
   return (
-    <section className={`${CARD} p-5 sm:p-6 space-y-4`} aria-label="Monthly Advice History">
+    <section className={`${CARD} p-5 sm:p-6 space-y-4`} aria-label="Monthly advice history">
       {/* Month Switcher Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-xs font-bold  text-slate-400 whitespace-nowrap">
-          Monthly Advice
+        <h3 className="card-title whitespace-nowrap">
+          Monthly advice
         </h3>
 
         <div className="flex items-center gap-1 bg-[#0e1311]/80 rounded-2xl p-1 border border-white/[0.05]">
@@ -69,7 +69,7 @@ export default function AdviceHistory({
             <ChevronLeft size={16} />
           </button>
 
-          <span className="text-xs font-bold text-slate-200 px-2 min-w-[110px] text-center select-none">
+          <span className="text-sm font-semibold text-slate-200 px-2 min-w-[120px] text-center select-none">
             {monthTitle}
           </span>
 
@@ -101,14 +101,14 @@ export default function AdviceHistory({
             return (
               <div
                 key={note.id}
-                className={`p-4 rounded-2xl border text-xs leading-relaxed space-y-1.5 ${
+                className={`p-4 rounded-2xl text-sm leading-relaxed space-y-1.5 ${
                   isReviewer
-                    ? 'bg-[#b8893a]/10 border-[#b8893a]/25 text-slate-100'
-                    : 'bg-white/[0.04] border-white/10 text-slate-200'
+                    ? 'bg-[#b8893a]/10 text-slate-100'
+                    : 'bg-white/[0.04] text-slate-200'
                 }`}
               >
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className={`font-bold ${isReviewer ? 'text-purple-300' : 'text-cyan-300'}`}>
+                <div className="flex items-center justify-between text-xs">
+                  <span className={`font-bold ${isReviewer ? 'text-purple-300' : 'text-purple-300'}`}>
                     {authorTitle}
                   </span>
                   <span className="text-slate-400">{timeAgo}</span>
@@ -122,7 +122,7 @@ export default function AdviceHistory({
             <MessageSquare size={20} className="mx-auto text-slate-500 opacity-60 mb-2" />
             <p>No advice for {monthTitle} yet.</p>
             <p className="text-[11px] text-slate-400">
-              Notes leave feedback on {name}'s dashboard.
+              Anything you leave shows on {name}'s dashboard.
             </p>
           </div>
         )}

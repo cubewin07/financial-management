@@ -1,7 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
-import { MessageCircle, ArrowRight, Zap } from 'lucide-react';
+import { ArrowRight, Zap } from 'lucide-react';
 import { CustomTextarea } from '../ui/forms';
 import { displayName } from '../../utils/reviewInsights';
 import { formatCurrency, formatShortDate, isRecurringExpense } from '../../utils/finance';
@@ -71,7 +71,7 @@ export default function CommentDrawer({
       }
     } catch (err) {
       if (activeExpenseIdRef.current === submittingExpenseId) {
-        setSubmitError(err?.message || 'Failed to post comment.');
+        setSubmitError(err?.message || 'Your comment wasn’t posted. Try again.');
       }
     } finally {
       if (activeExpenseIdRef.current === submittingExpenseId) {
@@ -99,7 +99,7 @@ export default function CommentDrawer({
         }
       } catch (err) {
         if (activeExpenseIdRef.current === submittingExpenseId) {
-          setSubmitError(err?.message || 'Failed to post quick reply.');
+          setSubmitError(err?.message || 'Your comment wasn’t posted. Try again.');
         }
       } finally {
         if (activeExpenseIdRef.current === submittingExpenseId) {
@@ -129,7 +129,7 @@ export default function CommentDrawer({
             role="dialog"
             aria-modal="true"
             aria-labelledby="comment-drawer-title"
-            className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col border-l border-[var(--outline-variant)] bg-[var(--surface-container-low)] shadow-[0_24px_80px_rgba(0,0,0,0.8)] focus:outline-none"
+            className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col border-l border-[var(--outline-variant)] bg-[var(--surface-container-low)] focus:outline-none"
             initial={reduceMotion ? { opacity: 0 } : { x: '100%' }}
             animate={reduceMotion ? { opacity: 1 } : { x: 0 }}
             exit={reduceMotion ? { opacity: 0 } : { x: '100%' }}
@@ -138,18 +138,15 @@ export default function CommentDrawer({
           >
             <div className="flex items-start justify-between gap-4 border-b border-[var(--outline-variant)] px-5 py-5 sm:px-6">
               <div className="space-y-1.5 min-w-0">
-                <div className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--primary-container)] text-[var(--on-primary)]">
-                  <MessageCircle size={18} />
-                </div>
                 <div>
                   <p className="text-label-md text-[var(--on-surface-variant)]">Expense comments</p>
-                  <h3 id="comment-drawer-title" className="mt-1 text-headline-md text-[var(--on-surface)] truncate">
+                  <h3 id="comment-drawer-title" className="mt-1 text-headline-md text-[var(--on-surface)] break-words">
                     {expense?.item || expense?.note || expense?.category || 'Selected expense'}
                   </h3>
                   {expense ? (
                     <p className="mt-1 text-label-sm text-[var(--on-surface-variant)] truncate">
                       <span className="font-bold text-[var(--on-surface)] tabular-nums">{formatCurrency(expense.amount, currency)}</span>
-                      {' · '}{expense.category} · {formatShortDate(expense.date)}
+                      , {expense.category}, {formatShortDate(expense.date)}
                     </p>
                   ) : null}
                 </div>
@@ -161,7 +158,7 @@ export default function CommentDrawer({
                     type="button"
                     onClick={onNextExpense}
                     disabled={hasDraft || isSubmitting}
-                    title={isSubmitting ? 'Posting comment...' : hasDraft ? 'Post or clear your note first' : undefined}
+                    title={isSubmitting ? 'Posting comment…' : hasDraft ? 'Post or clear your note first' : undefined}
                     className="disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-0 px-3.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold bg-white/10 hover:bg-white/15 text-white transition-colors cursor-pointer"
                   >
                     <span>Next</span>
@@ -194,7 +191,7 @@ export default function CommentDrawer({
                         }`}
                       >
                         <div className="flex items-center justify-between gap-3 mb-1.5">
-                          <p className="text-label-sm font-semibold  text-[var(--on-surface-variant)]">
+                          <p className="text-label-sm font-semibold text-[var(--on-surface-variant)]">
                             {authorTitle}
                           </p>
                           <span className="text-label-sm text-[var(--on-surface-variant)]">
@@ -252,7 +249,7 @@ export default function CommentDrawer({
                   disabled={isSubmitting}
                   placeholder={
                     role === 'reviewer'
-                      ? 'e.g. Looks good, or was this a one-off?'
+                      ? 'Looks good, or was this a one-off?'
                       : 'Add context for this purchase'
                   }
                 />
@@ -267,10 +264,10 @@ export default function CommentDrawer({
                       type="button"
                       onClick={onNextExpense}
                       disabled={hasDraft || isSubmitting}
-                      title={isSubmitting ? 'Posting comment...' : hasDraft ? 'Post or clear your note first' : undefined}
+                      title={isSubmitting ? 'Posting comment…' : hasDraft ? 'Post or clear your note first' : undefined}
                       className="disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] sm:min-h-0 inline-flex items-center text-xs font-medium text-slate-400 hover:text-white transition-colors cursor-pointer"
                     >
-                      Skip to next unreviewed →
+                      Skip to the next one
                     </button>
                   ) : <span />}
 
@@ -279,7 +276,7 @@ export default function CommentDrawer({
                     className="btn-primary min-h-[44px] sm:min-h-0 py-2 px-5 text-xs sm:text-sm font-bold"
                     disabled={!expense || !draft.trim() || isSubmitting}
                   >
-                    {isSubmitting ? 'Posting...' : 'Post comment'}
+                    {isSubmitting ? 'Posting…' : 'Post comment'}
                   </button>
                 </div>
               </form>

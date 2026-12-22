@@ -11,7 +11,7 @@ export default function BudgetChips({ candidates = [], activeId }) {
 
   return (
     <nav
-      className="flex items-center gap-2 overflow-x-auto pb-1 -mx-1 px-1 snap-x scrollbar-none"
+      className="flex items-center gap-2 overflow-x-auto py-1 -mx-1 px-1 snap-x scrollbar-none"
       aria-label="Shared budget selector"
     >
       {candidates.map((candidate) => {
@@ -28,18 +28,18 @@ export default function BudgetChips({ candidates = [], activeId }) {
             aria-current={isSelected ? 'page' : undefined}
             className={`snap-start inline-flex items-center gap-2 h-11 sm:h-10 px-3.5 rounded-full text-xs font-semibold shrink-0 transition-all ${FOCUS} ${
               isSelected
-                ? 'bg-cyan-500/15 text-cyan-300 ring-2 ring-cyan-400/80'
+                ? 'bg-purple-500/15 text-purple-300 ring-1 ring-inset ring-purple-400/70'
                 : 'bg-white/[0.04] text-slate-300 hover:bg-white/[0.08] hover:text-white border border-white/[0.05]'
             }`}
           >
             <span
               className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 ${
-                isSelected ? 'bg-cyan-400 text-slate-950' : 'bg-white/10 text-slate-200'
+                isSelected ? 'bg-purple-400 text-slate-950' : 'bg-white/10 text-slate-200'
               }`}
             >
               {initial}
             </span>
-            <span className="truncate max-w-[120px]">{name}</span>
+            <span className="truncate max-w-[160px]">{name}</span>
           </Link>
         );
       })}

@@ -6,7 +6,7 @@ export const CARD = 'glass-card relative overflow-hidden';
 export const ROW = 'card-row';
 
 export const FOCUS =
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70';
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400/70';
 
 export const STATUS = {
   'on-track': {

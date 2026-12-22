@@ -23,7 +23,7 @@ export default function HubViewSwitch({
     },
     {
       id: 'mine',
-      label: 'My Reviewers',
+      label: 'My reviewers',
       icon: ShieldCheck,
       count: myReviewersCount,
       showDot: hasUnreadFeedback,
@@ -82,7 +82,7 @@ export default function HubViewSwitch({
                     ? { duration: 0 }
                     : { type: 'spring', stiffness: 450, damping: 35 }
                 }
-                className="absolute inset-0 rounded-xl bg-white/[0.12] border border-white/[0.08] shadow-[0_2px_10px_rgba(0,0,0,0.3)]"
+                className="absolute inset-0 rounded-xl bg-white/[0.12] border border-white/[0.08]"
               />
             )}
             <Icon size={16} className="relative z-10" />
@@ -96,7 +96,7 @@ export default function HubViewSwitch({
 
             {opt.showDot && (
               <span
-                className="relative z-10 w-2 h-2 rounded-full bg-amber-400 ring-2 ring-[#0e1311] animate-pulse"
+                className="relative z-10 w-2 h-2 rounded-full bg-amber-400 ring-2 ring-[#0e1311]"
                 title="New feedback from reviewers"
               />
             )}
