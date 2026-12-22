@@ -17,6 +17,7 @@ import {
 import { formatCurrency, roundCurrency } from '../utils/finance';
 import { FALLBACK_RATES } from '../utils/exchangeRates';
 import {
+  INVESTMENT_CATEGORY_COLORS,
   INVESTMENT_CURRENCY_OPTIONS,
   normalizeInvestmentCurrency,
   summarizeInvestments,
@@ -28,6 +29,7 @@ import { CustomInput, CustomNumberInput, CustomSelect, CustomCheckbox } from '..
 import EmptyState from '../components/shell/EmptyState';
 import LoadingState from '../components/shell/LoadingState';
 import PageHeader from '../components/shell/PageHeader';
+import CardHeader from '../components/ui/CardHeader';
 import NetWorthHistory from '../components/investments/NetWorthHistory';
 import useUserRows from '../hooks/useUserRows';
 import { currentMonthKey, shouldRecordNetWorth } from '../utils/netWorth';
@@ -142,10 +144,10 @@ export default function InvestmentsPage({
     if (deletingId !== null) return;
     const assetCurrency = normalizeInvestmentCurrency(asset.currency, resolvedCurrency);
     const isConfirmed = await confirm({
-      title: 'Remove Asset',
-      message: `Are you sure you want to remove "${asset.name}" (${formatCurrency(asset.market_value, assetCurrency)})?`,
-      description: 'This asset will be removed from your portfolio allocation.',
-      confirmText: 'Remove Asset',
+      title: 'Remove this asset?',
+      message: `${asset.name}, ${formatCurrency(asset.market_value, assetCurrency)}`,
+      description: 'It will no longer count towards your net worth.',
+      confirmText: 'Remove asset',
       cancelText: 'Cancel',
       variant: 'danger',
     });
@@ -213,17 +215,17 @@ export default function InvestmentsPage({
   const getAssetIcon = (category) => {
     switch (category) {
       case 'Cash':
-        return <Wallet size={16} className="text-cyan-400" />;
+        return <Wallet size={17} />;
       case 'Equities':
-        return <TrendingUp size={16} className="text-purple-400" />;
+        return <TrendingUp size={17} />;
       case 'Retirement':
-        return <Landmark size={16} className="text-pink-400" />;
+        return <Landmark size={17} />;
       case 'Crypto':
-        return <Coins size={16} className="text-amber-400" />;
+        return <Coins size={17} />;
       case 'Property':
-        return <Building size={16} className="text-indigo-400" />;
+        return <Building size={17} />;
       default:
-        return <PieChart size={16} className="text-teal-400" />;
+        return <PieChart size={17} />;
     }
   };
 
@@ -234,8 +236,8 @@ export default function InvestmentsPage({
   return (
     <div className="space-y-5 sm:space-y-8">
       <PageHeader
-        title="Investments & assets"
-        description="Total net worth, liquid reserves and long-term allocation in one place."
+        title="Investments and assets"
+        description="What you own, what it is worth and how much of it you could reach quickly."
         actions={
           <button type="button" onClick={handleOpenAdd} className="btn-primary min-h-[44px] px-5 rounded-xl text-sm">
             <Plus size={16} /> Add asset
@@ -275,7 +277,7 @@ export default function InvestmentsPage({
       )}
 
       {loading && assets.length === 0 ? (
-        <LoadingState message="Loading portfolio..." />
+        <LoadingState message="Loading your assets…" />
       ) : (
         <>
           {assets.length === 0 && (
@@ -285,7 +287,7 @@ export default function InvestmentsPage({
                 description="Add what you own, like cash, shares or KiwiSaver, to see your total."
                 action={
                   <button type="button" onClick={handleOpenAdd} className="btn-primary min-h-[44px] py-2.5 px-5 text-sm font-bold cursor-pointer">
-                    Add First Asset
+                    Add your first asset
                   </button>
                 }
               />
@@ -294,203 +296,141 @@ export default function InvestmentsPage({
 
           {assets.length > 0 && (
             <>
-              {/* Top Stat Cards: Net Worth, Liquid Reserves, Illiquid Capital */}
-              <div className="grid gap-2.5 sm:gap-5 grid-cols-2 sm:grid-cols-3">
-                {/* Net Worth Hero */}
-                <div className="col-span-2 sm:col-span-1 glass-card p-3.5 sm:p-6 flex flex-col justify-between relative overflow-hidden min-w-0">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-[11px] sm:text-xs  font-bold text-slate-400">Total Net Worth</p>
-                    <div className="p-1.5 sm:p-2 rounded-xl bg-purple-500/10 text-[var(--primary)] border border-purple-500/20 shrink-0">
-                      <TrendingUp className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                    </div>
-                  </div>
-                  <div className="mt-2 sm:mt-3 min-w-0">
-                    <p className="text-xl sm:text-3xl font-bold tracking-tight tabular-nums text-slate-100 break-words">
-                      {allMissingConversion ? '—' : formatCurrency(totalNetWorth, resolvedCurrency)}
+              <section className="glass-card p-4 sm:p-7" aria-label="Net worth">
+                <div className="grid gap-6 lg:gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
+                  <div className="min-w-0 flex flex-col">
+                    <h3 className="stat-label">Net worth</h3>
+                    <p className="mt-1 text-4xl sm:text-5xl font-bold tracking-tight tabular-nums leading-none text-[var(--on-surface)] break-words">
+                      {allMissingConversion ? 'Not available' : formatCurrency(totalNetWorth, resolvedCurrency)}
                     </p>
-                    <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5 sm:mt-1 font-medium">
-                      Across {assets.length} tracked {assets.length === 1 ? 'asset' : 'assets'}
+                    <p className="mt-2 text-sm text-[var(--on-surface-variant)]">
+                      Across {assets.length} {assets.length === 1 ? 'asset' : 'assets'}
                     </p>
                     {missingConversionCount > 0 && (
-                      <p className="text-[11px] text-amber-300 mt-0.5 font-medium">
-                        +{missingConversionCount} pending FX rate
+                      <p className="mt-1 text-xs text-amber-300">
+                        {missingConversionCount} left out until an exchange rate is available
                       </p>
                     )}
-                  </div>
-                </div>
 
-                {/* Liquid Reserves */}
-                <div className="glass-card p-3.5 sm:p-6 flex flex-col justify-between relative overflow-hidden min-w-0">
-                  <div className="flex items-center justify-between gap-1.5">
-                    <p className="text-[11px] sm:text-xs  font-bold text-slate-400 truncate">Liquid</p>
-                    <div className="p-1.5 sm:p-2 rounded-xl bg-cyan-500/10 text-cyan-300 border border-cyan-500/20 shrink-0">
-                      <Wallet className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                    </div>
-                  </div>
-                  <div className="mt-2 sm:mt-3 min-w-0">
-                    <div className="flex items-baseline justify-between gap-1.5 flex-wrap min-w-0">
-                      <p className="text-base min-[400px]:text-lg sm:text-3xl font-bold tracking-tight tabular-nums text-cyan-300 break-words">
-                        {allMissingConversion ? '—' : formatCurrency(liquidTotal, resolvedCurrency)}
-                      </p>
-                      <span className="text-[11px] sm:hidden text-cyan-400 font-bold shrink-0">{liquidPercent}%</span>
-                    </div>
-                    <div className="w-full bg-white/10 rounded-full h-1 sm:h-1.5 mt-1.5 sm:mt-2 overflow-hidden">
-                      <div
-                        className="bg-cyan-400 h-full rounded-full transition-all duration-500"
-                        style={{ width: `${liquidPercent}%` }}
-                      />
-                    </div>
-                    <p className="hidden sm:block text-[11px] text-slate-400 mt-1.5">{liquidPercent}% readily accessible</p>
-                  </div>
-                </div>
-
-                {/* Illiquid / Long-Term Capital */}
-                <div className="glass-card p-3.5 sm:p-6 flex flex-col justify-between relative overflow-hidden min-w-0">
-                  <div className="flex items-center justify-between gap-1.5">
-                    <p className="text-[11px] sm:text-xs  font-bold text-slate-400 truncate">Long-Term</p>
-                    <div className="p-1.5 sm:p-2 rounded-xl bg-pink-500/10 text-pink-300 border border-pink-500/20 shrink-0">
-                      <Building className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                    </div>
-                  </div>
-                  <div className="mt-2 sm:mt-3 min-w-0">
-                    <div className="flex items-baseline justify-between gap-1.5 flex-wrap min-w-0">
-                      <p className="text-base min-[400px]:text-lg sm:text-3xl font-bold tracking-tight tabular-nums text-pink-300 break-words">
-                        {allMissingConversion ? '—' : formatCurrency(illiquidTotal, resolvedCurrency)}
-                      </p>
-                      <span className="text-[11px] sm:hidden text-pink-400 font-bold shrink-0">{illiquidPercent}%</span>
-                    </div>
-                    <div className="w-full bg-white/10 rounded-full h-1 sm:h-1.5 mt-1.5 sm:mt-2 overflow-hidden">
-                      <div
-                        className="bg-pink-400 h-full rounded-full transition-all duration-500"
-                        style={{ width: `${illiquidPercent}%` }}
-                      />
-                    </div>
-                    <p className="hidden sm:block text-[11px] text-slate-400 mt-1.5">{illiquidPercent}% long-term</p>
-                  </div>
-                </div>
-              </div>
-
-              <NetWorthHistory snapshots={snapshotRows} currency={resolvedCurrency} />
-
-              {/* Asset Allocation Spectrum Bar */}
-              <div className="glass-card p-4 sm:p-6 space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-xs sm:text-sm font-bold text-slate-100  flex items-center gap-2">
-                    <PieChart size={16} className="text-purple-400 shrink-0" /> Asset Allocation Breakdown
-                  </h3>
-                  <span className="text-xs text-slate-400 font-semibold shrink-0">
-                    {categoryTotals.length} {categoryTotals.length === 1 ? 'category' : 'categories'}
-                  </span>
-                </div>
-
-                {/* Multi-segment colorful allocation bar */}
-                <div className="h-3.5 rounded-full bg-white/10 overflow-hidden flex shadow-inner">
-                  {totalNetWorth > 0 && categoryTotals.map((cat) => (
-                    <div
-                      key={cat.name}
-                      style={{ width: `${cat.rawPercent}%`, backgroundColor: cat.color }}
-                      title={`${cat.name}: ${cat.displayPercent}% (${formatCurrency(cat.total, resolvedCurrency)})`}
-                      className="h-full transition-all hover:opacity-85"
-                    />
-                  ))}
-                </div>
-
-                {/* Category Legend Grid */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 pt-1 sm:pt-2">
-                  {categoryTotals.map((cat) => (
-                    <div key={cat.name} className="p-2 rounded-xl bg-white/[0.02] border border-white/5 flex items-center gap-2 min-w-0">
-                      <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: cat.color }} />
-                      <div className="min-w-0">
-                        <p className="text-xs font-semibold text-slate-200 truncate">{cat.name}</p>
-                        <p className="text-[11px] text-slate-400 tabular-nums">{cat.displayPercent}%</p>
+                    {!allMissingConversion && (
+                      <div className="mt-5 lg:mt-auto lg:pt-6">
+                        <div className="flex gap-0.5 h-2.5" aria-hidden="true">
+                          {liquidTotal > 0 && (
+                            <div className="h-full rounded-l-full last:rounded-r-full bg-[var(--primary)]" style={{ width: `${liquidPercent}%` }} />
+                          )}
+                          {illiquidTotal > 0 && <div className="h-full flex-1 first:rounded-l-full rounded-r-full bg-[#7a92c3]" />}
+                        </div>
+                        <ul className="mt-3 space-y-1.5 text-sm">
+                          {[
+                            { label: 'Easy to reach', value: liquidTotal, percent: liquidPercent, color: 'bg-[var(--primary)]' },
+                            { label: 'Long term', value: illiquidTotal, percent: illiquidPercent, color: 'bg-[#7a92c3]' },
+                          ].map((part) => (
+                            <li key={part.label} className="flex items-center gap-2">
+                              <span className={`w-2.5 h-2.5 rounded-[3px] shrink-0 ${part.color}`} aria-hidden="true" />
+                              <span className="text-[var(--on-surface-variant)]">{part.label}</span>
+                              <span className="ml-auto font-semibold tabular-nums text-[var(--on-surface)]">
+                                {formatCurrency(part.value, resolvedCurrency)}
+                              </span>
+                              <span className="w-10 text-right text-xs text-[var(--outline)]">{part.percent}%</span>
+                            </li>
+                          ))}
+                        </ul>
                       </div>
-                    </div>
-                  ))}
+                    )}
+                  </div>
+                  <NetWorthHistory snapshots={snapshotRows} currency={resolvedCurrency} />
                 </div>
-              </div>
+              </section>
 
-              {/* Tracked Assets Table / List */}
-              <div className="glass-card p-4 sm:p-6 space-y-3 sm:space-y-4">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-base font-bold text-slate-100">Asset Holdings</h3>
-                  <span className="text-xs text-slate-400">Tap asset to edit</span>
-                </div>
-
-                <div className="space-y-2">
-                  {assets.map((asset) => {
-                    const assetCurrency = normalizeInvestmentCurrency(asset.currency, resolvedCurrency);
-                    const isNativeDifferent = assetCurrency !== resolvedCurrency;
-                    return (
-                      <div
-                        key={asset.id}
-                        className="flex items-center justify-between gap-1 sm:gap-2 p-2 sm:p-2.5 rounded-2xl bg-white/[0.02] border border-white/5 hover:border-white/15 hover:bg-white/[0.05] transition-all group"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => handleOpenEdit(asset)}
-                          aria-label={`Edit ${asset.name}`}
-                          className="flex-1 min-w-0 min-h-[44px] flex items-center justify-between gap-2.5 p-1.5 rounded-xl text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400/60"
-                        >
-                          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                            <div className="p-2 rounded-xl bg-white/5 border border-white/10 shrink-0">
-                              {getAssetIcon(asset.category)}
-                            </div>
-                            <div className="min-w-0">
-                              <p className="text-sm font-bold text-slate-100 truncate">{asset.name}</p>
-                              <div className="flex items-center gap-1.5 mt-0.5 min-w-0">
-                                <p className="text-xs text-slate-400 truncate capitalize">{asset.category}</p>
-                                <span
-                                  className={`text-[11px] px-2 py-0.5 rounded-full font-semibold border shrink-0 ${
-                                    asset.is_liquid
-                                      ? 'bg-cyan-500/10 text-cyan-300 border-cyan-500/20'
-                                      : 'bg-slate-800 text-slate-400 border-white/10'
-                                  }`}
-                                >
-                                  {asset.is_liquid ? 'Liquid' : 'Illiquid'}
-                                </span>
-                              </div>
-                            </div>
+              <div className="grid gap-5 sm:gap-6 lg:grid-cols-[5fr_7fr] items-start">
+                <section className="glass-card p-4 sm:p-6" aria-label="Allocation">
+                  <CardHeader title="Where it is held" />
+                  <ul className="space-y-4">
+                    {[...categoryTotals]
+                      .sort((a, b) => b.total - a.total)
+                      .map((cat, _, sorted) => (
+                        <li key={cat.name}>
+                          <div className="flex items-baseline justify-between gap-3 text-sm">
+                            <span className="min-w-0 truncate font-medium text-[var(--on-surface)]">{cat.name}</span>
+                            <span className="shrink-0">
+                              <span className="font-semibold tabular-nums text-[var(--on-surface)]">{formatCurrency(cat.total, resolvedCurrency)}</span>
+                              <span className="inline-block w-11 text-right text-xs text-[var(--outline)]">{cat.displayPercent}%</span>
+                            </span>
                           </div>
-
-                          <div className="text-right shrink-0">
-                            {asset.conversion_missing ? (
-                              <>
-                                <span className="text-sm sm:text-lg tabular-nums font-bold text-amber-300 tabular-nums block">
-                                  {formatCurrency(asset.market_value, assetCurrency)}
-                                </span>
-                                <span className="text-[11px] text-amber-300/90 font-medium block">
-                                  FX unavailable
-                                </span>
-                              </>
-                            ) : (
-                              <>
-                                <span className="text-sm sm:text-lg tabular-nums font-bold text-white tabular-nums block">
-                                  {formatCurrency(asset.base_value, resolvedCurrency)}
-                                </span>
-                                {isNativeDifferent && (
-                                  <span className="text-[11px] text-slate-400 tabular-nums block">
-                                    {formatCurrency(asset.market_value, assetCurrency)}
-                                  </span>
-                                )}
-                              </>
-                            )}
+                          <div className="mt-1.5 h-2.5" aria-hidden="true">
+                            <div
+                              className="h-full rounded-r"
+                              style={{ width: `${sorted[0].total > 0 ? (cat.total / sorted[0].total) * 100 : 0}%`, backgroundColor: cat.color }}
+                            />
                           </div>
-                        </button>
+                        </li>
+                      ))}
+                  </ul>
+                </section>
 
-                        <button
-                          type="button"
-                          disabled={deletingId === asset.id}
-                          onClick={() => handleDelete(asset)}
-                          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 disabled:opacity-40 transition-colors opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:opacity-100 shrink-0 cursor-pointer"
-                          aria-label={`Remove ${asset.name}`}
-                          title="Remove asset"
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
+                <section className="glass-card p-4 sm:p-6" aria-label="Your assets">
+                  <CardHeader title="Your assets" eyebrow="Select one to edit it" className="!mb-2" />
+                  <ul className="ruled-list -mx-2">
+                    {assets.map((asset) => {
+                      const assetCurrency = normalizeInvestmentCurrency(asset.currency, resolvedCurrency);
+                      const isNativeDifferent = assetCurrency !== resolvedCurrency;
+                      const color = INVESTMENT_CATEGORY_COLORS[asset.category] || INVESTMENT_CATEGORY_COLORS.Other;
+                      const share = !asset.conversion_missing && totalNetWorth > 0 ? Math.round((asset.base_value / totalNetWorth) * 100) : null;
+                      return (
+                        <li key={asset.id} className="flex items-center gap-1 group">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenEdit(asset)}
+                            aria-label={`Edit ${asset.name}`}
+                            className="flex-1 min-w-0 min-h-[44px] flex items-center justify-between gap-3 px-2 py-3 text-left cursor-pointer hover:bg-white/[0.04] transition-colors"
+                          >
+                            <span className="flex items-center gap-3 min-w-0">
+                              <span
+                                className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+                                style={{ backgroundColor: `${color}33`, color: `color-mix(in srgb, ${color} 65%, white)` }}
+                                aria-hidden="true"
+                              >
+                                {getAssetIcon(asset.category)}
+                              </span>
+                              <span className="min-w-0">
+                                <span className="block text-sm font-semibold text-[var(--on-surface)] truncate">{asset.name}</span>
+                                <span className="block text-xs text-[var(--on-surface-variant)] mt-0.5">
+                                  {asset.category}, {asset.is_liquid ? 'easy to reach' : 'long term'}
+                                </span>
+                              </span>
+                            </span>
+
+                            <span className="text-right shrink-0">
+                              <span className="block text-sm font-bold tabular-nums text-[var(--on-surface)]">
+                                {asset.conversion_missing
+                                  ? formatCurrency(asset.market_value, assetCurrency)
+                                  : formatCurrency(asset.base_value, resolvedCurrency)}
+                              </span>
+                              <span className={`block text-xs mt-0.5 ${asset.conversion_missing ? 'text-amber-300' : 'text-[var(--outline)]'}`}>
+                                {asset.conversion_missing
+                                  ? 'No exchange rate yet'
+                                  : isNativeDifferent
+                                    ? `${formatCurrency(asset.market_value, assetCurrency)}, ${share}%`
+                                    : `${share}%`}
+                              </span>
+                            </span>
+                          </button>
+
+                          <button
+                            type="button"
+                            disabled={deletingId === asset.id}
+                            onClick={() => handleDelete(asset)}
+                            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 disabled:opacity-40 transition-colors opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:opacity-100 shrink-0 cursor-pointer"
+                            aria-label={`Remove ${asset.name}`}
+                            title="Remove asset"
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
               </div>
             </>
           )}
@@ -523,7 +463,7 @@ export default function InvestmentsPage({
                 >
                   <div className="flex items-center justify-between pb-3 border-b border-white/10">
                     <h3 id="asset-modal-title" className="text-lg font-bold text-white">
-                      {editingAsset ? 'Edit Asset Holding' : 'Add New Asset Holding'}
+                      {editingAsset ? 'Edit asset' : 'Add an asset'}
                     </h3>
                     <button
                       type="button"
@@ -538,7 +478,7 @@ export default function InvestmentsPage({
 
                   <form onSubmit={handleSave} noValidate className="space-y-4">
                     <CustomInput
-                      label="Asset Name"
+                      label="Name"
                       required
                       value={formData.name}
                       onChange={(e) => {
@@ -576,7 +516,7 @@ export default function InvestmentsPage({
 
                     <CustomNumberInput
                       currency={formCurrency}
-                      label={`Current Value (${formCurrency})`}
+                      label={`Current value (${formCurrency})`}
                       min={0}
                       step="0.01"
                       required
@@ -592,7 +532,7 @@ export default function InvestmentsPage({
                       <CustomCheckbox
                         checked={formData.isLiquid}
                         onChange={(checked) => setFormData({ ...formData, isLiquid: checked })}
-                        label="Liquid Asset (can be quickly converted to cash)"
+                        label="Easy to reach (you could turn it into cash quickly)"
                       />
                     </div>
 
@@ -619,7 +559,7 @@ export default function InvestmentsPage({
                         disabled={isSaving}
                         className="flex-1 sm:flex-initial btn-primary min-h-[44px] px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold disabled:opacity-50 cursor-pointer"
                       >
-                        {isSaving ? 'Saving...' : editingAsset ? 'Save Changes' : 'Add Asset'}
+                        {isSaving ? 'Saving…' : editingAsset ? 'Save changes' : 'Add asset'}
                       </button>
                     </div>
                   </form>
