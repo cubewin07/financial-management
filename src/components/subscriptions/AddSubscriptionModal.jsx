@@ -47,19 +47,19 @@ export default function AddSubscriptionModal({ onClose, onAdd, defaultCurrency =
 
     const trimmedLabel = label.trim();
     if (!trimmedLabel) {
-      setError('Please enter a service name.');
+      setError('Enter a name.');
       return;
     }
 
     const parsedAmount = Number(amount);
     const roundedAmount = Math.round(parsedAmount * 100) / 100;
     if (!Number.isFinite(parsedAmount) || roundedAmount <= 0) {
-      setError('Please enter an amount greater than 0.');
+      setError('Enter an amount above zero.');
       return;
     }
 
     if (!startDate) {
-      setError('Please select a billing start date.');
+      setError('Pick the date of the first charge.');
       return;
     }
 
@@ -94,12 +94,12 @@ export default function AddSubscriptionModal({ onClose, onAdd, defaultCurrency =
       });
 
       if (result === false || result?.error) {
-        setError(result?.error?.message || 'Unable to add subscription. Please try again.');
+        setError(result?.error?.message || 'This subscription wasn’t added. Try again.');
         return;
       }
       onClose();
     } catch (err) {
-      setError(err?.message || 'Unable to add subscription. Please try again.');
+      setError(err?.message || 'This subscription wasn’t added. Try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -126,8 +126,7 @@ export default function AddSubscriptionModal({ onClose, onAdd, defaultCurrency =
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <h2 id="add-subscription-title" className="text-xl sm:text-2xl font-bold text-slate-100">Add Subscription</h2>
-              <p className="text-sm text-slate-400 mt-1">Track a new recurring expenditure.</p>
+              <h2 id="add-subscription-title" className="card-title">Add subscription</h2>
             </div>
             <button
               type="button"
@@ -142,8 +141,8 @@ export default function AddSubscriptionModal({ onClose, onAdd, defaultCurrency =
 
           <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
             <CustomInput
-              label="Service Name"
-              placeholder="e.g. Netflix, Gym, Spotify"
+              label="Name"
+              placeholder="Netflix, gym, Spotify"
               value={label}
               onChange={(e) => {
                 setLabel(e.target.value);
@@ -178,14 +177,14 @@ export default function AddSubscriptionModal({ onClose, onAdd, defaultCurrency =
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <CustomInput
-                label="Brand Domain"
-                placeholder="e.g. netflix.com"
+                label="Website (for the logo)"
+                placeholder="netflix.com"
                 value={domain}
                 onChange={(e) => setDomain(e.target.value)}
               />
               <CustomInput
-                label="Plan Tier"
-                placeholder="e.g. Premium"
+                label="Plan"
+                placeholder="Premium"
                 value={planTier}
                 onChange={(e) => setPlanTier(e.target.value)}
               />
@@ -193,13 +192,13 @@ export default function AddSubscriptionModal({ onClose, onAdd, defaultCurrency =
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <CustomSelect
-                label="Frequency"
+                label="Charged"
                 options={frequencyOptions}
                 value={frequency}
                 onChange={setFrequency}
               />
               <CustomDatePicker
-                label="Start Date"
+                label="First charge"
                 value={startDate}
                 onChange={(val) => {
                   setStartDate(val);
@@ -209,9 +208,9 @@ export default function AddSubscriptionModal({ onClose, onAdd, defaultCurrency =
               />
             </div>
 
-            <div className="flex flex-col gap-3 p-4 bg-slate-800/40 rounded-2xl border border-white/10 mt-1">
+            <div className="flex flex-col gap-3 p-4 bg-white/[0.04] rounded-2xl mt-1">
               <CustomCheckbox
-                label="Remind me before billing"
+                label="Remind me before it is charged"
                 checked={remindEnabled}
                 onChange={(checked) => {
                   setRemindEnabled(checked);
@@ -226,7 +225,7 @@ export default function AddSubscriptionModal({ onClose, onAdd, defaultCurrency =
                   <div className="w-20">
                     <CustomNumberInput
                       prefix=""
-                      aria-label="Reminder days prior"
+                      aria-label="Days before the charge"
                       value={remindDays}
                       onChange={(e) => {
                         setRemindDays(e.target.value);
@@ -240,7 +239,7 @@ export default function AddSubscriptionModal({ onClose, onAdd, defaultCurrency =
                   </div>
                   <span>days before</span>
                 </div>
-                <p className="pl-1 sm:pl-7 -mt-1 text-[11px] text-slate-400">0 sends it on the billing day.</p>
+                <p className="pl-1 sm:pl-7 -mt-1 text-[11px] text-slate-400">Use 0 to be reminded on the day.</p>
                 </>
               )}
             </div>

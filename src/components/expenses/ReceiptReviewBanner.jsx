@@ -92,10 +92,10 @@ export default function ReceiptReviewBanner({
               <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5 sm:mt-0" />
               <div className="min-w-0">
                 <span className="font-bold text-rose-200">
-                  {failedReceipts.length} receipt{failedReceipts.length > 1 ? 's' : ''} could not be read:
+                  {failedReceipts.length} receipt{failedReceipts.length > 1 ? 's' : ''} couldn’t be read:
                 </span>{' '}
                 <span className="text-slate-300 block sm:inline break-words">
-                  {failedReceipts[0].error_message || 'Unreadable or blurry docket.'}
+                  {failedReceipts[0].error_message || 'The photo was too blurry.'}
                 </span>
               </div>
             </div>
@@ -108,7 +108,7 @@ export default function ReceiptReviewBanner({
                 title="Dismiss this notification"
               >
                 <X className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
-                <span>{isDismissing ? '...' : 'Dismiss'}</span>
+                <span>{isDismissing ? 'Dismissing…' : 'Dismiss'}</span>
               </button>
             )}
           </div>
@@ -171,7 +171,7 @@ export default function ReceiptReviewBanner({
           </div>
         ) : pendingCount > 0 ? (
           /* Pending Agent Processing Calm State */
-          <div className="rounded-xl border border-slate-800 bg-slate-900/50 px-3.5 py-2.5 backdrop-blur-md flex items-center justify-between flex-wrap gap-2 text-xs text-slate-400">
+          <div className="glass-card px-4 py-3 flex items-center justify-between flex-wrap gap-2 text-xs text-slate-400">
             <div className="flex items-center gap-2">
               <Clock className="w-3.5 h-3.5 text-amber-400/80 shrink-0" />
               <span>

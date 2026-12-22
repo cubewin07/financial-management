@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Sliders, X, Check, Trash2 } from 'lucide-react';
+import { X, Check, Trash2 } from 'lucide-react';
 import { CATEGORIES, getCategoryColor, roundCurrency } from '../../utils/finance';
 import { CustomNumberInput } from '../ui/forms';
 import useModalDialog from '../../hooks/useModalDialog';
@@ -103,11 +103,11 @@ export default function CategoryLimitsModal({
       try {
         const result = await onSaveCategoryLimits(cleanedLimits);
         if (result === false || result?.error) {
-          setSaveError(result?.error?.message || 'Could not save your limits. Please try again.');
+          setSaveError(result?.error?.message || 'Could not save your limits. Try again.');
           return;
         }
       } catch (err) {
-        setSaveError(err?.message || 'Could not save your limits. Please try again.');
+        setSaveError(err?.message || 'Could not save your limits. Try again.');
         return;
       } finally {
         setIsSaving(false);
@@ -151,19 +151,12 @@ export default function CategoryLimitsModal({
               onClick={(e) => e.stopPropagation()}
             >
               {/* Modal Header */}
-              <div className="flex items-center justify-between pb-4 border-b border-white/10 shrink-0">
-                <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-300">
-                    <Sliders size={20} />
-                  </div>
-                  <div>
-                    <h2 id="category-limits-title" className="text-headline-sm font-bold text-slate-100">
-                      Set Category Budget Limits
-                    </h2>
-                    <p className="text-xs text-slate-400 mt-0.5">
-                      Define monthly spending targets per category
-                    </p>
-                  </div>
+              <div className="flex items-center justify-between pb-2 shrink-0">
+                <div>
+                  <h2 id="category-limits-title" className="card-title">
+                    Limits by category
+                  </h2>
+                  <p className="card-eyebrow mt-0.5">The most you want to spend on each, every month</p>
                 </div>
                 <button
                   type="button"
@@ -178,7 +171,7 @@ export default function CategoryLimitsModal({
 
               {/* Category Limit Inputs Scrollable Area */}
               <form noValidate onSubmit={handleSave} className="flex flex-col flex-1 min-h-0 pt-3 sm:pt-4">
-                <div className="flex-1 overflow-y-auto space-y-2.5 sm:space-y-3 pr-1 overscroll-contain">
+                <div className="flex-1 overflow-y-auto ruled-list pr-1 overscroll-contain">
                   {allCategoryNames.map((catName) => {
                     const val = limitsState[catName] ?? '';
                     const numericVal = Number(val);
@@ -187,14 +180,14 @@ export default function CategoryLimitsModal({
                     return (
                       <div
                         key={catName}
-                        className="flex items-center justify-between gap-2 sm:gap-3 p-2.5 sm:p-3 rounded-xl sm:rounded-2xl bg-white/[0.03] border border-white/5 hover:border-white/10 transition-all"
+                        className="flex items-center justify-between gap-2 sm:gap-3 py-2.5"
                       >
                         <div className="flex items-center gap-2 min-w-0">
                           <span
-                            className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full shrink-0"
+                            className="w-2.5 h-2.5 rounded-[3px] shrink-0"
                             style={{ backgroundColor: getCategoryColor(catName) }}
                           />
-                          <span className="text-xs sm:text-sm font-semibold text-slate-200 truncate">
+                          <span className="text-sm font-medium text-slate-200 break-words">
                             {catName}
                           </span>
                         </div>
@@ -237,22 +230,22 @@ export default function CategoryLimitsModal({
                     type="button"
                     onClick={safeClose}
                     disabled={isSaving}
-                    className="min-h-[44px] px-4 py-2.5 rounded-xl font-medium text-xs text-slate-300 hover:bg-white/5 transition-colors disabled:opacity-50"
+                    className="btn-secondary min-h-[44px] px-4 rounded-xl text-sm"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isSaving || isSaved}
-                    className="btn-primary min-h-[44px] px-5 py-2.5 rounded-xl text-xs gap-1.5"
+                    className="btn-primary min-h-[44px] px-5 rounded-xl text-sm"
                   >
                     {isSaved ? (
                       <>
                         <Check size={16} />
-                        <span>Saved!</span>
+                        <span>Saved</span>
                       </>
                     ) : (
-                      <span>{isSaving ? 'Saving...' : 'Save All Limits'}</span>
+                      <span>{isSaving ? 'Saving…' : 'Save limits'}</span>
                     )}
                   </button>
                 </div>

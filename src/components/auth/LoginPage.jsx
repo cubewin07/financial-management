@@ -56,7 +56,7 @@ export default function LoginPage({ onDatabaseError }) {
 
     const cleanEmail = email.trim();
     if (!cleanEmail) {
-      setError('Please enter your email address.');
+      setError('Enter your email address.');
       setLoading(false);
       return;
     }

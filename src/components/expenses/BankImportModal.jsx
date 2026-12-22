@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Check, FileUp } from 'lucide-react';
+import { Check, FileUp, X } from 'lucide-react';
 import useModalDialog from '../../hooks/useModalDialog';
 import useBodyScrollLock from '../../hooks/useBodyScrollLock';
 import { CustomCheckbox, CustomSelect } from '../ui/forms';
@@ -129,17 +129,23 @@ export default function BankImportModal({ open, onClose, onImport, pastExpenses 
             className="outline-none w-full max-w-3xl glass-card rounded-2xl p-4 sm:p-8 max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto overscroll-contain border border-[color-mix(in_srgb,var(--outline-variant)_40%,transparent)] shadow-2xl"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="mb-4 sm:mb-6 flex items-start sm:items-center justify-between gap-3 border-b border-[color-mix(in_srgb,var(--outline-variant)_40%,transparent)] pb-3 sm:pb-4">
+            <div className="mb-4 sm:mb-6 flex items-start sm:items-center justify-between gap-3">
               <div className="min-w-0">
-                <h2 id="bank-import-title" className="text-lg sm:text-headline-md font-semibold text-[var(--on-surface)]">
+                <h2 id="bank-import-title" className="card-title">
                   Import bank statement
                 </h2>
-                <p className="text-xs sm:text-body-md text-[var(--on-surface-variant)] mt-0.5 sm:mt-1 truncate">
+                <p className="card-eyebrow mt-0.5 truncate">
                   {file ? file.name : 'Money out becomes expenses. Money in is left out.'}
                 </p>
               </div>
-              <button type="button" onClick={safeClose} disabled={busy} className="btn-secondary min-h-[44px] sm:min-h-[38px] px-4 rounded-xl text-label-md shrink-0">
-                Close
+              <button
+                type="button"
+                onClick={safeClose}
+                disabled={busy}
+                aria-label="Close"
+                className="min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-100 hover:bg-white/10 transition-colors shrink-0 cursor-pointer disabled:opacity-50"
+              >
+                <X className="w-5 h-5" />
               </button>
             </div>
 
@@ -192,22 +198,22 @@ export default function BankImportModal({ open, onClose, onImport, pastExpenses 
                     {!columnsReady ? (
                       <p role="alert" className="text-sm text-amber-300">Pick the date and amount columns to see the expenses.</p>
                     ) : candidates.length === 0 ? (
-                      <p className="text-sm text-[var(--on-surface-variant)]">No spending found with these columns.{notes.length ? ` ${notes.join(' · ')}.` : ''}</p>
+                      <p className="text-sm text-[var(--on-surface-variant)]">No spending found with these columns.{notes.length ? ` ${notes.join(', ')}.` : ''}</p>
                     ) : (
                       <>
-                        {notes.length > 0 && <p className="text-xs text-[var(--on-surface-variant)]">{notes.join(' · ')}.</p>}
-                        <ul className="space-y-1.5 sm:max-h-[46vh] sm:overflow-y-auto sm:overscroll-contain sm:pr-1" aria-label="Expenses to import">
+                        {notes.length > 0 && <p className="text-xs text-[var(--on-surface-variant)]">{notes.join(', ')}.</p>}
+                        <ul className="ruled-list sm:max-h-[46vh] sm:overflow-y-auto sm:overscroll-contain sm:pr-1" aria-label="Expenses to import">
                           {candidates.map((candidate) => (
                             <li
                               key={candidate.key}
-                              className={`card-row px-3 py-2 grid grid-cols-[auto_1fr_auto] sm:grid-cols-[auto_1fr_10rem_5.5rem] items-center gap-x-3 gap-y-2 ${candidate.include ? '' : 'opacity-55'}`}
+                              className={`py-2.5 grid grid-cols-[auto_1fr_auto] sm:grid-cols-[auto_1fr_10rem_5.5rem] items-center gap-x-3 gap-y-2 ${candidate.include ? '' : 'opacity-55'}`}
                             >
                               <CustomCheckbox checked={candidate.include} onChange={(checked) => override(candidate.key, { include: checked })} />
                               <div className="min-w-0">
                                 <p className="text-sm font-semibold text-[var(--on-surface)] truncate">{candidate.description}</p>
                                 <p className="text-[11px] text-[var(--on-surface-variant)]">
                                   {formatShortDate(candidate.date)}
-                                  {candidate.duplicate && <span className="text-amber-300 font-semibold"> · Already added</span>}
+                                  {candidate.duplicate && <span className="text-amber-300 font-semibold">, already added</span>}
                                 </p>
                               </div>
                               <span className="text-sm font-bold tabular-nums text-[var(--on-surface)] text-right sm:order-last">{money(candidate.amount)}</span>
@@ -229,9 +235,9 @@ export default function BankImportModal({ open, onClose, onImport, pastExpenses 
                 {status.error && <p role="alert" className="text-sm text-rose-300">{status.error}</p>}
 
                 {candidates.length > 0 && (
-                  <div className="sticky -bottom-4 sm:static -mx-4 px-4 pb-4 sm:mx-0 sm:px-0 sm:pb-0 bg-[#121214]/95 sm:bg-transparent backdrop-blur-md sm:backdrop-blur-none flex items-center justify-between gap-3 pt-3 border-t border-white/[0.06]">
+                  <div className="sticky -bottom-4 sm:static -mx-4 px-4 pb-4 sm:mx-0 sm:px-0 sm:pb-0 bg-[var(--surface-container)] sm:bg-transparent backdrop-blur-md sm:backdrop-blur-none flex items-center justify-between gap-3 pt-3 border-t border-white/[0.06]">
                     <p className="text-sm text-[var(--on-surface-variant)] tabular-nums">
-                      <strong className="text-[var(--on-surface)]">{selected.length}</strong> selected · {money(selectedTotal)}
+                      <strong className="text-[var(--on-surface)]">{selected.length}</strong> selected, {money(selectedTotal)}
                     </p>
                     <button type="button" onClick={handleImport} disabled={busy || selected.length === 0} className="btn-primary min-h-[44px] px-5 rounded-xl text-sm shrink-0">
                       {busy ? 'Importing…' : `Import ${selected.length}`}

@@ -293,10 +293,10 @@ export default function BudgetSettingsPage({
 
   const handleRemoveCategory = async (catName) => {
     const isConfirmed = await confirm({
-      title: 'Remove Category Limit',
-      message: `Are you sure you want to remove the budget limit for ${catName}?`,
-      description: 'You can re-add and configure this limit at any time.',
-      confirmText: 'Remove Limit',
+      title: 'Remove this limit?',
+      message: `${catName} will no longer have a monthly limit.`,
+      description: 'You can set it again at any time.',
+      confirmText: 'Remove limit',
       cancelText: 'Cancel',
       variant: 'warning',
     });

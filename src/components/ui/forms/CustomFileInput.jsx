@@ -171,7 +171,7 @@ export function CustomFileInput({
                 <div className="overflow-hidden">
                   <p className="text-sm font-semibold text-slate-100 truncate">{files[0].name}</p>
                   <p className="text-xs text-slate-400">
-                    {(files[0].size / 1024).toFixed(1)} KB • Ready to process
+                    {(files[0].size / 1024).toFixed(0)} KB
                   </p>
                 </div>
               </div>
@@ -196,12 +196,11 @@ export function CustomFileInput({
             >
               <div className="flex items-center justify-between pb-1.5 border-b border-white/10">
                 <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                   <span className="text-xs font-semibold text-slate-200">
                     {files.length} receipts selected
                   </span>
                   <span className="text-[11px] text-slate-400">
-                    ({totalSizeKb.toFixed(1)} KB total)
+                    {totalSizeKb.toFixed(0)} KB
                   </span>
                 </div>
                 <button
@@ -226,7 +225,7 @@ export function CustomFileInput({
                       {file.name}
                     </span>
                     <span className="text-[11px] text-slate-400">
-                      {(file.size / 1024).toFixed(0)}k
+                      {(file.size / 1024).toFixed(0)} KB
                     </span>
                     <button
                       type="button"
@@ -243,7 +242,7 @@ export function CustomFileInput({
               </div>
 
               <p className="text-[11px] text-slate-400 text-center pt-0.5">
-                + Click or drop more to add receipts
+                Select or drop more to add them
               </p>
             </motion.div>
           ) : (
@@ -254,15 +253,15 @@ export function CustomFileInput({
               exit={{ opacity: 0 }}
               className="flex flex-col items-center gap-2"
             >
-              <div className="p-3 rounded-full bg-purple-500/10 text-purple-400 group-hover:scale-110 transition-transform duration-300">
+              <div className="p-3 rounded-full bg-purple-500/10 text-purple-400">
                 <UploadCloud className="w-6 h-6" />
               </div>
               <div>
                 <p className="text-sm font-semibold text-slate-200">
-                  Click or drag receipts to upload
+                  Choose a photo or drop it here
                 </p>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  {multiple ? 'Supports multiple PNG, JPG, WebP, PDF files' : 'Supports PNG, JPG, WebP, or PDF'}
+                  {multiple ? 'PNG, JPG, WebP or PDF. You can add several.' : 'PNG, JPG, WebP or PDF'}
                 </p>
               </div>
             </motion.div>

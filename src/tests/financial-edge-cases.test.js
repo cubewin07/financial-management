@@ -72,8 +72,8 @@ console.log('--- Running financial UI edge case tests ---');
     onSave() {},
     onCancel() {},
   });
-  const addRowBtn = html.match(/<button[^>]*>[\s\S]*?Add Row[\s\S]*?<\/button>/)?.[0] || '';
-  assert.match(addRowBtn, /disabled=""/, 'Add Row is disabled while isSaving');
+  const addRowBtn = html.match(/<button[^>]*>[\s\S]*?Add row[\s\S]*?<\/button>/)?.[0] || '';
+  assert.match(addRowBtn, /disabled=""/, 'Add row is disabled while isSaving');
 
   const removeBtn = html.match(/<button[^>]*aria-label="Remove item 1"[^>]*>/)?.[0] || '';
   assert.match(removeBtn, /disabled=""/, 'Row Remove button is disabled while isSaving');

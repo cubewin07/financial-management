@@ -48,13 +48,13 @@ export default function ReviewerManager({
     e.preventDefault();
     const cleanEmail = reviewerEmail.trim();
     if (!cleanEmail) {
-      setReviewerError('Please enter an email address.');
+      setReviewerError('Enter an email address.');
       return;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(cleanEmail)) {
-      setReviewerError('Please enter a valid email address.');
+      setReviewerError('Enter a valid email address.');
       return;
     }
 

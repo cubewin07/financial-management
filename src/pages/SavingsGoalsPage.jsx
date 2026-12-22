@@ -129,14 +129,14 @@ export default function SavingsGoalsPage({
 
     const trimmedName = newGoal.name.trim();
     if (!trimmedName) {
-      setAddGoalError('Please enter a goal name.');
+      setAddGoalError('Enter a goal name.');
       return;
     }
 
     const parsedTarget = Number(newGoal.target_amount);
     const roundedTarget = roundMoney(parsedTarget);
     if (!Number.isFinite(parsedTarget) || roundedTarget <= 0) {
-      setAddGoalError('Please enter a target amount greater than 0.');
+      setAddGoalError('Enter a target amount greater than 0.');
       return;
     }
 
@@ -161,11 +161,11 @@ export default function SavingsGoalsPage({
       try {
         const created = await onAddGoal(goalData);
         if (!created || created?.error) {
-          setAddGoalError(created?.error?.message || 'Could not save this goal. Please try again.');
+          setAddGoalError(created?.error?.message || 'Could not save this goal. Try again.');
           return;
         }
       } catch (err) {
-        setAddGoalError(err?.message || 'Could not save this goal. Please try again.');
+        setAddGoalError(err?.message || 'Could not save this goal. Try again.');
         return;
       } finally {
         setIsAddingGoal(false);
@@ -199,10 +199,10 @@ export default function SavingsGoalsPage({
           setQuickDepositError('');
           const result = await onDeleteGoal(goal.id);
           if (result === false || result?.error) {
-            setQuickDepositError(result?.error?.message || 'Could not delete this goal. Please try again.');
+            setQuickDepositError(result?.error?.message || 'Could not delete this goal. Try again.');
           }
         } catch (err) {
-          setQuickDepositError(err?.message || 'Could not delete this goal. Please try again.');
+          setQuickDepositError(err?.message || 'Could not delete this goal. Try again.');
         }
       } else {
         setLocalGoals((prev) => prev.filter((g) => String(g.id) !== String(goal.id)));
@@ -222,7 +222,7 @@ export default function SavingsGoalsPage({
 
     const cleanAmount = roundMoney(Number(depositAmountInput));
     if (!Number.isFinite(cleanAmount) || cleanAmount <= 0) {
-      setDepositError('Please enter a valid deposit amount greater than 0.');
+      setDepositError('Enter a valid deposit amount greater than 0.');
       return;
     }
 
@@ -232,11 +232,11 @@ export default function SavingsGoalsPage({
       try {
         const result = await onAddDeposit(goalForDeposit.id, cleanAmount);
         if (result === false || result?.error) {
-          setDepositError(result?.error?.message || 'Could not save this deposit. Please try again.');
+          setDepositError(result?.error?.message || 'Could not save this deposit. Try again.');
           return;
         }
       } catch (err) {
-        setDepositError(err?.message || 'Could not save this deposit. Please try again.');
+        setDepositError(err?.message || 'Could not save this deposit. Try again.');
         return;
       } finally {
         setIsDepositing(false);
@@ -271,7 +271,7 @@ export default function SavingsGoalsPage({
 
     const cleanAmount = roundMoney(Number(allocateAmount));
     if (!Number.isFinite(cleanAmount) || cleanAmount <= 0) {
-      setAllocateError('Please enter a valid allocation amount greater than 0.');
+      setAllocateError('Enter a valid allocation amount greater than 0.');
       return;
     }
 
@@ -281,7 +281,7 @@ export default function SavingsGoalsPage({
     }
 
     if (targetGoalId === '' || targetGoalId === null || targetGoalId === undefined) {
-      setAllocateError('Please select a target savings goal.');
+      setAllocateError('Select a target savings goal.');
       return;
     }
 
@@ -291,11 +291,11 @@ export default function SavingsGoalsPage({
       try {
         const result = await onAllocateCarryOver(targetGoalId, cleanAmount);
         if (result === false || result?.error) {
-          setAllocateError(result?.error?.message || 'Could not allocate this amount. Please try again.');
+          setAllocateError(result?.error?.message || 'Could not allocate this amount. Try again.');
           return;
         }
       } catch (err) {
-        setAllocateError(err?.message || 'Could not allocate this amount. Please try again.');
+        setAllocateError(err?.message || 'Could not allocate this amount. Try again.');
         return;
       } finally {
         setIsAllocating(false);
@@ -339,10 +339,10 @@ export default function SavingsGoalsPage({
         setQuickDepositError('');
         const result = await onAddDeposit(goalId, cleanAmount);
         if (result === false || result?.error) {
-          setQuickDepositError(result?.error?.message || 'Could not save this deposit. Please try again.');
+          setQuickDepositError(result?.error?.message || 'Could not save this deposit. Try again.');
         }
       } catch (err) {
-        setQuickDepositError(err?.message || 'Could not save this deposit. Please try again.');
+        setQuickDepositError(err?.message || 'Could not save this deposit. Try again.');
       } finally {
         setQuickDepositingId(null);
       }

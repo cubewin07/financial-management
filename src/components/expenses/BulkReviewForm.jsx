@@ -57,30 +57,30 @@ export default function BulkReviewForm({
   return (
     <div className="flex flex-col gap-4 sm:gap-6">
       <div className="flex justify-between items-center gap-3">
-        <h3 className="text-lg sm:text-xl font-bold text-slate-100">Review Scanned Items</h3>
+        <h3 className="text-base font-bold text-[var(--on-surface)]">Check what was read</h3>
         <button
           type="button"
           disabled={isSaving}
           onClick={addItem}
-          className="min-h-[44px] sm:min-h-[34px] px-3.5 py-2 sm:py-1.5 rounded-xl sm:rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-purple-200 transition-colors flex items-center gap-1.5 shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="min-h-[44px] sm:min-h-[34px] btn-secondary px-3.5 rounded-xl text-xs shrink-0"
         >
           <Plus className="w-3.5 h-3.5" />
-          <span>Add Row</span>
+          <span>Add row</span>
         </button>
       </div>
 
       {failedCount > 0 && (
         <p className="text-xs sm:text-sm font-medium text-red-300 bg-red-500/10 p-3 rounded-xl border border-red-500/20">
-          {failedCount} receipt(s) failed to scan. You can add them manually below.
+          {failedCount} receipt{failedCount === 1 ? '' : 's'} couldn’t be read. Add the items by hand below.
         </p>
       )}
 
       <div className="space-y-3 sm:space-y-4 sm:max-h-[50vh] sm:overflow-y-auto sm:pr-2 sm:overscroll-contain">
         {items.map((item, idx) => (
-          <div key={item.id} className="p-3.5 sm:p-4 rounded-2xl border border-white/10 bg-slate-900/60 backdrop-blur-md flex flex-col gap-3 group">
-            <div className="flex items-center justify-between gap-2 pb-1 border-b border-white/[0.06]">
-              <span className="text-[11px] font-bold  text-slate-400">
-                Item #{idx + 1}
+          <div key={item.id} className="p-3.5 sm:p-4 rounded-2xl bg-white/[0.03] flex flex-col gap-3 group">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-sm font-semibold text-slate-300">
+                Item {idx + 1}
               </span>
               <button
                 type="button"
@@ -130,7 +130,7 @@ export default function BulkReviewForm({
         ))}
         {items.length === 0 && (
           <p className="text-center text-sm text-slate-400 py-8">
-            No items to review. Click &quot;Add Row&quot; to create an item.
+            No items to review. Add a row to enter one.
           </p>
         )}
       </div>
@@ -142,7 +142,7 @@ export default function BulkReviewForm({
           type="button"
           onClick={onCancel}
           disabled={isSaving}
-          className="flex-1 min-h-[44px] py-3 rounded-xl font-semibold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 transition-colors disabled:opacity-50"
+          className="btn-secondary flex-1 min-h-[44px] rounded-xl text-sm"
         >
           Cancel
         </button>
@@ -150,9 +150,9 @@ export default function BulkReviewForm({
           type="button"
           onClick={() => onSave(items)}
           disabled={items.length === 0 || isSaving}
-          className="btn-primary flex-1 min-h-[44px] py-3 rounded-xl"
+          className="btn-primary flex-1 min-h-[44px] rounded-xl text-sm"
         >
-          {isSaving ? 'Saving...' : `Save All (${items.length})`}
+          {isSaving ? 'Saving…' : `Save ${items.length} item${items.length === 1 ? '' : 's'}`}
         </button>
       </div>
     </div>

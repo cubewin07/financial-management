@@ -6,7 +6,7 @@ const ConfirmationContext = createContext(null);
 export function ConfirmationProvider({ children }) {
   const [modalState, setModalState] = useState({
     isOpen: false,
-    title: 'Please Confirm',
+    title: 'Are you sure?',
     message: '',
     description: null,
     confirmText: 'Confirm',
@@ -28,7 +28,7 @@ export function ConfirmationProvider({ children }) {
       if (typeof options === 'string') {
         setModalState({
           isOpen: true,
-          title: 'Please Confirm',
+          title: 'Are you sure?',
           message: options,
           description: null,
           confirmText: 'Confirm',
@@ -42,7 +42,7 @@ export function ConfirmationProvider({ children }) {
 
       setModalState({
         isOpen: true,
-        title: options.title || 'Please Confirm',
+        title: options.title || 'Are you sure?',
         message: options.message || '',
         description: options.description || null,
         confirmText: options.confirmText || 'Confirm',

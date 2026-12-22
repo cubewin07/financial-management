@@ -158,10 +158,10 @@ export default function InvestmentsPage({
     try {
       const { error } = await deleteInvestment(asset.id);
       if (error) {
-        setActionError(error.message || 'Could not remove this asset. Please try again.');
+        setActionError(error.message || 'Could not remove this asset. Try again.');
       }
     } catch (err) {
-      setActionError(err?.message || 'Could not remove this asset. Please try again.');
+      setActionError(err?.message || 'Could not remove this asset. Try again.');
     } finally {
       setDeletingId(null);
     }
@@ -173,13 +173,13 @@ export default function InvestmentsPage({
 
     const trimmedName = formData.name.trim();
     if (!trimmedName) {
-      setFormError('Please enter an asset name.');
+      setFormError('Enter an asset name.');
       return;
     }
 
     const parsedValue = Number(formData.value);
     if (formData.value === '' || !Number.isFinite(parsedValue) || parsedValue < 0) {
-      setFormError('Please enter a valid asset value of 0 or greater.');
+      setFormError('Enter a valid asset value of 0 or greater.');
       return;
     }
 
@@ -201,12 +201,12 @@ export default function InvestmentsPage({
         : await addInvestment(payload);
 
       if (result?.error) {
-        setFormError(result.error.message || 'Could not save this asset. Please try again.');
+        setFormError(result.error.message || 'Could not save this asset. Try again.');
         return;
       }
       setModalOpen(false);
     } catch (err) {
-      setFormError(err?.message || 'Could not save this asset. Please try again.');
+      setFormError(err?.message || 'Could not save this asset. Try again.');
     } finally {
       setIsSaving(false);
     }
@@ -461,8 +461,8 @@ export default function InvestmentsPage({
                   exit={{ opacity: 0, scale: 0.95, y: 10 }}
                   className="outline-none relative w-full max-w-md rounded-3xl bg-slate-900 border border-white/15 p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-6 shadow-2xl z-10 space-y-5 max-h-[90dvh] overflow-y-auto overscroll-contain"
                 >
-                  <div className="flex items-center justify-between pb-3 border-b border-white/10">
-                    <h3 id="asset-modal-title" className="text-lg font-bold text-white">
+                  <div className="flex items-center justify-between ">
+                    <h3 id="asset-modal-title" className="card-title">
                       {editingAsset ? 'Edit asset' : 'Add an asset'}
                     </h3>
                     <button
@@ -485,7 +485,7 @@ export default function InvestmentsPage({
                         setFormData({ ...formData, name: e.target.value });
                         if (formError) setFormError('');
                       }}
-                      placeholder="e.g. S&P 500 ETF, Emergency Savings"
+                      placeholder="S&P 500 ETF, emergency savings"
                     />
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -493,10 +493,10 @@ export default function InvestmentsPage({
                         label="Category"
                         options={[
                           { label: 'Cash', value: 'Cash' },
-                          { label: 'Equities / ETFs', value: 'Equities' },
-                          { label: 'Retirement / Super', value: 'Retirement' },
+                          { label: 'Stocks and funds', value: 'Equities' },
+                          { label: 'Retirement', value: 'Retirement' },
                           { label: 'Crypto', value: 'Crypto' },
-                          { label: 'Property / Equity', value: 'Property' },
+                          { label: 'Property', value: 'Property' },
                           { label: 'Other', value: 'Other' },
                         ]}
                         value={formData.category}
@@ -545,7 +545,7 @@ export default function InvestmentsPage({
                       </p>
                     )}
 
-                    <div className="flex justify-end gap-3 pt-3 border-t border-white/10">
+                    <div className="flex justify-end gap-3 pt-1">
                       <button
                         type="button"
                         onClick={safeCloseModal}

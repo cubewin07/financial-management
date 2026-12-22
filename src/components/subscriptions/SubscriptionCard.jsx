@@ -162,7 +162,7 @@ export default function SubscriptionCard({ subscription, onClick, onToggle, onUp
               disabled={isPending}
               className="pointer-events-auto ml-auto -mr-1.5 min-h-[44px] min-w-[44px] px-2.5 rounded-xl text-[11px]  font-bold text-purple-300 hover:bg-purple-500/15 transition-all flex items-center justify-center gap-1 active:scale-95 cursor-pointer disabled:opacity-50"
               title={`Skip next ${frequency === 'weekly' ? 'week' : 'cycle'}`}
-              aria-label={`Skip next billing cycle for ${name}`}
+              aria-label={`Skip the next charge for ${name}`}
             >
               Skip next
             </button>
@@ -171,7 +171,7 @@ export default function SubscriptionCard({ subscription, onClick, onToggle, onUp
       </div>
 
       {/* ========================================================
-          DESKTOP DETAILED VIEW (>= sm) — Full Luminous Velocity Card
+          Desktop view (>= sm)
           ======================================================== */}
       <div className="hidden sm:flex p-5 flex-col justify-between h-full gap-5 relative z-10 pointer-events-none">
         {/* Top Section */}

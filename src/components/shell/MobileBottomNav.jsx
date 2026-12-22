@@ -226,7 +226,7 @@ export default function MobileBottomNav({ onAddExpense, unreadFeedbackCount = 0,
                 onAddExpense?.();
               }}
               className="w-12 h-12 rounded-full bg-[var(--primary)] text-[var(--background)] flex items-center justify-center shadow-lg active:scale-95 transition-transform"
-              aria-label="Add transaction"
+              aria-label="Add expense"
             >
               <Plus size={24} strokeWidth={2.5} />
             </button>
