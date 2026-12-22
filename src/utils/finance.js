@@ -444,7 +444,7 @@ export function getDailyTrend(expenses = [], period = 'current-month', customRan
     curr = addDays(curr, 1);
   }
 
-  // Compute ghost trend (previous month cumulative pace up to day N)
+  // Compute ghost trend (the whole of last month, day by day)
   let previousMonthTrend = [];
   if (period === 'current-month') {
     const prevMonthDate = subDays(startOfMonth(now), 1);
@@ -452,7 +452,6 @@ export function getDailyTrend(expenses = [], period = 'current-month', customRan
     const prevMonthPrefix = format(prevMonthStart, 'yyyy-MM');
     const daysInPrevMonth = new Date(prevMonthDate.getFullYear(), prevMonthDate.getMonth() + 1, 0).getDate();
     const daysInCurrentMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-    const currentDayNum = now.getDate();
 
     const pool = (allExpenses && allExpenses.length > 0) ? allExpenses : (expenses || []);
     const prevSpendingByDay = pool.reduce((acc, exp) => {
@@ -466,7 +465,7 @@ export function getDailyTrend(expenses = [], period = 'current-month', customRan
     }, {});
 
     let runningPrevTotal = 0;
-    const maxDays = Math.min(currentDayNum + 5, daysInPrevMonth, daysInCurrentMonth);
+    const maxDays = Math.min(daysInPrevMonth, daysInCurrentMonth);
     for (let day = 1; day <= maxDays; day++) {
       const dayStr = String(day).padStart(2, '0');
       const isoDate = `${prevMonthPrefix}-${dayStr}`;

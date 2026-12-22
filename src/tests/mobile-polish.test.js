@@ -45,10 +45,12 @@ console.log('--- Running mobile polish & chart tests ---');
 }
 
 {
-  const monthlyChartSrc = read('src/components/dashboard/MonthlySpendingChart.jsx');
-  const yAxisWidth = Number(monthlyChartSrc.match(/<YAxis[\s\S]*?width=\{(\d+)\}/)?.[1] || 0);
-  assert.ok(yAxisWidth >= 56, `MonthlySpendingChart YAxis width (${yAxisWidth}) must be >= 56`);
-  assert.match(monthlyChartSrc, /<Bar[\s\S]*?onClick=/, 'MonthlySpendingChart wires Bar onClick to toggle category selection');
+  const chartHtml = await renderPage('components/dashboard/MonthlySpendingChart.jsx', {
+    data: [{ name: 'Groceries', value: 1234.5 }, { name: 'Bills', value: 200 }],
+    previous: { Groceries: 900 },
+  });
+  assert.match(chartHtml, /Groceries[\s\S]*?1,234\.50[\s\S]*?86%/, 'every bar carries its own amount and share');
+  assert.match(chartHtml, /900\.00 at this point last month/, 'last month\'s mark is readable without seeing it');
 
   const dailyTrendSrc = read('src/components/breakdown/DailyTrendChart.jsx');
   assert.doesNotMatch(
@@ -56,7 +58,7 @@ console.log('--- Running mobile polish & chart tests ---');
     /if \(showProjection && projectedTrend && projectedTrend\.length > 0\)/,
     'DailyTrendChart decouples future Ideal Budget & Prev Month dates from showProjection',
   );
-  console.log('✓ MonthlySpendingChart widens YAxis + supports bar taps; DailyTrendChart decouples runway from Forecast');
+  console.log('✓ MonthlySpendingChart labels every bar; DailyTrendChart decouples runway from Forecast');
 }
 
 {

@@ -1,6 +1,20 @@
+import { ArrowRight } from 'lucide-react';
+import CumulativeChart from '../charts/CumulativeChart';
+import { CHART } from '../charts/chartTheme';
+import { SeriesKey } from '../charts/ChartTooltip';
 import { formatCurrency } from '../../utils/finance';
-import { ArrowUpRight, Wallet, ArrowRightLeft, CreditCard } from 'lucide-react';
 
+function Figure({ label, value, note, tone = 'text-[var(--on-surface)]' }) {
+  return (
+    <div className="min-w-0 py-3 sm:py-4 sm:px-6 sm:first:pl-0 sm:last:pr-0 flex sm:block items-baseline justify-between flex-wrap gap-x-3">
+      <p className="stat-label">{label}</p>
+      <p className={`text-base sm:text-xl font-bold tabular-nums sm:mt-0.5 ${tone}`}>{value}</p>
+      {note ? <p className="w-full sm:w-auto text-xs text-[var(--outline)] sm:mt-0.5">{note}</p> : null}
+    </div>
+  );
+}
+
+/** The month in one card: what is left, how the running total is tracking, and where it is heading. */
 export default function BalanceHero({
   remaining = 0,
   effectiveBudget = 0,
@@ -9,155 +23,134 @@ export default function BalanceHero({
   budgetTopUp = 0,
   onClick,
   defaultCurrency,
+  trend = [],
+  pace = null,
+  monthName = 'this month',
 }) {
+  const currency = defaultCurrency || 'NZD';
+  const money = (value) => formatCurrency(value, currency);
   const hasBudget = effectiveBudget > 0;
-  const percentSpent = !hasBudget ? 0 : Math.max((spent / effectiveBudget) * 100, 0);
-  const remainingPercent = !hasBudget ? 0 : Math.max(100 - percentSpent, 0);
+  const isOverBudget = hasBudget && remaining < 0;
+  const spentPercent = hasBudget ? Math.max(0, Math.round((spent / effectiveBudget) * 100)) : 0;
+  const elapsedPercent = pace?.monthElapsedPercent ?? null;
   // Effective budget = base budget + allocated top-up (unallocated reserve stays outside effective budget).
   const baseBudget = Math.max(0, Math.round((effectiveBudget - (Number(budgetTopUp) || 0)) * 100) / 100);
-  const currency = defaultCurrency || 'NZD';
-  const isOverBudget = hasBudget && remaining < 0;
+  const hasTopUp = budgetTopUp > 0;
+  const signed = (value) => `${value > 0 ? '+' : ''}${money(value)}`;
 
-  const middlePillLabel = budgetTopUp > 0 ? 'Top-Up' : 'Reserve';
-  const middlePillAmount = budgetTopUp > 0 ? budgetTopUp : carryOverAmount;
+  const projectedEnd = pace?.projectedEndSpend;
+  const projectedGap = pace && hasBudget ? Math.round((projectedEnd - effectiveBudget) * 100) / 100 : null;
 
   return (
-    <div
-      className={`glass-card p-4 sm:p-7 relative overflow-hidden group h-full flex flex-col justify-between text-left ${
-        onClick ? 'cursor-pointer card-interactive' : ''
-      }`}
-      onClick={onClick}
-    >
-
-      {/* Top Row: Remaining Budget Display & Action */}
-      <div className="flex items-start justify-between gap-2.5 sm:gap-3 relative z-10">
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-overline text-[var(--outline)] font-bold  text-[11px]">
-              Remaining Budget
-            </span>
-            <span
-              className={`w-2 h-2 rounded-full ${
-                isOverBudget
-                  ? 'bg-rose-400'
-                  : 'bg-[var(--primary)]'
-              }`}
-            />
-          </div>
-          <div className="flex items-baseline gap-2 sm:gap-3 flex-wrap">
-            <h2
-              className={`text-2xl sm:text-display-lg font-bold tracking-tight tabular-nums ${
-                isOverBudget
-                  ? 'text-rose-400'
-                  : 'text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-100 to-[var(--primary)]'
-              }`}
-            >
-              {formatCurrency(remaining, currency)}
-            </h2>
-            <span className="text-xs sm:text-body-md text-[var(--outline)] font-semibold tabular-nums">
-              / {formatCurrency(effectiveBudget, currency)} budget
-            </span>
-          </div>
-          {budgetTopUp > 0 && carryOverAmount !== 0 && (
-            <div className="mt-1 sm:hidden">
-              <span
-                className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[11px] font-bold tabular-nums ${
-                  carryOverAmount > 0
-                    ? 'bg-[rgba(95,174,140,0.1)] text-[var(--secondary)] border-[rgba(95,174,140,0.3)]'
-                    : 'bg-[rgba(255,180,171,0.1)] text-[var(--error)] border-[rgba(255,180,171,0.3)]'
-                }`}
-              >
-                {carryOverAmount > 0 ? '+' : ''}{formatCurrency(carryOverAmount, currency)} carry-over left
-              </span>
-            </div>
-          )}
-        </div>
-
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 flex-wrap justify-end">
-          {carryOverAmount !== 0 && (
-            <div
-              className={`hidden sm:inline-flex badge-pill border font-bold text-xs px-3 py-1.5 backdrop-blur-md shadow-sm ${
-                carryOverAmount > 0
-                  ? 'bg-[rgba(95,174,140,0.1)] text-[var(--secondary)] border-[rgba(95,174,140,0.3)]'
-                  : 'bg-[rgba(255,180,171,0.1)] text-[var(--error)] border-[rgba(255,180,171,0.3)]'
-              }`}
-            >
-              {carryOverAmount > 0 ? '+' : ''}{formatCurrency(carryOverAmount, currency)} carry-over
-            </div>
-          )}
-          {onClick && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onClick();
-              }}
-              aria-label="Open spending breakdown"
-              className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 p-2 sm:p-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-[var(--on-surface-variant)] group-hover:text-white group-hover:bg-[color-mix(in_srgb,var(--primary)_20%,transparent)] transition-all shadow-sm flex items-center justify-center cursor-pointer"
-            >
-              <ArrowUpRight size={16} className="sm:w-[18px] sm:h-[18px]" />
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Middle Row: Minimal Budget Composition Pills (High-density on mobile) */}
-      <div className="my-3 sm:my-5 grid grid-cols-1 sm:grid-cols-3 gap-1.5 sm:gap-3 relative z-10">
-        <div className="min-w-0 px-2.5 py-1.5 sm:p-3 rounded-xl sm:rounded-2xl bg-white/[0.03] border border-white/[0.08] flex flex-wrap items-center justify-between gap-x-2 sm:flex-col sm:flex-nowrap sm:items-stretch">
-          <span className="text-[11px]  font-bold text-[var(--outline)] flex items-center gap-1 truncate">
-            <Wallet size={11} className="text-purple-400 shrink-0" /> Base
-          </span>
-          <span className="text-xs sm:text-base font-bold text-white sm:mt-1 sm:truncate tabular-nums">
-            {formatCurrency(baseBudget, currency)}
-          </span>
-        </div>
-
-        <div className="min-w-0 px-2.5 py-1.5 sm:p-3 rounded-xl sm:rounded-2xl bg-white/[0.03] border border-white/[0.08] flex flex-wrap items-center justify-between gap-x-2 sm:flex-col sm:flex-nowrap sm:items-stretch">
-          <span className="text-[11px]  font-bold text-[var(--outline)] flex items-center gap-1 truncate">
-            <ArrowRightLeft size={11} className="text-[var(--secondary)] shrink-0" /> {middlePillLabel}
-          </span>
-          <span
-            className={`text-xs sm:text-base font-bold sm:mt-1 sm:truncate tabular-nums ${
-              middlePillAmount >= 0 ? 'text-[var(--secondary)]' : 'text-[var(--error)]'
+    <section className="glass-card h-full p-4 sm:p-7 sm:pb-3 pb-1 flex flex-col" aria-label="Budget this month">
+      <div className="grid gap-5 lg:gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
+        <div className="min-w-0 flex flex-col">
+          <h2 className="stat-label">
+            {!hasBudget ? `Spent in ${monthName}` : isOverBudget ? `Over budget in ${monthName}` : `Left to spend in ${monthName}`}
+          </h2>
+          <p
+            className={`mt-1 text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight tabular-nums leading-none ${
+              isOverBudget ? 'text-[var(--error)]' : 'text-[var(--on-surface)]'
             }`}
           >
-            {middlePillAmount > 0 ? '+' : ''}{formatCurrency(middlePillAmount, currency)}
-          </span>
+            {money(!hasBudget ? spent : isOverBudget ? Math.abs(remaining) : remaining)}
+          </p>
+          <p className="mt-2 text-sm text-[var(--on-surface-variant)]">
+            {hasBudget ? `of ${money(effectiveBudget)} budget` : 'Set a monthly budget to see what is left.'}
+          </p>
+
+          {hasBudget && (
+            <div className="mt-5 lg:mt-auto lg:pt-6">
+              <div className="relative h-2 rounded-full bg-white/10">
+                <div
+                  className={`h-full rounded-full ${isOverBudget ? 'bg-[var(--error)]' : 'bg-[var(--primary)]'}`}
+                  style={{ width: `${Math.min(spentPercent, 100)}%` }}
+                />
+                {elapsedPercent !== null && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -top-1 -bottom-1 w-0.5 rounded-full bg-[var(--on-surface)] ring-2 ring-[var(--surface-container)]"
+                    style={{ left: `calc(${Math.min(elapsedPercent, 100)}% - 1px)` }}
+                  />
+                )}
+              </div>
+              <p className="mt-2.5 text-xs text-[var(--on-surface-variant)]">
+                {spentPercent}% spent
+                {elapsedPercent !== null ? `, with ${elapsedPercent}% of the month gone` : ''}
+              </p>
+            </div>
+          )}
         </div>
 
-        <div className="min-w-0 px-2.5 py-1.5 sm:p-3 rounded-xl sm:rounded-2xl bg-white/[0.03] border border-white/[0.08] flex flex-wrap items-center justify-between gap-x-2 sm:flex-col sm:flex-nowrap sm:items-stretch">
-          <span className="text-[11px]  font-bold text-[var(--outline)] flex items-center gap-1 truncate">
-            <CreditCard size={11} className="text-pink-400 shrink-0" /> Spent
-          </span>
-          <span className="text-xs sm:text-base font-bold text-white sm:mt-1 sm:truncate tabular-nums">
-            {formatCurrency(spent, currency)}
-          </span>
-        </div>
+        {trend.length > 1 && (
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--on-surface-variant)] mb-1">
+              <span className="inline-flex items-center gap-1.5">
+                <SeriesKey color={CHART.spend} /> Spent so far
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <SeriesKey color={CHART.spend} dashed /> Forecast
+              </span>
+              {onClick && (
+                <button
+                  type="button"
+                  onClick={onClick}
+                  className="ml-auto -mr-2 min-h-[44px] sm:min-h-[32px] px-2 inline-flex items-center gap-1 rounded-lg font-semibold text-[var(--primary)] hover:bg-white/[0.05]"
+                >
+                  Open breakdown <ArrowRight size={14} aria-hidden="true" />
+                </button>
+              )}
+            </div>
+            <div className="h-44 sm:h-56">
+              <CumulativeChart
+                data={trend}
+                currency={currency}
+                limit={effectiveBudget}
+                isMonth
+                series={[
+                  { key: 'projected', label: 'forecast', color: CHART.spend, dashed: true },
+                  { key: 'actual', label: 'spent', color: CHART.spend, area: true },
+                ]}
+                summary={`Running total for ${monthName}: ${money(spent)} spent so far${pace ? `, heading for ${money(projectedEnd)} by month end` : ''}.`}
+              />
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* Bottom Row: Glowing Progress Bar */}
-      <div className="relative z-10">
-        <div className="flex flex-wrap justify-between items-center text-[11px] sm:text-xs mb-1.5 sm:mb-2 gap-x-2">
-          <span className="font-bold text-white flex items-center gap-1.5 min-w-0 tabular-nums">
-            <span className="w-2 h-2 rounded-full bg-pink-400 shrink-0" />
-            {formatCurrency(spent, currency)} spent{hasBudget ? ` (${percentSpent.toFixed(0)}%)` : ''}
-          </span>
-          <span className="text-[var(--outline)] font-bold shrink-0 tabular-nums">
-            {hasBudget ? `${remainingPercent.toFixed(0)}% available` : 'No budget set'}
-          </span>
-        </div>
-
-        <div className="h-2.5 sm:h-3 rounded-full bg-white/10 border border-white/10 overflow-hidden relative shadow-inner">
-          <div
-            className={`h-full rounded-full transition-all duration-1000 ${
-              isOverBudget
-                ? 'bg-gradient-to-r from-amber-500 via-rose-500 to-rose-400'
-                : 'bg-gradient-to-r from-purple-400 to-purple-300'
-            }`}
-            style={{ width: `${Math.min(percentSpent, 100)}%` }}
+      <div className="ledger-row mt-4 sm:mt-6 grid grid-cols-1 sm:grid-cols-3">
+        <Figure
+          label="Spent so far"
+          value={money(spent)}
+          note={pace ? `${money(pace.dailyAvg)} a day on average` : null}
+        />
+        {pace ? (
+          <Figure
+            label="Forecast for month end"
+            value={money(projectedEnd)}
+            tone={projectedGap > 0 ? 'text-amber-300' : 'text-[var(--on-surface)]'}
+            note={
+              projectedGap === null
+                ? null
+                : projectedGap > 0
+                  ? `${money(projectedGap)} over budget`
+                  : `${money(-projectedGap)} under budget`
+            }
           />
-        </div>
+        ) : (
+          <Figure label="Monthly budget" value={money(baseBudget)} />
+        )}
+        <Figure
+          label={hasTopUp ? 'Topped up from carry-over' : 'Carry-over in reserve'}
+          value={signed(hasTopUp ? budgetTopUp : carryOverAmount)}
+          tone={!hasTopUp && carryOverAmount < 0 ? 'text-[var(--error)]' : 'text-[var(--on-surface)]'}
+          note={
+            hasTopUp
+              ? `On a base of ${money(baseBudget)}${carryOverAmount ? `, ${money(carryOverAmount)} left` : ''}`
+              : 'Not counted in the budget'
+          }
+        />
       </div>
-    </div>
+    </section>
   );
 }
