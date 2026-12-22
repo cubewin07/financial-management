@@ -6,27 +6,39 @@ import EmptyState from '../components/shell/EmptyState';
 import CardHeader from '../components/ui/CardHeader';
 import { CustomSelect } from '../components/ui/forms';
 import useUserRows from '../hooks/useUserRows';
-import { formatCurrency, formatMonthLabel, formatShortDate, getCategoryBadgeStyle } from '../utils/finance';
-import { buildMonthReport, formatMonthReportSummary, getReportMonths, previousMonthKey } from '../utils/monthReport';
+import { CategoryTile } from '../components/ui/CategoryIcon';
+import CumulativeChart from '../components/charts/CumulativeChart';
+import MonthlyHistoryChart from '../components/charts/MonthlyHistoryChart';
+import { SeriesKey } from '../components/charts/ChartTooltip';
+import { CHART } from '../components/charts/chartTheme';
+import { formatCurrency, formatMonthLabel, formatShortDate, getCategoryColor, getLocalDateString } from '../utils/finance';
+import {
+  buildMonthReport,
+  formatMonthReportSummary,
+  getMonthRunningTotals,
+  getMonthlyHistory,
+  getReportMonths,
+  previousMonthKey,
+} from '../utils/monthReport';
 
 function Stat({ label, value, note }) {
   return (
-    <div className="min-w-0">
-      <p className="card-eyebrow">{label}</p>
-      <p className="mt-1 text-lg sm:text-xl font-bold tabular-nums text-[var(--on-surface)] truncate">{value}</p>
-      {note ? <p className="text-[11px] text-[var(--on-surface-variant)] tabular-nums">{note}</p> : null}
+    <div className="min-w-0 py-3 sm:py-4 sm:px-5 sm:first:pl-0 sm:last:pr-0 flex sm:block items-baseline justify-between flex-wrap gap-x-3">
+      <p className="stat-label">{label}</p>
+      <div className="text-base sm:text-xl font-bold tabular-nums text-[var(--on-surface)] sm:mt-0.5">{value}</div>
+      {note ? <p className="w-full text-xs text-[var(--outline)] sm:mt-0.5">{note}</p> : null}
     </div>
   );
 }
 
-function Change({ amount, currency, lowerIsBetter = true }) {
-  if (!amount) return <span className="text-[11px] text-[var(--on-surface-variant)]">same as last month</span>;
+/** Direction in words and an arrow; the colour only says whether it helps or hurts. */
+function Change({ amount, currency }) {
+  if (!amount) return <span className="text-xs text-[var(--outline)]">No change</span>;
   const up = amount > 0;
-  const good = lowerIsBetter ? !up : up;
   const Icon = up ? ArrowUpRight : ArrowDownRight;
   return (
-    <span className={`inline-flex items-center gap-0.5 text-[11px] font-semibold tabular-nums ${good ? 'text-emerald-300' : 'text-rose-300'}`}>
-      <Icon size={12} aria-hidden="true" />
+    <span className={`inline-flex items-center gap-0.5 text-xs tabular-nums whitespace-nowrap ${up ? 'text-amber-300' : 'text-emerald-300'}`}>
+      <Icon size={13} aria-hidden="true" />
       {formatCurrency(Math.abs(amount), currency)} {up ? 'more' : 'less'}
     </span>
   );
@@ -60,10 +72,26 @@ export default function MonthReportPage({
   const budget = isCurrent ? effectiveBudget : Number(snapshot?.budget) || monthlyBudget;
   const limits = !isCurrent && snapshot?.category_limits ? snapshot.category_limits : categoryLimits;
 
+  const today = getLocalDateString();
   const report = useMemo(
-    () => buildMonthReport({ month, expenses, budget, categoryLimits: limits, incomeEntries, expectedIncome: monthlyBudget, netWorthSnapshots }),
-    [month, expenses, budget, limits, incomeEntries, monthlyBudget, netWorthSnapshots],
+    () =>
+      buildMonthReport({
+        month,
+        expenses,
+        budget,
+        categoryLimits: limits,
+        incomeEntries,
+        expectedIncome: monthlyBudget,
+        netWorthSnapshots,
+        asOf: today,
+      }),
+    [month, expenses, budget, limits, incomeEntries, monthlyBudget, netWorthSnapshots, today],
   );
+  const history = useMemo(
+    () => getMonthlyHistory({ expenses, snapshots, currentMonth, budget: effectiveBudget }),
+    [expenses, snapshots, currentMonth, effectiveBudget],
+  );
+  const running = useMemo(() => getMonthRunningTotals({ expenses, month, asOf: today }), [expenses, month, today]);
 
   const shared = shareState.month === month && shareState.status === 'done';
   const handleShare = async () => {
@@ -78,12 +106,17 @@ export default function MonthReportPage({
 
   const over = report.budget > 0 && report.remaining < 0;
   const used = report.usedPercent ?? 0;
+  const monthName = formatMonthLabel(month).split(' ')[0];
+  const previousName = formatMonthLabel(previousMonthKey(month)).split(' ')[0];
+  const hasPrevious = running.some((day) => day.previous !== null);
+  const spentChange = Math.round((report.spent - report.previousSpent) * 100) / 100;
+  const barMax = Math.max(1, ...report.categories.map((category) => Math.max(category.spent, category.limit || 0)));
 
   return (
     <div className="space-y-5 sm:space-y-6">
       <PageHeader
-        title={`${formatMonthLabel(month)} in review`}
-        description={isCurrent ? 'This month so far, set against the plan.' : 'Where the month went, set against the plan.'}
+        title={formatMonthLabel(month)}
+        description={isCurrent ? 'The month so far, against your budget and last month.' : 'How the month went against your budget and the month before.'}
         actions={
           <>
             <CustomSelect
@@ -98,13 +131,13 @@ export default function MonthReportPage({
                 type="button"
                 onClick={handleShare}
                 disabled={shared || shareState.status === 'sending' || report.expenseCount === 0}
-                className="btn-primary min-h-[44px] px-4 rounded-xl text-sm shrink-0"
+                className="btn-primary !flex-none min-h-[44px] px-4 rounded-xl text-sm"
               >
                 {shared ? <Check size={16} /> : <Send size={16} />}
                 {shared ? 'Shared' : shareState.status === 'sending' ? 'Sharing…' : (
-                  <>
-                    Share<span className="hidden sm:inline">&nbsp;with reviewers</span>
-                  </>
+                  <span>
+                    Share<span className="hidden sm:inline"> with reviewers</span>
+                  </span>
                 )}
               </button>
             )}
@@ -121,93 +154,131 @@ export default function MonthReportPage({
         </div>
       ) : (
         <>
-          <section className="glass-card p-4 sm:p-6 space-y-5" aria-label="Month summary">
-            <div>
-              <p className="card-eyebrow">{isCurrent ? 'So far' : 'Result'}</p>
-              <p className={`mt-1 text-2xl sm:text-4xl font-bold tracking-tight tabular-nums ${over ? 'text-rose-300' : 'text-[var(--on-surface)]'}`}>
-                {report.budget > 0 ? `${money(Math.abs(report.remaining))} ${over ? 'over' : 'under'} budget` : `${money(report.spent)} spent`}
-              </p>
-              {report.budget > 0 && (
-                <div className="mt-3">
-                  <div
-                    className="h-2 rounded-full bg-white/[0.06] overflow-hidden"
-                    role="meter"
-                    aria-label="Budget used"
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={Math.min(100, used)}
-                  >
+          <section className="glass-card p-4 sm:p-7 pb-1 sm:pb-3" aria-label="Month summary">
+            <div className="grid gap-5 lg:gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
+              <div className="min-w-0 flex flex-col">
+                <h3 className="stat-label">
+                  {report.budget > 0 ? (over ? 'Over budget by' : isCurrent ? 'Left in the budget' : 'Under budget by') : 'Spent'}
+                </h3>
+                <p className={`mt-1 text-4xl sm:text-5xl font-bold tracking-tight tabular-nums leading-none ${over ? 'text-[var(--error)]' : 'text-[var(--on-surface)]'}`}>
+                  {money(report.budget > 0 ? Math.abs(report.remaining) : report.spent)}
+                </p>
+                {report.budget > 0 && (
+                  <div className="mt-5 lg:mt-auto lg:pt-6">
                     <div
-                      className={`h-full rounded-full ${over ? 'bg-rose-400' : 'bg-[var(--primary)]'}`}
-                      style={{ width: `${Math.min(100, used)}%` }}
-                    />
+                      className="h-2 rounded-full bg-white/10 overflow-hidden"
+                      role="meter"
+                      aria-label="Budget used"
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={Math.min(100, used)}
+                    >
+                      <div
+                        className={`h-full rounded-full ${over ? 'bg-[var(--error)]' : 'bg-[var(--primary)]'}`}
+                        style={{ width: `${Math.min(100, used)}%` }}
+                      />
+                    </div>
+                    <p className="mt-2.5 text-xs text-[var(--on-surface-variant)]">
+                      {used}% of {money(report.budget)} used
+                    </p>
                   </div>
-                  <p className="mt-1.5 text-xs text-[var(--on-surface-variant)] tabular-nums">
-                    {used}% of {money(report.budget)} used
-                  </p>
+                )}
+              </div>
+
+              <div className="min-w-0">
+                <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--on-surface-variant)] mb-1">
+                  <span className="inline-flex items-center gap-1.5"><SeriesKey color={CHART.spend} /> {monthName}</span>
+                  {hasPrevious && <span className="inline-flex items-center gap-1.5"><SeriesKey color={CHART.compare} /> {previousName}</span>}
                 </div>
-              )}
+                <div className="h-44 sm:h-56">
+                  <CumulativeChart
+                    data={running}
+                    currency={currency}
+                    limit={report.budget}
+                    isMonth
+                    series={[
+                      ...(hasPrevious ? [{ key: 'previous', label: `by this day in ${previousName}`, color: CHART.compare }] : []),
+                      { key: 'actual', label: 'spent', color: CHART.spend, area: true },
+                    ]}
+                    summary={`Running total for ${formatMonthLabel(month)}, reaching ${money(report.spent)}.`}
+                  />
+                </div>
+              </div>
             </div>
 
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-white/[0.06]">
+            <div className="ledger-row mt-4 sm:mt-6 grid grid-cols-1 sm:grid-cols-4">
+              <Stat label="Spent" value={money(report.spent)} note={`${report.expenseCount} expenses, ${money(report.recurringSpent)} recurring`} />
               <Stat
-                label="Spent"
-                value={money(report.spent)}
-                note={`${report.expenseCount} expenses · ${money(report.recurringSpent)} recurring`}
+                label={isCurrent ? `Against ${previousName} so far` : `Against ${previousName}`}
+                value={`${spentChange > 0 ? '+' : spentChange < 0 ? '−' : ''}${money(Math.abs(spentChange))}`}
+                note={isCurrent ? `${money(report.previousSpent)} by the same day` : `${money(report.previousSpent)} spent then`}
               />
               <Stat
-                label={`vs ${formatMonthLabel(previousMonthKey(month)).split(' ')[0]}`}
-                value={`${report.spent >= report.previousSpent ? '+' : '−'}${money(Math.abs(report.spent - report.previousSpent))}`}
-                note={`${money(report.previousSpent)} spent then`}
+                label="Income received"
+                value={
+                  report.income ? (
+                    money(report.income.received)
+                  ) : (
+                    <Link to="/settings" className="text-sm font-semibold text-[var(--primary)] hover:underline min-h-[32px] inline-flex items-center">
+                      Log income
+                    </Link>
+                  )
+                }
+                note={report.income ? `${money(Math.abs(report.income.kept))} ${report.income.kept >= 0 ? 'left after spending' : 'short after spending'}` : null}
               />
-              {report.income ? (
-                <Stat
-                  label="Income received"
-                  value={money(report.income.received)}
-                  note={`${report.income.kept >= 0 ? 'Kept' : 'Short'} ${money(Math.abs(report.income.kept))} after spending`}
-                />
-              ) : (
-                <div className="min-w-0">
-                  <p className="card-eyebrow">Income received</p>
-                  <Link to="/settings" className="mt-1 inline-flex text-sm font-semibold text-[var(--primary)] hover:underline min-h-[32px] items-center">
-                    Log income in Settings
-                  </Link>
-                </div>
-              )}
               <Stat
                 label="Net worth"
-                value={report.netWorth ? money(report.netWorth.value) : '—'}
+                value={report.netWorth ? money(report.netWorth.value) : <span className="text-sm font-medium text-[var(--outline)]">No reading yet</span>}
                 note={
-                  report.netWorth?.change != null ? (
-                    <Change amount={report.netWorth.change} currency={currency} lowerIsBetter={false} />
-                  ) : report.netWorth ? 'first reading' : 'no reading this month'
+                  report.netWorth?.change
+                    ? `${report.netWorth.change > 0 ? 'Up' : 'Down'} ${money(Math.abs(report.netWorth.change))} on ${previousName}`
+                    : report.netWorth && report.netWorth.change === null
+                      ? 'First reading'
+                      : null
                 }
               />
             </div>
           </section>
 
-          <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+          <div className="grid gap-5 sm:gap-6 lg:grid-cols-[7fr_5fr] items-start">
             <section className="glass-card p-4 sm:p-6" aria-label="Spending by category">
               <CardHeader
                 title="By category"
-                eyebrow={report.overLimit.length > 0 ? `${report.overLimit.length} over limit` : 'All within limits'}
+                eyebrow={
+                  report.overLimit.length > 0
+                    ? `${report.overLimit.length} over the limit. The white line is the limit`
+                    : report.categories.some((category) => category.limit)
+                      ? 'All within their limits. The white line is the limit'
+                      : `Compared with ${previousName}`
+                }
               />
-              <ul className="space-y-2">
+              <ul className="space-y-4">
                 {report.categories.map((category) => (
-                  <li key={category.name} className="card-row px-3.5 py-2 min-h-[52px] grid grid-cols-[1fr_auto] items-center gap-3">
-                    <div className="min-w-0 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                      <span className="px-1.5 py-px rounded-md border text-[11px] font-semibold" style={getCategoryBadgeStyle(category.name)}>
-                        {category.name}
-                      </span>
-                      <Change amount={category.change} currency={currency} />
+                  <li key={category.name}>
+                    <div className="flex items-baseline justify-between gap-3 text-sm">
+                      <span className="min-w-0 truncate font-medium text-[var(--on-surface)]">{category.name}</span>
+                      <span className="shrink-0 font-semibold tabular-nums text-[var(--on-surface)]">{money(category.spent)}</span>
                     </div>
-                    <div className="text-right">
-                      <p className="text-sm font-bold tabular-nums text-[var(--on-surface)]">{money(category.spent)}</p>
+                    <div className="relative mt-1.5 h-2.5" aria-hidden="true">
+                      <div
+                        className="h-full rounded-r"
+                        style={{ width: `${(category.spent / barMax) * 100}%`, backgroundColor: getCategoryColor(category.name) }}
+                      />
                       {category.limit ? (
-                        <p className={`text-[11px] tabular-nums ${category.overLimit ? 'text-rose-300 font-semibold' : 'text-[var(--on-surface-variant)]'}`}>
-                          {category.overLimit ? 'over ' : 'of '}
-                          {money(category.limit)} limit
-                        </p>
+                        <span
+                          className="absolute -top-0.5 -bottom-0.5 w-0.5 rounded-full bg-[var(--on-surface)] ring-2 ring-[var(--surface-container)]"
+                          style={{ left: `calc(${(category.limit / barMax) * 100}% - 1px)` }}
+                        />
+                      ) : null}
+                    </div>
+                    <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-3 text-xs">
+                      <Change amount={category.change} currency={currency} />
+                      {category.limit ? (
+                        <span className={category.overLimit ? 'text-rose-300 font-semibold' : 'text-[var(--outline)]'}>
+                          {category.overLimit
+                            ? `${money(category.spent - category.limit)} over the ${money(category.limit)} limit`
+                            : `${money(category.limit)} limit`}
+                        </span>
                       ) : null}
                     </div>
                   </li>
@@ -215,26 +286,43 @@ export default function MonthReportPage({
               </ul>
             </section>
 
-            <section className="glass-card p-4 sm:p-6" aria-label="Biggest purchases">
-              <CardHeader title="Biggest purchases" eyebrow="Excluding subscriptions" />
-              {report.biggest.length > 0 ? (
-                <ol className="space-y-2">
-                  {report.biggest.map((expense) => (
-                    <li key={expense.id} className="card-row px-3.5 py-2.5 grid grid-cols-[1fr_auto] items-center gap-3">
-                      <div className="min-w-0">
-                        <p className="text-sm font-bold text-[var(--on-surface)] truncate">{expense.note || expense.category}</p>
-                        <p className="text-[11px] text-[var(--on-surface-variant)]">
-                          {formatShortDate(expense.date)} · {expense.category}
-                        </p>
-                      </div>
-                      <span className="text-sm font-bold tabular-nums text-[var(--on-surface)]">{money(expense.amount)}</span>
-                    </li>
-                  ))}
-                </ol>
-              ) : (
-                <p className="text-sm text-[var(--on-surface-variant)]">Only subscriptions this month.</p>
+            <div className="space-y-5 sm:space-y-6 min-w-0">
+              <section className="glass-card p-4 sm:p-6" aria-label="Biggest purchases">
+                <CardHeader title="Biggest purchases" eyebrow="Subscriptions left out" className="!mb-2" />
+                {report.biggest.length > 0 ? (
+                  <ol className="ruled-list">
+                    {report.biggest.map((expense) => (
+                      <li key={expense.id} className="py-3 last:pb-0 flex items-center gap-3">
+                        <CategoryTile category={expense.category} />
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-semibold text-[var(--on-surface)] truncate">{expense.note || expense.category}</p>
+                          <p className="text-xs text-[var(--on-surface-variant)]">
+                            {expense.category}, {formatShortDate(expense.date)}
+                          </p>
+                        </div>
+                        <span className="text-sm font-bold tabular-nums text-[var(--on-surface)]">{money(expense.amount)}</span>
+                      </li>
+                    ))}
+                  </ol>
+                ) : (
+                  <p className="text-sm text-[var(--on-surface-variant)] pt-2">Only subscriptions this month.</p>
+                )}
+              </section>
+
+              {history.length > 1 && (
+                <section className="glass-card p-4 sm:p-6" aria-label="Spending by month">
+                  <CardHeader title="Month by month" eyebrow="The white line is that month’s budget. Pick a bar to open the month" />
+                  <div className="h-48">
+                    <MonthlyHistoryChart
+                      data={history}
+                      currency={currency}
+                      selected={month}
+                      onSelect={(key) => months.includes(key) && setMonth(key)}
+                    />
+                  </div>
+                </section>
               )}
-            </section>
+            </div>
           </div>
         </>
       )}
