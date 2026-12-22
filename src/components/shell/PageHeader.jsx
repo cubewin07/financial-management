@@ -1,17 +1,12 @@
 /**
- * The opening block of every route: a small eyebrow, the page headline, one line of context,
- * and the page's main actions. On phones the actions drop below the text at full width.
+ * The opening block of every route: the page headline, one line of context, and the page's main
+ * actions. The top bar already names the section, so the headline doesn't repeat it.
+ * On phones the actions drop below the text at full width.
  */
-export default function PageHeader({ eyebrow, title, description, actions, children }) {
+export default function PageHeader({ title, description, actions, children }) {
   return (
     <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0 space-y-1.5">
-        {eyebrow ? (
-          <p className="page-eyebrow">
-            <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary)]" aria-hidden="true" />
-            {eyebrow}
-          </p>
-        ) : null}
         <h2 className="page-title">{title}</h2>
         {description ? <p className="page-lede">{description}</p> : null}
         {children}

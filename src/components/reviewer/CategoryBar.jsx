@@ -22,10 +22,10 @@ export default function CategoryBar({
   return (
     <section className={`${CARD} p-5 sm:p-6 space-y-4`} aria-label="Spending by Category">
       <div className="flex items-center justify-between">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+        <h3 className="text-xs font-bold  text-slate-400">
           Spending by Category
         </h3>
-        <span className="text-xs font-black tabular-nums text-slate-100">
+        <span className="text-xs font-bold tabular-nums text-slate-100">
           {formatCurrency(safeTotal, currency)}
         </span>
       </div>
@@ -98,7 +98,7 @@ export default function CategoryBar({
                   </div>
 
                   <div className="text-right shrink-0 flex items-center gap-2">
-                    <span className="text-xs font-black tabular-nums text-slate-100">
+                    <span className="text-xs font-bold tabular-nums text-slate-100">
                       {formatCurrency(val, currency)}
                     </span>
                     <span className="text-[11px] font-semibold text-slate-400 tabular-nums w-8 text-right">

@@ -52,25 +52,22 @@ export const CATEGORIES = [
   'Other',
 ];
 
-export const CATEGORY_COLOR_PALETTE = [
-  '#e2bd6b',
-  '#7fc4a4',
-  '#e9826a',
-  '#8fa9d6',
-  '#c58fb0',
-  '#a8b45c',
-];
-
-export const CHART_COLOR_PALETTE = ['#e2bd6b', '#7fc4a4', '#e9826a', '#8fa9d6', '#c58fb0', '#a8b45c'];
-
-const CATEGORY_COLOR_OVERRIDES = {
-  food: '#7fc4a4',
-  transport: '#8fa9d6',
-  health: '#e9826a',
-  entertainment: '#c58fb0',
-  groceries: '#a8b45c',
-  bills: '#e2bd6b',
+// One hue per category, so a category keeps its colour on every page. The eight hues were checked as a
+// set on the card surface (#1a211e): any two stay apart for readers with colour-blindness and each has
+// at least 3:1 contrast. Change them together, not one at a time.
+const CATEGORY_COLORS = {
+  food: '#21876a',
+  groceries: '#83ac6a',
+  transport: '#387ff4',
+  entertainment: '#985dc2',
+  shopping: '#ee790a',
+  bills: '#9c6d2a',
+  health: '#df4b88',
+  education: '#1fafd1',
+  other: '#8b9991',
 };
+
+export const CATEGORY_COLOR_PALETTE = Object.values(CATEGORY_COLORS).slice(0, 8);
 
 export function roundCurrency(value) {
   const num = toFiniteAmount(value);
@@ -89,8 +86,8 @@ export function hashCode(value = '') {
 export function getCategoryColor(categoryName) {
   const normalizedName = String(categoryName || '').trim().toLowerCase();
 
-  if (CATEGORY_COLOR_OVERRIDES[normalizedName]) {
-    return CATEGORY_COLOR_OVERRIDES[normalizedName];
+  if (CATEGORY_COLORS[normalizedName]) {
+    return CATEGORY_COLORS[normalizedName];
   }
 
   const index = hashCode(normalizedName) % CATEGORY_COLOR_PALETTE.length;
@@ -101,9 +98,10 @@ export function getCategoryBadgeStyle(categoryName) {
   const color = getCategoryColor(categoryName);
 
   return {
-    backgroundColor: `${color}1f`,
-    borderColor: `${color}40`,
-    color,
+    backgroundColor: `${color}26`,
+    borderColor: `${color}66`,
+    // The tint carries the category; the words stay in a text colour so they are readable on any hue.
+    color: 'var(--on-surface)',
   };
 }
 

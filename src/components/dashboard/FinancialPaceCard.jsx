@@ -65,7 +65,6 @@ export default function FinancialPaceCard({
       layout
       className="glass-card p-4 sm:p-6 flex flex-col justify-start relative overflow-hidden h-full"
     >
-      <div className="absolute top-0 right-0 w-44 h-44 bg-[var(--secondary)] opacity-10 blur-3xl rounded-full pointer-events-none" />
 
       <div>
         {/* Card Header */}
@@ -82,11 +81,11 @@ export default function FinancialPaceCard({
         {/* Runway & Month-End Projection (De-duplicated: daily burn & safe limit are in VerdictBlock) */}
         <div className="grid grid-cols-2 gap-2.5 sm:gap-3 mb-3.5 sm:mb-4">
           <div className="min-w-0 p-2.5 sm:p-3 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col justify-between">
-            <span className="text-[10px] sm:text-[11px] font-semibold text-[var(--outline)] uppercase tracking-wider flex items-center gap-1">
+            <span className="text-[11px] font-semibold text-[var(--outline)]  flex items-center gap-1">
               <Calendar size={12} className="text-teal-400 shrink-0" /> <span className="leading-tight">Projected End</span>
             </span>
             <p
-              className={`text-base sm:text-lg font-black mt-1 truncate tabular-nums ${
+              className={`text-base sm:text-lg font-bold mt-1 truncate tabular-nums ${
                 !hasBudget ? 'text-white' : projectedSurplus >= 0 ? 'text-teal-300' : 'text-rose-400'
               }`}
             >
@@ -94,20 +93,20 @@ export default function FinancialPaceCard({
                 ? (projectedSurplus > 0 ? '+' : '') + formatCurrency(Math.abs(projectedSurplus), defaultCurrency)
                 : formatCurrency(projectedEndSpend, defaultCurrency)}
             </p>
-            <p className="text-[10px] text-[var(--on-surface-variant)] mt-0.5 font-medium">
+            <p className="text-[11px] text-[var(--on-surface-variant)] mt-0.5 font-medium">
               {!hasBudget ? 'Estimated total spend' : projectedSurplus >= 0 ? 'Estimated surplus' : 'Estimated overspend'}
             </p>
           </div>
 
           <div className="min-w-0 p-2.5 sm:p-3 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col justify-between">
-            <span className="text-[10px] sm:text-[11px] font-semibold text-[var(--outline)] uppercase tracking-wider flex items-center gap-1">
+            <span className="text-[11px] font-semibold text-[var(--outline)]  flex items-center gap-1">
               <Compass size={12} className="text-[var(--primary)] shrink-0" /> <span className="leading-tight">Budget Velocity</span>
             </span>
-            <p className="text-base sm:text-lg font-black text-white mt-1 tabular-nums">
+            <p className="text-base sm:text-lg font-bold text-white mt-1 tabular-nums">
               {hasBudget ? `${budgetSpentPercent}%` : '—'}{' '}
               {hasBudget && <span className="text-xs font-normal text-slate-400">used</span>}
             </p>
-            <p className="text-[10px] text-[var(--on-surface-variant)] mt-0.5 font-medium">
+            <p className="text-[11px] text-[var(--on-surface-variant)] mt-0.5 font-medium">
               vs {monthProgressPercent}% month elapsed
               {hasBudget ? ` (${!isPacingOver && budgetSpentPercent <= monthProgressPercent ? 'Under pace' : isPacingOver ? 'Over pace' : 'Steady'})` : ''}
             </p>
@@ -123,7 +122,7 @@ export default function FinancialPaceCard({
                 <span className="text-xs text-[var(--on-surface-variant)] shrink-0">Top Category:</span>
                 <span className="text-xs text-white font-bold truncate">{topCategory.name}</span>
               </div>
-              <span className="text-xs text-white font-extrabold shrink-0 tabular-nums">
+              <span className="text-xs text-white font-bold shrink-0 tabular-nums">
                 {formatCurrency(topCategory.amount, defaultCurrency)}
               </span>
             </div>
@@ -134,7 +133,7 @@ export default function FinancialPaceCard({
               <div className="w-2 h-2 rounded-full bg-[var(--secondary)] shrink-0" />
               <span className="text-xs text-[var(--on-surface-variant)] truncate">Recurring Bills Share:</span>
             </div>
-            <span className="text-xs text-[var(--secondary)] font-extrabold shrink-0 tabular-nums">
+            <span className="text-xs text-[var(--secondary)] font-bold shrink-0 tabular-nums">
               {formatCurrency(activeSubsBurden, defaultCurrency)}{hasBudget ? ` (${subSharePercent}%)` : '/mo'}
             </span>
           </div>

@@ -334,7 +334,7 @@ export default function ReceiptReviewDrawer({
           {/* Line Items List (High density on mobile) */}
           <div className="flex-1 overflow-y-auto overscroll-contain px-4 sm:px-6 py-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <span className="text-xs font-semibold  text-slate-400">
                 Extracted Items ({editingItems.length})
               </span>
               <button

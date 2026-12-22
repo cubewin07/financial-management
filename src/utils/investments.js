@@ -10,13 +10,14 @@ export const INVESTMENT_CATEGORIES = [
   'Other',
 ];
 
+// Same checked hues as the spending categories (see finance.js).
 export const INVESTMENT_CATEGORY_COLORS = {
-  Cash: '#5fae8c',
-  Equities: '#e2bd6b',
-  Retirement: '#d9694e',
-  Crypto: '#f2a38d',
-  Property: '#b8893a',
-  Other: '#a9dcc3',
+  Cash: '#21876a',
+  Equities: '#387ff4',
+  Retirement: '#9c6d2a',
+  Crypto: '#ee790a',
+  Property: '#985dc2',
+  Other: '#8b9991',
 };
 
 export const INVESTMENT_CURRENCY_OPTIONS = [
@@ -130,7 +131,7 @@ export function summarizeInvestments(convertedInvestments = []) {
         total,
         rawPercent,
         displayPercent,
-        color: INVESTMENT_CATEGORY_COLORS[name] || '#e2bd6b',
+        color: INVESTMENT_CATEGORY_COLORS[name] || INVESTMENT_CATEGORY_COLORS.Other,
       };
     })
     .sort((a, b) => b.total - a.total);

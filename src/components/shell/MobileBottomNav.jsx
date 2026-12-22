@@ -55,22 +55,22 @@ export default function MobileBottomNav({ onAddExpense, unreadFeedbackCount = 0,
   };
 
   const moreNavItems = [
-    { name: 'Transactions', path: '/transactions', icon: ListFilter, desc: 'Search & export history' },
-    { name: 'Month Report', path: '/report', icon: FileText, desc: 'Close out the month' },
-    { name: 'Split Expenses', path: '/splits', icon: HandCoins, desc: 'Shared costs & balances' },
+    { name: 'Transactions', path: '/transactions', icon: ListFilter, desc: 'Search and export' },
+    { name: 'Month report', path: '/report', icon: FileText, desc: 'Close out the month' },
+    { name: 'Split expenses', path: '/splits', icon: HandCoins, desc: 'Shared costs' },
     {
-      name: 'Review Hub',
+      name: 'Review hub',
       path: '/review-hub',
       to: unreadFeedbackCount > 0 ? '/review-hub?view=mine' : '/review-hub',
       icon: Users,
       desc: unreadFeedbackCount > 0
         ? `${unreadFeedbackCount} new reviewer note${unreadFeedbackCount === 1 ? '' : 's'}`
-        : 'Feedback & sharing',
+        : 'Budget feedback',
     },
-    { name: 'Savings Goals', path: '/savings', icon: Target, desc: 'Targets & Carry-over' },
-    { name: 'Investments', path: '/investments', icon: TrendingUp, desc: 'Net worth & assets' },
-    { name: 'Budget Settings', path: '/settings', icon: Sliders, desc: 'Income & category limits' },
-    { name: 'Notifications', path: '/notifications', icon: Bell, desc: 'Bill alerts & activity' },
+    { name: 'Savings goals', path: '/savings', icon: Target, desc: 'Targets and carry-over' },
+    { name: 'Investments', path: '/investments', icon: TrendingUp, desc: 'Net worth and assets' },
+    { name: 'Budget settings', path: '/settings', icon: Sliders, desc: 'Income and limits' },
+    { name: 'Notifications', path: '/notifications', icon: Bell, desc: 'Bill and budget alerts' },
   ];
 
   const matchesNavPath = (path) => {
@@ -109,10 +109,7 @@ export default function MobileBottomNav({ onAddExpense, unreadFeedbackCount = 0,
               className="fixed bottom-0 left-0 right-0 z-50 rounded-t-3xl bg-[var(--surface-container-high)] border-t border-[color-mix(in_srgb,var(--outline-variant)_60%,transparent)] p-6 pb-[max(2rem,env(safe-area-inset-bottom))] lg:hidden shadow-2xl overscroll-contain max-h-[85dvh] overflow-y-auto focus:outline-none"
             >
               <div className="flex items-center justify-between mb-4 pb-2 border-b border-white/10">
-                <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-[var(--primary)]" />
-                  <h3 className="text-base font-bold text-[var(--on-surface)]">More Features</h3>
-                </div>
+                <h3 className="text-base font-bold text-[var(--on-surface)]">More</h3>
                 <button
                   type="button"
                   onClick={() => setIsMoreOpen(false)}
@@ -143,7 +140,7 @@ export default function MobileBottomNav({ onAddExpense, unreadFeedbackCount = 0,
                       </div>
                       <div>
                         <p className={`text-xs font-bold ${isActive ? 'text-white' : 'text-slate-200'}`}>{item.name}</p>
-                        <p className="text-[10px] text-slate-400 mt-0.5">{item.desc}</p>
+                        <p className="text-[11px] text-slate-400 mt-0.5">{item.desc}</p>
                       </div>
                     </NavLink>
                   );
@@ -166,7 +163,7 @@ export default function MobileBottomNav({ onAddExpense, unreadFeedbackCount = 0,
       {/* Main Glass Bottom Bar */}
       <nav
         aria-label="Mobile Navigation"
-        className="fixed bottom-0 left-0 right-0 z-40 lg:hidden bg-[color-mix(in_srgb,var(--surface-container-lowest)_92%,transparent)] backdrop-blur-2xl border-t border-[color-mix(in_srgb,var(--outline-variant)_40%,transparent)] px-3 pt-1.5 pb-[max(0.6rem,env(safe-area-inset-bottom))] shadow-[0_-8px_25px_rgba(0,0,0,0.4)]"
+        className="fixed bottom-0 left-0 right-0 z-40 lg:hidden bg-[color-mix(in_srgb,var(--surface-container-lowest)_92%,transparent)] backdrop-blur-2xl border-t border-[color-mix(in_srgb,var(--outline-variant)_40%,transparent)] px-3 pt-1.5 pb-[max(0.6rem,env(safe-area-inset-bottom))]"
       >
         <div className="max-w-md mx-auto flex items-center justify-between relative">
           {/* Home */}
@@ -190,7 +187,7 @@ export default function MobileBottomNav({ onAddExpense, unreadFeedbackCount = 0,
                     />
                   )}
                 </div>
-                <span className="text-[10px] font-semibold mt-0.5">Home</span>
+                <span className="text-[11px] font-semibold mt-0.5">Home</span>
               </>
             )}
           </NavLink>
@@ -215,7 +212,7 @@ export default function MobileBottomNav({ onAddExpense, unreadFeedbackCount = 0,
                     />
                   )}
                 </div>
-                <span className="text-[10px] font-semibold mt-0.5">Analytics</span>
+                <span className="text-[11px] font-semibold mt-0.5">Analytics</span>
               </>
             )}
           </NavLink>
@@ -228,7 +225,7 @@ export default function MobileBottomNav({ onAddExpense, unreadFeedbackCount = 0,
                 setIsMoreOpen(false);
                 onAddExpense?.();
               }}
-              className="w-12 h-12 rounded-full bg-gradient-to-b from-[var(--primary)] to-purple-400 text-[var(--background)] flex items-center justify-center shadow-[0_4px_20px_rgba(226,189,107,0.45)] hover:scale-105 active:scale-95 transition-transform"
+              className="w-12 h-12 rounded-full bg-[var(--primary)] text-[var(--background)] flex items-center justify-center shadow-lg active:scale-95 transition-transform"
               aria-label="Add transaction"
             >
               <Plus size={24} strokeWidth={2.5} />
@@ -255,7 +252,7 @@ export default function MobileBottomNav({ onAddExpense, unreadFeedbackCount = 0,
                     />
                   )}
                 </div>
-                <span className="text-[10px] font-semibold mt-0.5">Subs</span>
+                <span className="text-[11px] font-semibold mt-0.5">Subs</span>
               </>
             )}
           </NavLink>
@@ -273,13 +270,13 @@ export default function MobileBottomNav({ onAddExpense, unreadFeedbackCount = 0,
             <div className="relative p-1">
               <MoreHorizontal size={20} />
               {unreadFeedbackCount > 0 && !isMoreOpen && (
-                <span className="absolute top-0.5 right-0.5 w-2 h-2 rounded-full bg-amber-400 ring-2 ring-[var(--surface-container-lowest)] animate-pulse" />
+                <span className="absolute top-0.5 right-0.5 w-2 h-2 rounded-full bg-amber-400 ring-2 ring-[var(--surface-container-lowest)]" />
               )}
               {(isMoreActive || isMoreOpen) && (
                 <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-0.5 rounded-full bg-[var(--primary)]" />
               )}
             </div>
-            <span className="text-[10px] font-semibold mt-0.5">More</span>
+            <span className="text-[11px] font-semibold mt-0.5">More</span>
           </button>
         </div>
       </nav>

@@ -213,7 +213,7 @@ export function CustomSelect({
   return (
     <div className={`relative flex flex-col gap-1.5 ${className}`}>
       {label && (
-        <label id={`${selectId}-label`} htmlFor={selectId} className="text-xs font-medium text-slate-300 tracking-wide">
+        <label id={`${selectId}-label`} htmlFor={selectId} className="text-xs font-medium text-slate-300">
           {label}
         </label>
       )}

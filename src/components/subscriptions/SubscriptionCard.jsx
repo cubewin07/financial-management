@@ -80,9 +80,9 @@ export default function SubscriptionCard({ subscription, onClick, onToggle, onUp
   };
 
   return (
-    <div className={`glass-card relative overflow-hidden group transition-all duration-300 rounded-2xl sm:rounded-3xl ${
+    <div className={`glass-card relative overflow-hidden group transition-all duration-300 ${
       active 
-        ? 'hover:border-[color-mix(in_srgb,var(--primary)_40%,transparent)] bg-gradient-to-br from-white/[0.03] to-transparent' 
+        ? 'hover:border-[color-mix(in_srgb,var(--primary)_40%,transparent)]' 
         : 'opacity-60 border-white/5 bg-slate-950/40'
     }`}>
       {/* Background ambient glow (desktop only) */}
@@ -126,18 +126,18 @@ export default function SubscriptionCard({ subscription, onClick, onToggle, onUp
             <div className="flex items-center gap-1.5 min-w-0">
               <h3 className="text-xs font-bold text-slate-100 min-w-0 break-words line-clamp-2">{name}</h3>
               {!active && (
-                <span className="text-[9px] uppercase font-bold text-slate-400 bg-slate-800 px-1.5 py-px rounded border border-white/10 shrink-0">
+                <span className="text-[11px]  font-bold text-slate-400 bg-slate-800 px-1.5 py-px rounded border border-white/10 shrink-0">
                   Off
                 </span>
               )}
               {isAlert && active && alertText && (
-                <span className="text-[9px] uppercase font-bold text-rose-300 bg-rose-500/15 px-1.5 py-px rounded border border-rose-500/30 shrink-0">
+                <span className="text-[11px]  font-bold text-rose-300 bg-rose-500/15 px-1.5 py-px rounded border border-rose-500/30 shrink-0">
                   {daysUntil <= 0 ? 'Today' : `${daysUntil}d`}
                 </span>
               )}
             </div>
             <div className="text-[11px] mt-0.5">
-              <span className="font-extrabold text-[var(--secondary)] shrink-0">{formattedDate}</span>
+              <span className="font-bold text-[var(--secondary)] shrink-0">{formattedDate}</span>
             </div>
           </div>
         </div>
@@ -178,7 +178,7 @@ export default function SubscriptionCard({ subscription, onClick, onToggle, onUp
               type="button"
               onClick={handleSkipNext}
               disabled={isPending}
-              className="pointer-events-auto ml-auto -mr-1.5 min-h-[44px] min-w-[44px] px-2.5 rounded-xl text-[10px] uppercase font-bold tracking-wider text-purple-300 hover:bg-purple-500/15 transition-all flex items-center justify-center gap-1 active:scale-95 cursor-pointer disabled:opacity-50"
+              className="pointer-events-auto ml-auto -mr-1.5 min-h-[44px] min-w-[44px] px-2.5 rounded-xl text-[11px]  font-bold text-purple-300 hover:bg-purple-500/15 transition-all flex items-center justify-center gap-1 active:scale-95 cursor-pointer disabled:opacity-50"
               title={`Skip next ${frequency === 'weekly' ? 'week' : 'cycle'}`}
               aria-label={`Skip next billing cycle for ${name}`}
             >
@@ -249,19 +249,19 @@ export default function SubscriptionCard({ subscription, onClick, onToggle, onUp
           <div className="flex items-center justify-between gap-2 min-h-[26px]">
             <div className="flex items-center gap-2 flex-wrap">
               {active ? (
-                <span className="text-[10px] uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-[color-mix(in_srgb,var(--primary)_15%,transparent)] text-[var(--primary)] font-extrabold border border-[color-mix(in_srgb,var(--primary)_30%,transparent)] flex items-center gap-1">
+                <span className="text-[11px]  px-2.5 py-0.5 rounded-full bg-[color-mix(in_srgb,var(--primary)_15%,transparent)] text-[var(--primary)] font-bold border border-[color-mix(in_srgb,var(--primary)_30%,transparent)] flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary)]" />
                   Active
                 </span>
               ) : (
-                <span className="text-[10px] uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 font-bold border border-white/10 flex items-center gap-1">
+                <span className="text-[11px]  px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 font-bold border border-white/10 flex items-center gap-1">
                   <Power className="w-2.5 h-2.5" />
                   Disabled
                 </span>
               )}
 
               {isAlert && active && alertText && (
-                <span className="text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/30 font-bold">
+                <span className="text-[11px]  px-2.5 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/30 font-bold">
                   {alertText}
                 </span>
               )}
@@ -272,7 +272,7 @@ export default function SubscriptionCard({ subscription, onClick, onToggle, onUp
                 type="button"
                 onClick={handleSkipNext}
                 disabled={isPending}
-                className="pointer-events-auto text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-lg bg-purple-500/15 hover:bg-purple-500/30 text-purple-300 border border-purple-400/25 transition-all flex items-center gap-1 cursor-pointer shrink-0 shadow-sm disabled:opacity-50"
+                className="pointer-events-auto text-[11px]  font-bold px-2.5 py-1 rounded-lg bg-purple-500/15 hover:bg-purple-500/30 text-purple-300 border border-purple-400/25 transition-all flex items-center gap-1 cursor-pointer shrink-0 shadow-sm disabled:opacity-50"
                 title={`Skip next ${frequency === 'weekly' ? 'week (uni off)' : 'billing cycle'}`}
               >
                 <FastForward className="w-2.5 h-2.5" />
@@ -286,23 +286,23 @@ export default function SubscriptionCard({ subscription, onClick, onToggle, onUp
         <div className="pt-3 border-t border-white/10 mt-4">
           <div className="grid grid-cols-2 gap-3 items-end">
             <div>
-              <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">
+              <p className="text-[11px] font-semibold text-slate-400  mb-1">
                 {subscription.conversion_missing ? 'Billed' : 'Cost / mo'}
               </p>
-              <p className="text-xl font-black text-slate-100 tabular-nums tracking-tight">
+              <p className="text-xl font-bold text-slate-100 tabular-nums tracking-tight">
                 {subscription.conversion_missing ? billedText : formatCurrency(monthlyCost, budgetCurrency)}
               </p>
               {subscription.conversion_missing ? (
-                <p className="text-[10px] text-amber-300 mt-0.5">FX rate unavailable</p>
+                <p className="text-[11px] text-amber-300 mt-0.5">FX rate unavailable</p>
               ) : (
                 billedInOtherCurrency && (
-                  <p className="text-[10px] text-slate-400 mt-0.5">Billed {billedText}</p>
+                  <p className="text-[11px] text-slate-400 mt-0.5">Billed {billedText}</p>
                 )
               )}
             </div>
             <div>
-              <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Next Billing</p>
-              <div className="flex items-center gap-1.5 text-sm font-extrabold text-[var(--secondary)]">
+              <p className="text-[11px] font-semibold text-slate-400  mb-1">Next Billing</p>
+              <div className="flex items-center gap-1.5 text-sm font-bold text-[var(--secondary)]">
                 <Calendar className="w-3.5 h-3.5 shrink-0 opacity-80" />
                 <span className="truncate">{formattedDate}</span>
               </div>

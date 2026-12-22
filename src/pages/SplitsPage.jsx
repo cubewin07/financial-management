@@ -77,7 +77,6 @@ export default function SplitsPage({ splits = [], onAddSplit, onSettle, onRemove
   return (
     <div className="space-y-5 sm:space-y-6">
       <PageHeader
-        eyebrow="Shared costs"
         title="Split expenses"
         description="Only your share counts toward your budget. The rest stays as a balance until you settle up."
       />
@@ -176,7 +175,7 @@ export default function SplitsPage({ splits = [], onAddSplit, onSettle, onRemove
                       {entry.balance > 0 ? 'owes you' : 'you owe'} · {entry.count} item{entry.count === 1 ? '' : 's'}
                     </p>
                   </div>
-                  <span className={`text-sm sm:text-base font-extrabold tabular-nums ${entry.balance > 0 ? 'text-emerald-300' : 'text-amber-300'}`}>
+                  <span className={`text-sm sm:text-base font-bold tabular-nums ${entry.balance > 0 ? 'text-emerald-300' : 'text-amber-300'}`}>
                     {money(Math.abs(entry.balance))}
                   </span>
                   <button

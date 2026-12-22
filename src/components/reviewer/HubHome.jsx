@@ -105,7 +105,7 @@ export default function HubHome({
       {activeView === 'reviewing' && (
         <div className="space-y-4 animate-in fade-in duration-300">
           <div className="flex items-center justify-between px-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+            <span className="text-xs font-bold  text-slate-400">
               Budgets Shared With You ({revieweeCandidates.length})
             </span>
           </div>

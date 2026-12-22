@@ -139,7 +139,7 @@ return (
         ) : (
           <div className="space-y-2">
             <div className="flex items-baseline justify-between">
-              <span className="text-xl font-black tabular-nums text-white">
+              <span className="text-xl font-bold tabular-nums text-white">
                 {formatCurrency(spent, currency)}
               </span>
               {hasBudget && (

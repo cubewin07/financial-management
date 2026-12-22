@@ -77,7 +77,7 @@ export default function AdviceComposer({
       <div className="flex flex-wrap items-center justify-between gap-2">
         {!embedded && (
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+            <h3 className="text-xs font-bold  text-slate-400">
               Leave Monthly Advice
             </h3>
             {targetMonthLabel && (

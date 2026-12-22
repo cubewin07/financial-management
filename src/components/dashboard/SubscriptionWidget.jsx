@@ -58,7 +58,6 @@ export default function SubscriptionWidget({ subscriptions = [], defaultCurrency
       layout
       className="glass-card p-4 sm:p-6 flex flex-col justify-start relative overflow-hidden h-full"
     >
-      <div className="absolute bottom-0 right-0 w-40 h-40 bg-[var(--secondary)] opacity-10 blur-3xl rounded-full pointer-events-none" />
 
       <CardHeader
         title="Active Subscriptions"
@@ -128,12 +127,12 @@ export default function SubscriptionWidget({ subscriptions = [], defaultCurrency
                     </div>
                   </div>
                   <div className="text-right shrink-0 ml-3">
-                    <span className="text-label-md text-[var(--on-surface)] font-extrabold inline-block tabular-nums">
+                    <span className="text-label-md text-[var(--on-surface)] font-bold inline-block tabular-nums">
                       {displayAmount}
-                      <span className="text-[10px] font-medium text-[var(--outline)]">/{sub.frequency === 'weekly' ? 'wk' : 'mo'}</span>
+                      <span className="text-[11px] font-medium text-[var(--outline)]">/{sub.frequency === 'weekly' ? 'wk' : 'mo'}</span>
                     </span>
                     {sub.conversion_missing && (
-                      <p className="text-[10px] text-amber-300 mt-0.5">FX rate missing</p>
+                      <p className="text-[11px] text-amber-300 mt-0.5">FX rate missing</p>
                     )}
                   </div>
                 </motion.div>

@@ -71,8 +71,8 @@ export default function MonthlySpendingChart({ data = [], defaultCurrency }) {
                         <div className="bg-[#141a17]/95 border border-white/15 rounded-xl p-3 shadow-[0_12px_30px_rgba(0,0,0,0.5)] backdrop-blur-xl flex items-center gap-3">
                           <div className="w-3 h-3 rounded-full shrink-0 shadow-sm" style={{ backgroundColor: color }} />
                           <div>
-                            <p className="text-[11px] uppercase tracking-wider text-[var(--outline)] font-bold mb-0.5">{entry.name}</p>
-                            <p className="text-label-md text-white font-extrabold tabular-nums">{formatCurrency(payload[0].value, defaultCurrency || 'NZD')}</p>
+                            <p className="text-[11px]  text-[var(--outline)] font-bold mb-0.5">{entry.name}</p>
+                            <p className="text-label-md text-white font-bold tabular-nums">{formatCurrency(payload[0].value, defaultCurrency || 'NZD')}</p>
                           </div>
                         </div>
                       );
@@ -105,7 +105,7 @@ export default function MonthlySpendingChart({ data = [], defaultCurrency }) {
 
           {/* Quick Legend List (Tap-friendly on Mobile & Hover on Desktop) */}
           <div className="lg:w-48 shrink-0 flex flex-col justify-start space-y-2 border-t lg:border-t-0 lg:border-l border-white/10 pt-3 lg:pt-0 lg:pl-4">
-            <span className="text-[10px] uppercase font-bold text-[var(--outline)] tracking-wider">Top Breakdown</span>
+            <span className="text-[11px]  font-bold text-[var(--outline)]">Top Breakdown</span>
             <div className="grid sm:grid-cols-2 lg:grid-cols-1 gap-1.5">
               {data.map((item, idx) => {
                 const color = item.color || getCategoryColor(item.name);
@@ -129,7 +129,7 @@ export default function MonthlySpendingChart({ data = [], defaultCurrency }) {
                     </div>
                     <div className="text-right shrink-0 ml-2 tabular-nums">
                       <span className="text-xs text-white font-bold block">{formatCurrency(item.value, defaultCurrency)}</span>
-                      <span className="text-[10px] text-[var(--outline)] font-medium block">{pct}%</span>
+                      <span className="text-[11px] text-[var(--outline)] font-medium block">{pct}%</span>
                     </div>
                   </button>
                 );

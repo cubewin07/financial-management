@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 
-export default function LoadingState({ message = 'Loading financial data...' }) {
+export default function LoadingState({ message = 'Loading your data…' }) {
   return (
     <div className="flex items-center justify-center min-h-[300px] w-full">
       <motion.div
@@ -9,16 +9,11 @@ export default function LoadingState({ message = 'Loading financial data...' }) 
         exit={{ opacity: 0, scale: 0.95 }}
         className="glass-card p-8 rounded-2xl flex flex-col items-center justify-center text-center max-w-md w-full relative overflow-hidden"
       >
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 bg-[var(--primary)] opacity-15 blur-3xl rounded-full pointer-events-none" />
-        
-        {/* Neon Spinner */}
-        <div className="relative w-14 h-14 mb-5 flex items-center justify-center">
-          <div className="absolute inset-0 rounded-full border-4 border-[rgba(226,189,107,0.15)]" />
-          <div className="absolute inset-0 rounded-full border-4 border-transparent border-t-[var(--primary)] border-r-[var(--tertiary)] animate-spin" />
-        </div>
-
-        <h2 className="text-headline-md text-[var(--on-surface)] mb-1">Syncing</h2>
-        <p className="text-body-md text-[var(--on-surface-variant)]">{message}</p>
+        <div
+          aria-hidden="true"
+          className="w-9 h-9 mb-4 rounded-full border-4 border-white/10 border-t-[var(--primary)] animate-spin motion-reduce:animate-none"
+        />
+        <p role="status" className="text-sm text-[var(--on-surface-variant)]">{message}</p>
       </motion.div>
     </div>
   );

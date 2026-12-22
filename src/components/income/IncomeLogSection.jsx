@@ -51,7 +51,7 @@ export default function IncomeLogSection({ entries = [], expected = 0, onAdd, on
         <div className="space-y-3">
           <div>
             <p className="card-eyebrow">{formatMonthLabel(thisMonth.month)}</p>
-            <p className="mt-1 text-2xl sm:text-3xl font-black tabular-nums text-slate-100">{money(thisMonth.received)}</p>
+            <p className="mt-1 text-2xl sm:text-3xl font-bold tabular-nums text-slate-100">{money(thisMonth.received)}</p>
             {expected > 0 ? (
               <p className="text-xs text-slate-400 mt-0.5 tabular-nums">
                 of {money(expected)} expected · {thisMonth.received > 0 ? differenceLabel(thisMonth.difference) : 'nothing logged yet'}

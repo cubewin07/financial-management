@@ -200,7 +200,7 @@ export function CustomDatePicker({
   return (
     <div className={`relative flex flex-col gap-1.5 ${className}`}>
       {label && (
-        <label htmlFor={pickerId} className="text-xs font-medium text-slate-300 tracking-wide">
+        <label htmlFor={pickerId} className="text-xs font-medium text-slate-300">
           {label} {required && <span className="text-purple-400">*</span>}
         </label>
       )}
@@ -331,7 +331,7 @@ export function CustomDatePicker({
                 {/* Days of Week Header */}
                 <div className="grid grid-cols-7 gap-1 text-center mb-1">
                   {DAYS_HEADER.map((day) => (
-                    <span key={day} className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider py-1">
+                    <span key={day} className="text-[11px] font-bold text-slate-400  py-1">
                       {day}
                     </span>
                   ))}
@@ -353,7 +353,7 @@ export function CustomDatePicker({
                         aria-pressed={isSelected}
                         aria-current={isToday ? 'date' : undefined}
                         className={`min-h-[44px] sm:min-h-[32px] rounded-lg text-xs font-semibold flex items-center justify-center transition-all cursor-pointer ${isSelected
-                            ? 'bg-[var(--primary)] text-[var(--on-primary)] font-extrabold scale-105'
+                            ? 'bg-[var(--primary)] text-[var(--on-primary)] font-bold scale-105'
                             : isToday
                               ? 'border border-purple-400/60 text-purple-300 font-bold bg-purple-500/10 hover:bg-purple-500/25'
                               : isCurrentMonth

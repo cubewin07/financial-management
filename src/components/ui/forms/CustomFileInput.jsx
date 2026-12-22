@@ -106,7 +106,7 @@ export function CustomFileInput({
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
       {label && (
-        <label htmlFor={inputId} className="text-xs font-medium text-slate-300 tracking-wide">
+        <label htmlFor={inputId} className="text-xs font-medium text-slate-300">
           {label}
         </label>
       )}
@@ -225,7 +225,7 @@ export function CustomFileInput({
                     <span className="truncate max-w-[130px] sm:max-w-[160px] text-[11px]">
                       {file.name}
                     </span>
-                    <span className="text-[10px] text-slate-400">
+                    <span className="text-[11px] text-slate-400">
                       {(file.size / 1024).toFixed(0)}k
                     </span>
                     <button

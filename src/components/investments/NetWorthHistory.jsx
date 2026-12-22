@@ -23,9 +23,9 @@ export default function NetWorthHistory({ snapshots = [], currency = 'NZD' }) {
   const change = getNetWorthChange(series);
 
   return (
-    <section className="glass-card p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-white/10 space-y-3" aria-label="Net worth over time">
+    <section className="glass-card p-4 sm:p-6 space-y-3" aria-label="Net worth over time">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <h3 className="text-xs sm:text-sm font-bold text-slate-100 uppercase tracking-wider flex items-center gap-2">
+        <h3 className="text-xs sm:text-sm font-bold text-slate-100  flex items-center gap-2">
           <LineChartIcon size={16} className="text-purple-400 shrink-0" /> Net worth over time
         </h3>
         {change && (

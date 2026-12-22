@@ -87,7 +87,6 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
   return (
     <div className="space-y-5 sm:space-y-6">
       <PageHeader
-        eyebrow="Transactions"
         title="Every expense, searchable"
         description="Find any purchase by what it was, when, or how much, and export what you find."
         actions={
@@ -206,7 +205,7 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
             <section key={group.key} aria-label={group.label}>
               {group.label && (
                 <div className="flex items-baseline justify-between gap-3 px-1 mb-2">
-                  <h2 className="text-[11px] font-bold uppercase tracking-wider text-[var(--on-surface-variant)]">{group.label}</h2>
+                  <h2 className="text-[11px] font-bold  text-[var(--on-surface-variant)]">{group.label}</h2>
                   <span className="text-xs font-semibold tabular-nums text-[var(--outline)]">
                     {formatCurrency(group.total, defaultCurrency)}
                   </span>
@@ -245,7 +244,7 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
                             {!groupedByDay && <span>{formatShortDate(expense.date)}</span>}
                           </div>
                         </div>
-                        <span className="text-sm sm:text-base font-extrabold tabular-nums text-[var(--on-surface)]">
+                        <span className="text-sm sm:text-base font-bold tabular-nums text-[var(--on-surface)]">
                           {formatCurrency(expense.amount, defaultCurrency)}
                         </span>
                       </button>

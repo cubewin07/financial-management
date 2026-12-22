@@ -87,7 +87,7 @@ export default function ReceiptReviewBanner({
 
         {/* Unreadable / Failed Receipt Notification Alert */}
         {failedReceipts.length > 0 && (
-          <div className="mb-3 rounded-xl border border-rose-500/30 bg-gradient-to-r from-rose-950/60 to-slate-900/80 px-3.5 py-2.5 backdrop-blur-md flex items-center justify-between gap-2.5 text-xs text-rose-300 shadow-md">
+          <div className="mb-3 rounded-xl border border-rose-500/30 bg-[var(--surface-container)] px-3.5 py-2.5 backdrop-blur-md flex items-center justify-between gap-2.5 text-xs text-rose-300 shadow-md">
             <div className="flex items-start sm:items-center gap-2.5 min-w-0">
               <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5 sm:mt-0" />
               <div className="min-w-0">
@@ -116,9 +116,7 @@ export default function ReceiptReviewBanner({
 
         {readyCount > 0 ? (
           /* Ready For Review State */
-          <div className="relative overflow-hidden rounded-2xl border border-purple-500/30 bg-gradient-to-r from-purple-950/40 via-slate-900/60 to-purple-900/30 p-3.5 sm:p-4 backdrop-blur-xl shadow-[0_8px_30px_rgb(0,0,0,0.25)]">
-            {/* Ambient background glow */}
-            <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-purple-500/15 blur-2xl pointer-events-none" />
+          <div className="relative overflow-hidden rounded-2xl border border-purple-500/30 bg-[var(--surface-container)] p-3.5 sm:p-4 backdrop-blur-xl shadow-[0_8px_30px_rgb(0,0,0,0.25)]">
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 relative z-10">
               {/* Left Side: Summary & Badge */}
@@ -133,7 +131,7 @@ export default function ReceiptReviewBanner({
 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold tracking-wide uppercase bg-purple-500/20 text-purple-300 border border-purple-400/20">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold  bg-purple-500/20 text-purple-300 border border-purple-400/20">
                       <Sparkles className="w-3 h-3 text-purple-300" />
                       Agent Processed
                     </span>

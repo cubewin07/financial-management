@@ -14,7 +14,7 @@ export default function WorthALookStrip({
   return (
     <section className="space-y-3" aria-label="Worth a look">
       <div className="flex items-center justify-between">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+        <h3 className="text-xs font-bold  text-slate-400">
           Worth a look
         </h3>
         {items.length > 0 && (
@@ -60,7 +60,7 @@ export default function WorthALookStrip({
                   </p>
                 </div>
                 <div className="text-right shrink-0">
-                  <span className="text-xs font-extrabold tabular-nums text-slate-100">
+                  <span className="text-xs font-bold tabular-nums text-slate-100">
                     {formatCurrency(item.amount, currency)}
                   </span>
                 </div>
@@ -95,7 +95,7 @@ export default function WorthALookStrip({
                 </div>
 
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-sm font-black tabular-nums text-slate-100">
+                  <span className="text-sm font-bold tabular-nums text-slate-100">
                     {formatCurrency(item.amount, currency)}
                   </span>
                   <span className="text-[11px] font-semibold text-amber-300/90 truncate">

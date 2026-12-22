@@ -62,7 +62,7 @@ export default function PaceHeroCard({
     <section className={`${CARD} p-5 sm:p-6 space-y-4`} aria-label="Monthly Pace Summary">
       {/* Header Label + Status Chip */}
       <div className="flex items-center justify-between gap-3">
-        <div className="text-[11px] font-bold tracking-widest uppercase text-slate-400 truncate">
+        <div className="text-[11px] font-bold  text-slate-400 truncate">
           {name ? `${name.toUpperCase()} · ` : ''}
           {monthLabel.toUpperCase()}
         </div>
@@ -108,20 +108,20 @@ export default function PaceHeroCard({
       {/* Stats row: 2x2 grid on mobile, 4 columns on desktop */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
         <div className="space-y-0.5">
-          <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          <span className="block text-[11px] font-bold  text-slate-400">
             Spent
           </span>
-          <span className="block text-lg sm:text-xl font-black tabular-nums text-slate-100">
+          <span className="block text-lg sm:text-xl font-bold tabular-nums text-slate-100">
             {formatCurrency(spent, currency)}
           </span>
         </div>
 
         <div className="space-y-0.5">
-          <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          <span className="block text-[11px] font-bold  text-slate-400">
             Left
           </span>
           <span
-            className={`block text-lg sm:text-xl font-black tabular-nums ${
+            className={`block text-lg sm:text-xl font-bold tabular-nums ${
               status === 'none'
                 ? 'text-slate-400'
                 : remaining < 0
@@ -134,19 +134,19 @@ export default function PaceHeroCard({
         </div>
 
         <div className="space-y-0.5">
-          <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          <span className="block text-[11px] font-bold  text-slate-400">
             Per day
           </span>
-          <span className="block text-lg sm:text-xl font-black tabular-nums text-slate-100">
+          <span className="block text-lg sm:text-xl font-bold tabular-nums text-slate-100">
             {formatCurrency(pace?.dailyAvg ?? 0, currency)}
           </span>
         </div>
 
         <div className="space-y-0.5">
-          <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          <span className="block text-[11px] font-bold  text-slate-400">
             Safe / day
           </span>
-          <span className="block text-lg sm:text-xl font-black tabular-nums text-slate-100">
+          <span className="block text-lg sm:text-xl font-bold tabular-nums text-slate-100">
             {status === 'none' ? '—' : formatCurrency(pace?.safeDailyAllowance ?? 0, currency)}
           </span>
         </div>

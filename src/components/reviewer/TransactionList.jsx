@@ -68,9 +68,9 @@ export default function TransactionList({
           aria-label={`${group.label} spending`}
         >
           {/* Day Header */}
-          <div className="flex items-center justify-between px-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="flex items-center justify-between px-1 text-[11px] font-bold  text-slate-400">
             <span>{group.label}</span>
-            <span className="tabular-nums font-extrabold text-slate-300">
+            <span className="tabular-nums font-bold text-slate-300">
               {formatCurrency(group.total, currency)}
             </span>
           </div>
@@ -120,7 +120,7 @@ export default function TransactionList({
                       <span className="text-xs sm:text-sm font-bold tabular-nums text-slate-300">
                         {formatCurrency(expense.amount, currency)}
                       </span>
-                      <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-white/5 text-slate-400 border border-white/5">
+                      <span className="px-1.5 py-0.5 rounded text-[11px] font-medium bg-white/5 text-slate-400 border border-white/5">
                         Recurring
                       </span>
                     </div>
@@ -159,11 +159,11 @@ export default function TransactionList({
 
                   {/* Amount & Comment count */}
                   <div className="text-right shrink-0 flex flex-col items-end gap-1">
-                    <span className="text-xs sm:text-sm font-black tabular-nums text-slate-100">
+                    <span className="text-xs sm:text-sm font-bold tabular-nums text-slate-100">
                       {formatCurrency(expense.amount, currency)}
                     </span>
                     {commentCount > 0 ? (
-                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-400/20">
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-400/20">
                         <MessageCircle size={10} />
                         <span>{commentCount}</span>
                       </span>

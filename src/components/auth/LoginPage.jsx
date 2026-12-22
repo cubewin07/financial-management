@@ -150,7 +150,7 @@ export default function LoginPage({ onDatabaseError }) {
       >
         {/* Brand Header */}
         <div className="text-center mb-6">
-          <div className="mx-auto mb-3 w-11 h-11 rounded-xl bg-gradient-to-b from-[var(--primary)] to-purple-400 flex items-center justify-center">
+          <div className="mx-auto mb-3 w-11 h-11 rounded-xl bg-[var(--primary)] flex items-center justify-center">
             <Wallet size={22} className="text-[var(--on-primary)]" aria-hidden="true" />
           </div>
           <h1 className="page-title text-[2rem] sm:text-[2.375rem]">

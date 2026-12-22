@@ -257,13 +257,13 @@ export default function CategoryAnalysisTable({
                       <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: cat.color }} />
                       <span className="text-xs font-bold text-slate-100 truncate">{cat.name}</span>
                       {isSelected && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-purple-400/20 text-purple-300 font-bold shrink-0">
+                        <span className="text-[11px] px-1.5 py-0.5 rounded bg-purple-400/20 text-purple-300 font-bold shrink-0">
                           Filtered
                         </span>
                       )}
                     </div>
                     <div className="text-right shrink-0">
-                      <span className="text-sm font-black text-slate-100 tabular-nums">{currentFormatted}</span>
+                      <span className="text-sm font-bold text-slate-100 tabular-nums">{currentFormatted}</span>
                     </div>
                   </div>
 
@@ -272,7 +272,7 @@ export default function CategoryAnalysisTable({
                     <div className="mt-2 space-y-1">
                       <div className="flex items-center justify-between text-[11px]">
                         <span className="text-slate-400">Limit: {formatCurrency(cat.limit, defaultCurrency)}</span>
-                        <span className={`px-1.5 py-0.5 text-[10px] font-bold rounded-md border ${statusBadgeColor}`}>
+                        <span className={`px-1.5 py-0.5 text-[11px] font-bold rounded-md border ${statusBadgeColor}`}>
                           {cat.utilization}% used
                         </span>
                       </div>
@@ -292,7 +292,7 @@ export default function CategoryAnalysisTable({
 
                   {/* Previous period delta */}
                   {hasComparison && (
-                    <div className="mt-1.5 pt-1.5 border-t border-white/5 flex items-center justify-between text-[10px] text-slate-400">
+                    <div className="mt-1.5 pt-1.5 border-t border-white/5 flex items-center justify-between text-[11px] text-slate-400">
                       <span>Prev: {formatCurrency(cat.prevVal, defaultCurrency)}</span>
                       <span className={isIncrease ? 'text-amber-300 font-medium' : isDecrease ? 'text-emerald-300 font-medium' : 'text-slate-400'}>
                         {isIncrease
@@ -361,7 +361,7 @@ export default function CategoryAnalysisTable({
                           />
                           <span className={`font-semibold ${isSelected ? 'text-purple-200' : 'text-[var(--on-surface)]'}`}>{cat.name}</span>
                           {isSelected && (
-                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-purple-400/20 text-purple-300 font-bold">
+                            <span className="text-[11px] px-1.5 py-0.5 rounded bg-purple-400/20 text-purple-300 font-bold">
                               Active
                             </span>
                           )}
@@ -377,7 +377,7 @@ export default function CategoryAnalysisTable({
                       <td className="py-3 px-3">
                         {cat.hasLimit ? (
                           <div className="space-y-1">
-                            <div className="flex items-center justify-between text-[10px]">
+                            <div className="flex items-center justify-between text-[11px]">
                               <span className="font-medium text-slate-300">
                                 Limit: {formatCurrency(cat.limit, defaultCurrency)}
                               </span>
@@ -403,7 +403,7 @@ export default function CategoryAnalysisTable({
                       {hasComparison && (
                         <td className="py-3 px-2 text-right tabular-nums font-medium">
                           <div className="text-[11px] text-slate-400">{prevFormatted}</div>
-                          <div className="text-[10px]">
+                          <div className="text-[11px]">
                             {isIncrease && (
                               <span className="text-slate-300">
                                 +{diffFormatted} ({cat.prevVal > 0 ? `+${cat.diffPercent}%` : 'new'})

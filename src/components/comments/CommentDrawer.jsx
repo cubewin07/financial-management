@@ -194,7 +194,7 @@ export default function CommentDrawer({
                         }`}
                       >
                         <div className="flex items-center justify-between gap-3 mb-1.5">
-                          <p className="text-label-sm font-semibold uppercase tracking-wider text-[var(--on-surface-variant)]">
+                          <p className="text-label-sm font-semibold  text-[var(--on-surface-variant)]">
                             {authorTitle}
                           </p>
                           <span className="text-label-sm text-[var(--on-surface-variant)]">

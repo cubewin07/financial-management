@@ -23,7 +23,6 @@ export default function SavingsGoalWidget({ goals = [], defaultCurrency }) {
       layout
       className="glass-card p-4 sm:p-6 flex flex-col justify-start relative overflow-hidden h-full"
     >
-      <div className="absolute top-0 right-0 w-44 h-44 bg-[var(--primary)] opacity-10 blur-3xl rounded-full pointer-events-none" />
 
       <div>
         <CardHeader title="Savings Goals" eyebrow="Target progress" linkTo="/savings" linkLabel="View All" />
@@ -34,10 +33,10 @@ export default function SavingsGoalWidget({ goals = [], defaultCurrency }) {
             <span className="text-[var(--on-surface-variant)] font-semibold flex items-center gap-1.5">
               <PiggyBank size={15} className="text-[var(--primary)] shrink-0" /> Total Goal Fund
             </span>
-            <span className="text-white font-extrabold text-xs sm:text-sm tabular-nums shrink-0">{overallPercent}% achieved</span>
+            <span className="text-white font-bold text-xs sm:text-sm tabular-nums shrink-0">{overallPercent}% achieved</span>
           </div>
           <div className="flex items-baseline justify-between mb-1.5 sm:mb-2 gap-2">
-            <span className="text-base sm:text-xl font-black text-white tracking-tight truncate tabular-nums">
+            <span className="text-base sm:text-xl font-bold text-white tracking-tight truncate tabular-nums">
               {formatCurrency(totalSavings, defaultCurrency || 'NZD')}
             </span>
             <span className="text-xs text-[var(--outline)] font-bold shrink-0 tabular-nums">
@@ -47,7 +46,7 @@ export default function SavingsGoalWidget({ goals = [], defaultCurrency }) {
           {/* Main glowing progress bar */}
           <div className="h-2 sm:h-2.5 rounded-full bg-white/10 overflow-hidden border border-white/10 relative">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-purple-400 to-purple-300 transition-all duration-700"
+              className="h-full rounded-full bg-purple-300 transition-all duration-700"
               style={{ width: `${overallPercent > 0 ? Math.max(2, Math.min(100, overallPercent)) : 0}%` }}
             />
           </div>
@@ -75,11 +74,11 @@ export default function SavingsGoalWidget({ goals = [], defaultCurrency }) {
                         <Target size={13} className="text-[var(--primary)] shrink-0" />
                         <span className="text-label-md text-white font-bold truncate">{goal.name}</span>
                       </div>
-                      <span className="font-extrabold text-white shrink-0 tabular-nums">{percent}%</span>
+                      <span className="font-bold text-white shrink-0 tabular-nums">{percent}%</span>
                     </div>
                     <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
                       <div
-                        className={`h-full rounded-full transition-all duration-500 bg-gradient-to-r from-purple-400 to-purple-300`}
+                        className={`h-full rounded-full transition-all duration-500 bg-purple-300`}
                         style={{ width: `${percent > 0 ? Math.max(2, percent) : 0}%` }}
                       />
                     </div>
@@ -95,9 +94,9 @@ export default function SavingsGoalWidget({ goals = [], defaultCurrency }) {
                         <div className="w-6 h-6 rounded-lg bg-[rgba(226,189,107,0.12)] text-[var(--primary)] flex items-center justify-center shrink-0 border border-[rgba(226,189,107,0.2)]">
                           <Target size={13} />
                         </div>
-                        <span className="text-label-md text-white font-extrabold truncate">{goal.name}</span>
+                        <span className="text-label-md text-white font-bold truncate">{goal.name}</span>
                       </div>
-                      <span className={`badge-pill border text-[10px] font-extrabold capitalize shrink-0 ${getPriorityBadge(goal.priority)}`}>
+                      <span className={`badge-pill border text-[11px] font-bold capitalize shrink-0 ${getPriorityBadge(goal.priority)}`}>
                         {goal.priority || 'medium'}
                       </span>
                     </div>
@@ -106,12 +105,12 @@ export default function SavingsGoalWidget({ goals = [], defaultCurrency }) {
                       <span className="font-semibold text-slate-200 truncate">
                         {formatCurrency(current, goalCurrency)} / {formatCurrency(target, goalCurrency)}
                       </span>
-                      <span className="font-extrabold text-white shrink-0">{percent}%</span>
+                      <span className="font-bold text-white shrink-0">{percent}%</span>
                     </div>
 
                     <div className="h-2 rounded-full bg-white/10 overflow-hidden border border-white/5">
                       <div
-                        className={`h-full rounded-full transition-all duration-500 bg-gradient-to-r from-purple-400 to-purple-300`}
+                        className={`h-full rounded-full transition-all duration-500 bg-purple-300`}
                         style={{ width: `${percent > 0 ? Math.max(2, percent) : 0}%` }}
                       />
                     </div>

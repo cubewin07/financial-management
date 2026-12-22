@@ -103,7 +103,7 @@ export default function PlannedBillsSection({ bills = [], onAdd, onPay, onRemove
                     <span>· {bill.category}</span>
                   </p>
                 </div>
-                <span className="text-sm sm:text-base font-extrabold tabular-nums text-[var(--on-surface)]">
+                <span className="text-sm sm:text-base font-bold tabular-nums text-[var(--on-surface)]">
                   {formatCurrency(bill.amount, defaultCurrency)}
                 </span>
                 <button

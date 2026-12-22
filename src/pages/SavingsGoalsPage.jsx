@@ -377,7 +377,6 @@ export default function SavingsGoalsPage({
   return (
     <div className="space-y-5 sm:space-y-6">
       <PageHeader
-        eyebrow="Savings goals"
         title="Build toward what matters"
         description={`${goals.length} active goal${goals.length === 1 ? '' : 's'} · deadlines and milestone pace at a glance`}
         actions={
@@ -398,8 +397,7 @@ export default function SavingsGoalsPage({
       {/* Header Savings Cockpit: Total Savings + Carry-Over Banner */}
       <div className="grid gap-3 sm:gap-4 md:grid-cols-12 items-stretch">
         {/* Total Goal Savings Card (Span 7 on desktop) */}
-        <div className="md:col-span-7 p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-white/15 bg-gradient-to-br from-purple-950/30 via-slate-900/80 to-slate-900/90 backdrop-blur-xl relative overflow-hidden flex flex-col justify-between shadow-xl space-y-4">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-purple-500/15 blur-3xl rounded-full pointer-events-none" />
+        <div className="md:col-span-7 p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-white/15 bg-[var(--surface-container)] relative overflow-hidden flex flex-col justify-between shadow-xl space-y-4">
 
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
@@ -407,9 +405,9 @@ export default function SavingsGoalsPage({
                 <PiggyBank size={22} className="sm:w-6 sm:h-6" />
               </div>
               <div className="min-w-0">
-                <p className="text-[10px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider">Total Goal Savings</p>
+                <p className="text-[11px] sm:text-xs font-bold text-slate-400 ">Total Goal Savings</p>
                 <div className="flex items-baseline flex-wrap gap-x-2 gap-y-0.5">
-                  <h2 className="text-xl sm:text-3xl font-black text-slate-100 tracking-tight tabular-nums">{formatCurrency(totalSavings)}</h2>
+                  <h2 className="text-xl sm:text-3xl font-bold text-slate-100 tracking-tight tabular-nums">{formatCurrency(totalSavings)}</h2>
                   {totalTarget > 0 && (
                     <span className="text-xs text-slate-400 font-medium">of {formatCurrency(totalTarget)} target</span>
                   )}
@@ -417,7 +415,7 @@ export default function SavingsGoalsPage({
               </div>
             </div>
             {totalTarget > 0 && (
-              <span className="text-[11px] sm:text-xs font-extrabold text-purple-300 bg-purple-500/15 border border-purple-500/30 px-2.5 py-1 rounded-full shrink-0">
+              <span className="text-[11px] sm:text-xs font-bold text-purple-300 bg-purple-500/15 border border-purple-500/30 px-2.5 py-1 rounded-full shrink-0">
                 {fundedPercent}% Funded
               </span>
             )}
@@ -440,7 +438,7 @@ export default function SavingsGoalsPage({
             </div>
             <div className="h-2 rounded-full bg-slate-800 overflow-hidden border border-white/5">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-purple-400 to-purple-300 transition-all duration-700"
+                className="h-full rounded-full bg-purple-300 transition-all duration-700"
                 style={{ width: `${Math.min(100, Math.max(0, fundedPercent))}%` }}
               />
             </div>
@@ -448,8 +446,7 @@ export default function SavingsGoalsPage({
         </div>
 
         {/* Carry-Over Allocation Action Card (Span 5 on desktop) */}
-        <div className="md:col-span-5 p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-white/15 bg-gradient-to-br from-teal-950/30 via-slate-900/80 to-slate-900/90 backdrop-blur-xl flex flex-col justify-between shadow-xl relative overflow-hidden space-y-3">
-          <div className="absolute bottom-0 right-0 w-28 h-28 bg-teal-500/15 blur-3xl rounded-full pointer-events-none" />
+        <div className="md:col-span-5 p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-white/15 bg-[var(--surface-container)] flex flex-col justify-between shadow-xl relative overflow-hidden space-y-3">
 
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
@@ -462,7 +459,7 @@ export default function SavingsGoalsPage({
               </div>
             </div>
             {normalizedPreviousCarryOver > 0 && (
-              <span className="text-[11px] font-extrabold text-teal-300 bg-teal-500/15 border border-teal-500/30 px-2.5 py-1 rounded-full shrink-0">
+              <span className="text-[11px] font-bold text-teal-300 bg-teal-500/15 border border-teal-500/30 px-2.5 py-1 rounded-full shrink-0">
                 {formatCurrency(remainingCarryOver)} Available
               </span>
             )}
@@ -593,7 +590,7 @@ export default function SavingsGoalsPage({
                   {/* Title, Priority & Delete */}
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      <span className={`text-[9px] uppercase font-bold px-2 py-0.5 rounded-full border ${getPriorityBadge(goal.priority)} shrink-0`}>
+                      <span className={`text-[11px]  font-bold px-2 py-0.5 rounded-full border ${getPriorityBadge(goal.priority)} shrink-0`}>
                         {goal.priority}
                       </span>
                       <h4 className="text-sm font-bold text-slate-100 truncate">{goal.name}</h4>
@@ -614,7 +611,7 @@ export default function SavingsGoalsPage({
                   {/* Financial Figures & Progress */}
                   <div className="flex items-baseline justify-between gap-2 text-xs">
                     <div className="min-w-0">
-                      <span className="text-base font-black text-slate-100 tabular-nums">{formatCurrency(current, goalCurrency)}</span>
+                      <span className="text-base font-bold text-slate-100 tabular-nums">{formatCurrency(current, goalCurrency)}</span>
                       {target > 0 && (
                         <span className="text-slate-400 text-[11px] ml-1">/ {formatCurrency(target, goalCurrency)}</span>
                       )}
@@ -635,7 +632,7 @@ export default function SavingsGoalsPage({
                   {/* Mini Progress Bar */}
                   <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-purple-400 to-purple-300 transition-all duration-500"
+                      className="h-full rounded-full bg-purple-300 transition-all duration-500"
                       style={{ width: `${clampedRenderPercent}%` }}
                     />
                   </div>
@@ -663,7 +660,7 @@ export default function SavingsGoalsPage({
                       <div className="min-w-0 flex-1 pr-2">
                         <div className="flex items-center gap-2 flex-wrap">
                           <h4 className="text-base sm:text-lg font-bold text-slate-100 truncate">{goal.name}</h4>
-                          <span className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-full border ${getPriorityBadge(goal.priority)}`}>
+                          <span className={`text-[11px]  font-bold px-2 py-0.5 rounded-full border ${getPriorityBadge(goal.priority)}`}>
                             {goal.priority}
                           </span>
                         </div>
@@ -688,7 +685,7 @@ export default function SavingsGoalsPage({
                     <div className="space-y-1.5">
                       <div className="flex flex-wrap justify-between items-baseline gap-x-2 gap-y-0.5">
                         <div className="min-w-0">
-                          <span className="text-2xl font-black text-slate-100 tabular-nums">{formatCurrency(current, goalCurrency)}</span>
+                          <span className="text-2xl font-bold text-slate-100 tabular-nums">{formatCurrency(current, goalCurrency)}</span>
                           {target > 0 && (
                             <span className="text-xs font-semibold text-slate-400 ml-1">/ {formatCurrency(target, goalCurrency)}</span>
                           )}
@@ -707,7 +704,7 @@ export default function SavingsGoalsPage({
                       {/* Progress Bar */}
                       <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-gradient-to-r from-purple-400 to-purple-300 transition-all duration-700"
+                          className="h-full rounded-full bg-purple-300 transition-all duration-700"
                           style={{ width: `${clampedRenderPercent}%` }}
                         />
                       </div>
@@ -950,7 +947,7 @@ export default function SavingsGoalsPage({
                   </div>
                   <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-purple-400 to-purple-300"
+                      className="h-full rounded-full bg-purple-300"
                       style={{
                         width: `${getGoalProgress(goalForDeposit).clampedRenderPercent}%`,
                       }}
@@ -1079,7 +1076,7 @@ export default function SavingsGoalsPage({
 
                 <div className="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-between text-sm">
                   <span className="text-slate-300 font-medium">Available Balance:</span>
-                  <span className="text-teal-300 font-extrabold text-base tabular-nums">{formatCurrency(remainingCarryOver)}</span>
+                  <span className="text-teal-300 font-bold text-base tabular-nums">{formatCurrency(remainingCarryOver)}</span>
                 </div>
 
 

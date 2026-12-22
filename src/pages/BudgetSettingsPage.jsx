@@ -438,7 +438,6 @@ export default function BudgetSettingsPage({
   return (
     <div className="space-y-5 sm:space-y-8 pb-8 sm:pb-16">
       <PageHeader
-        eyebrow="Settings"
         title="Budget settings"
         description="Recurring income, base currency and the spending ceiling for each category."
         actions={
@@ -503,8 +502,7 @@ export default function BudgetSettingsPage({
       </AnimatePresence>
 
       {/* Live Spending Power Calculator & Cockpit Card */}
-      <div className="p-4 sm:p-7 relative overflow-hidden rounded-2xl sm:rounded-3xl border border-white/15 bg-gradient-to-br from-purple-950/40 via-slate-900/80 to-slate-900/90 backdrop-blur-xl shadow-2xl transition-all">
-        <div className="hidden sm:block absolute top-0 right-0 w-72 h-72 bg-purple-500/15 blur-3xl rounded-full pointer-events-none" />
+      <div className="p-4 sm:p-7 relative overflow-hidden rounded-2xl sm:rounded-3xl border border-white/15 bg-[var(--surface-container)] shadow-2xl transition-all">
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 mb-3 sm:mb-4">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -512,11 +510,11 @@ export default function BudgetSettingsPage({
               <Wallet size={20} />
             </div>
             <div className="min-w-0">
-              <span className="text-[10px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider block">
+              <span className="text-[11px] sm:text-xs font-bold text-slate-400  block">
                 Total Monthly Spending Power
               </span>
               <div className="flex items-baseline flex-wrap gap-x-2">
-                <h3 className="text-2xl sm:text-4xl font-black text-slate-100 tabular-nums">
+                <h3 className="text-2xl sm:text-4xl font-bold text-slate-100 tabular-nums">
                   {formatCurrency(computedTotalMonthlyBudget, activeCurrency)}
                 </h3>
                 <span className="text-xs sm:text-sm text-teal-400 font-semibold">/ month</span>
@@ -533,27 +531,27 @@ export default function BudgetSettingsPage({
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3 pt-3 sm:pt-4 border-t border-white/10">
           {/* Source 1: Fixed Base */}
           <div className="bg-slate-900/60 p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border border-purple-500/20 flex flex-col justify-between min-w-0">
-            <span className="text-[10px] sm:text-[11px] text-slate-400 font-medium block truncate">1. Fixed Base</span>
-            <span className="text-sm sm:text-lg font-black text-purple-300 tabular-nums mt-0.5 truncate">
+            <span className="text-[11px] text-slate-400 font-medium block truncate">1. Fixed Base</span>
+            <span className="text-sm sm:text-lg font-bold text-purple-300 tabular-nums mt-0.5 truncate">
               {formatCurrency(safeFixed, activeCurrency)}
             </span>
           </div>
 
           {/* Source 2: Salary Allocation */}
           <div className="bg-slate-900/60 p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border border-amber-500/20 flex flex-col justify-between min-w-0">
-            <span className="text-[10px] sm:text-[11px] text-slate-400 font-medium block truncate">2. Salary</span>
-            <span className="text-sm sm:text-lg font-black text-amber-300 tabular-nums mt-0.5 truncate">
+            <span className="text-[11px] text-slate-400 font-medium block truncate">2. Salary</span>
+            <span className="text-sm sm:text-lg font-bold text-amber-300 tabular-nums mt-0.5 truncate">
               {formatCurrency(safeSalary, activeCurrency)}
             </span>
           </div>
 
           {/* Source 3: Part-Time Wages */}
           <div className="col-span-2 sm:col-span-1 bg-slate-900/60 p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border border-teal-500/20 flex sm:flex-col items-center sm:items-stretch justify-between gap-2 min-w-0">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between text-[10px] sm:text-[11px] text-slate-400 min-w-0">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between text-[11px] text-slate-400 min-w-0">
               <span>3. Part-Time Wages</span>
-              <span className="text-[10px] text-slate-400 truncate">{safeHours}h @ {formatCurrency(safeRate, activeCurrency)}</span>
+              <span className="text-[11px] text-slate-400 truncate">{safeHours}h @ {formatCurrency(safeRate, activeCurrency)}</span>
             </div>
-            <span className="text-sm sm:text-lg font-black text-teal-300 tabular-nums sm:mt-0.5 shrink-0">
+            <span className="text-sm sm:text-lg font-bold text-teal-300 tabular-nums sm:mt-0.5 shrink-0">
               {formatCurrency(calculatedPartTimeWages, activeCurrency)}
             </span>
           </div>
@@ -728,7 +726,7 @@ export default function BudgetSettingsPage({
           {/* Dropdown Suggestions */}
           {isSearchOpen && (
             <div className="absolute top-full left-0 right-0 mt-2 p-2 rounded-2xl bg-slate-900/95 border border-white/15 backdrop-blur-xl shadow-2xl z-30 max-h-56 overflow-y-auto custom-scrollbar space-y-1 overscroll-contain">
-              <div className="flex items-center justify-between px-2.5 py-1 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
+              <div className="flex items-center justify-between px-2.5 py-1 text-[11px] font-semibold text-slate-400 ">
                 <span>Matching Categories</span>
                 <button
                   type="button"
@@ -772,7 +770,7 @@ export default function BudgetSettingsPage({
         {/* Quick-Add Chips for Unconfigured Categories */}
         {availableCategories.length > 0 && (
           <div className="space-y-1.5">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+            <span className="text-[11px] font-bold text-slate-400  block">
               Quick Add Category:
             </span>
             <div className="flex items-center gap-1.5 flex-wrap">
@@ -810,7 +808,7 @@ export default function BudgetSettingsPage({
                     <div className="flex items-center gap-2 min-w-0">
                       <div className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: catColor }} />
                       <span className="text-xs sm:text-sm font-bold text-white truncate">{cat}</span>
-                      <span className="text-[10px] font-semibold text-slate-400 bg-white/5 px-1.5 py-0.5 rounded shrink-0">
+                      <span className="text-[11px] font-semibold text-slate-400 bg-white/5 px-1.5 py-0.5 rounded shrink-0">
                         {percentOfTotal !== null ? `${percentOfTotal}%` : '—'}
                       </span>
                     </div>

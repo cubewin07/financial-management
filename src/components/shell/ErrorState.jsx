@@ -2,8 +2,8 @@ import { motion } from 'framer-motion';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 
 export default function ErrorState({
-  title = 'Something Went Wrong',
-  message = 'An unexpected error occurred while processing your request.',
+  title = 'This page didn’t load',
+  message = 'Check your connection, then try again.',
   onRetry,
 }) {
   return (
@@ -11,25 +11,24 @@ export default function ErrorState({
       role="alert"
       initial={{ opacity: 0, scale: 0.96 }}
       animate={{ opacity: 1, scale: 1 }}
-      className="glass-card p-8 rounded-2xl flex flex-col items-center justify-center text-center max-w-md mx-auto w-full relative overflow-hidden my-4 border-[rgba(255,180,171,0.3)]"
+      className="glass-card p-8 rounded-2xl flex flex-col items-center justify-center text-center max-w-md mx-auto w-full relative overflow-hidden my-4"
     >
-      <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--error)] opacity-10 blur-3xl rounded-full pointer-events-none" />
 
-      <div className="w-14 h-14 rounded-2xl bg-[rgba(255,180,171,0.15)] text-[var(--error)] flex items-center justify-center mb-4 border border-[rgba(255,180,171,0.3)]">
-        <AlertTriangle size={28} />
+      <div className="w-11 h-11 rounded-xl bg-[color-mix(in_srgb,var(--error)_14%,transparent)] text-[var(--error)] flex items-center justify-center mb-4">
+        <AlertTriangle size={22} />
       </div>
 
-      <h2 className="text-headline-md text-[var(--on-surface)] mb-2">{title}</h2>
-      <p className="text-body-md text-[var(--error)] max-w-xs mb-6 font-medium">{message}</p>
+      <h2 className="card-title mb-2">{title}</h2>
+      <p className="text-sm text-[var(--on-surface-variant)] max-w-xs mb-6">{message}</p>
 
       {onRetry && (
         <button
           type="button"
           onClick={onRetry}
-          className="btn-secondary min-h-[44px] py-2.5 px-5 text-label-md flex items-center gap-2 border-[rgba(255,180,171,0.4)] text-[var(--error)] hover:bg-[rgba(255,180,171,0.1)] cursor-pointer"
+          className="btn-secondary min-h-[44px] py-2.5 px-5 text-label-md flex items-center gap-2 cursor-pointer"
         >
           <RefreshCw size={16} />
-          <span>Try Again</span>
+          <span>Try again</span>
         </button>
       )}
     </motion.div>

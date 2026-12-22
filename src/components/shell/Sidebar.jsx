@@ -27,25 +27,25 @@ export default function Sidebar({
       items: [
         { name: 'Dashboard', path: '/', icon: LayoutDashboard },
         { name: 'Transactions', path: '/transactions', icon: ListFilter },
-        { name: 'Spending Breakdown', path: '/breakdown', icon: PieChart },
-        { name: 'Month Report', path: '/report', icon: FileText },
+        { name: 'Spending breakdown', path: '/breakdown', icon: PieChart },
+        { name: 'Month report', path: '/report', icon: FileText },
         { name: 'Subscriptions', path: '/subscriptions', icon: CreditCard },
       ],
     },
     {
       label: 'Plan',
       items: [
-        { name: 'Savings Goals', path: '/savings', icon: Target },
+        { name: 'Savings goals', path: '/savings', icon: Target },
         { name: 'Investments', path: '/investments', icon: TrendingUp },
-        { name: 'Budget Settings', path: '/settings', icon: Sliders },
+        { name: 'Budget settings', path: '/settings', icon: Sliders },
       ],
     },
     {
       label: 'Share',
       items: [
-        { name: 'Split Expenses', path: '/splits', icon: HandCoins },
+        { name: 'Split expenses', path: '/splits', icon: HandCoins },
         {
-          name: 'Review Hub',
+          name: 'Review hub',
           path: '/review-hub',
           to: unreadFeedbackCount > 0 ? '/review-hub?view=mine' : '/review-hub',
           icon: Users,
@@ -59,7 +59,7 @@ export default function Sidebar({
     <div className="flex flex-col h-full w-[260px] bg-[var(--surface-container-lowest)] border-r border-[var(--outline-variant)]">
       {/* Brand */}
       <div className="h-16 flex items-center gap-3 px-6 shrink-0">
-        <div className="w-9 h-9 rounded-xl bg-gradient-to-b from-[var(--primary)] to-purple-400 flex items-center justify-center">
+        <div className="w-9 h-9 rounded-xl bg-[var(--primary)] flex items-center justify-center">
           <Wallet size={18} className="text-[var(--background)]" />
         </div>
         <span className="text-headline-md text-[var(--on-surface)]">
@@ -76,8 +76,8 @@ export default function Sidebar({
           title="Add Expense (Shortcut: E)"
         >
           <Plus size={18} strokeWidth={2.5} />
-          <span>Add Expense</span>
-          <kbd className="ml-1 px-1.5 py-0.5 text-[10px] uppercase font-mono font-bold bg-black/20 rounded border border-white/20 text-[var(--on-primary)] opacity-90">
+          <span>Add expense</span>
+          <kbd className="ml-1 px-1.5 py-0.5 text-[11px] uppercase font-mono font-bold bg-black/20 rounded border border-white/20 text-[var(--on-primary)] opacity-90">
             E
           </kbd>
         </button>
@@ -87,7 +87,7 @@ export default function Sidebar({
       <nav aria-label="Main" className="flex-1 px-3 pb-4 overflow-y-auto overscroll-contain space-y-5">
         {navSections.map((section) => (
           <div key={section.label}>
-            <p className="px-4 mb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--outline)] opacity-70">
+            <p className="px-4 mb-1.5 text-[11px] font-bold  text-[var(--outline)] opacity-70">
               {section.label}
             </p>
             <div className="space-y-0.5">
@@ -122,7 +122,7 @@ export default function Sidebar({
                         />
                         <span className="flex-1">{item.name}</span>
                         {item.badge ? (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--primary)] text-[var(--on-primary)] shadow-sm tabular-nums">
+                          <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[var(--primary)] text-[var(--on-primary)] tabular-nums">
                             {item.badge}
                           </span>
                         ) : null}
@@ -145,7 +145,7 @@ export default function Sidebar({
           <div className="flex-1 min-w-0 flex items-center gap-2">
             <p className="text-label-md text-[var(--on-surface)] truncate">{userEmail}</p>
             {isProMember && (
-              <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--primary)] text-[var(--on-primary)] font-bold">
+              <span className="text-[11px]  px-2 py-0.5 rounded-full bg-[var(--primary)] text-[var(--on-primary)] font-bold">
                 Pro
               </span>
             )}

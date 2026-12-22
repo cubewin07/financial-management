@@ -131,7 +131,7 @@ export default function FilterBar({
             >
               <span>Needs review</span>
               {needsReviewCount > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-300">
+                <span className="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-400/20 text-amber-300">
                   {needsReviewCount}
                 </span>
               )}

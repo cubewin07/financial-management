@@ -19,6 +19,11 @@ const coral = {
   50: '#fdf1ed', 100: '#fadcd2', 200: '#f5bba9', 300: '#ef977c', 400: '#e5775a', 500: '#d65d40',
   600: '#b84a31', 700: '#933b29', 800: '#6f2f23', 900: '#4e231b', 950: '#2c120c',
 };
+// Warnings. Orange enough to stay apart from brass (brand) and yellow enough to stay apart from coral (over).
+const ochre = {
+  50: '#fdf4ea', 100: '#fae4cb', 200: '#f5cb9c', 300: '#efab66', 400: '#e2924a', 500: '#cb7831',
+  600: '#a86027', 700: '#844b21', 800: '#61381b', 900: '#422716', 950: '#26160b',
+};
 const steel = {
   50: '#f1f4fa', 100: '#dde4f2', 200: '#bccbe6', 300: '#96acd5', 400: '#7a92c3', 500: '#6178ad',
   600: '#4e6190', 700: '#404f74', 800: '#343f5c', 900: '#282f44', 950: '#161a27',
@@ -37,6 +42,7 @@ export default {
       },
       colors: {
         purple: brass,
+        amber: ochre,
         indigo: steel,
         pink: coral,
         rose: coral,

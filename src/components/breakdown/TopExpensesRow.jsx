@@ -188,7 +188,7 @@ function TopExpensesRow({
                     {displayTitle}
                   </p>
                   {expense.isGrouped && (
-                    <span className="px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded bg-white/10 text-slate-300 border border-white/10 shrink-0">
+                    <span className="px-1.5 py-0.5 text-[11px] font-mono font-semibold rounded bg-white/10 text-slate-300 border border-white/10 shrink-0">
                       ×{expense.count}
                     </span>
                   )}
@@ -231,7 +231,7 @@ function TopExpensesRow({
                 )}
               </div>
 
-              <p className="text-sm font-extrabold text-[var(--on-surface)] min-w-[68px] text-right tabular-nums">
+              <p className="text-sm font-bold text-[var(--on-surface)] min-w-[68px] text-right tabular-nums">
                 {formatCurrency(expense.amount, defaultCurrency)}
               </p>
             </div>

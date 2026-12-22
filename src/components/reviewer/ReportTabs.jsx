@@ -66,7 +66,7 @@ export default function ReportTabs({
             )}
             <span className="relative z-10">{tab.label}</span>
             {showBadge && (
-              <span className="relative z-10 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30">
+              <span className="relative z-10 px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30">
                 {needsReviewCount}
               </span>
             )}

@@ -249,7 +249,7 @@ export default function ReviewerManager({
 
       {/* Reviewers List */}
       <div className="space-y-3 pt-1">
-        <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-400">
+        <div className="flex items-center justify-between text-xs font-bold  text-slate-400">
           <span>Active Reviewers</span>
           <span className="text-slate-400 font-medium normal-case">
             {myReviewers.length} {myReviewers.length === 1 ? 'person' : 'people'}

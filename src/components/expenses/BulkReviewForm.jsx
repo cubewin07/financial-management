@@ -79,7 +79,7 @@ export default function BulkReviewForm({
         {items.map((item, idx) => (
           <div key={item.id} className="p-3.5 sm:p-4 rounded-2xl border border-white/10 bg-slate-900/60 backdrop-blur-md flex flex-col gap-3 group">
             <div className="flex items-center justify-between gap-2 pb-1 border-b border-white/[0.06]">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              <span className="text-[11px] font-bold  text-slate-400">
                 Item #{idx + 1}
               </span>
               <button

@@ -64,7 +64,7 @@ export default function TransactionList({ expenses, maxItems = 3, onOpenComments
                     </div>
                   </div>
                   <div className="text-right shrink-0 ml-3 sm:ml-4">
-                    <span className="text-label-md text-[var(--on-surface)] font-extrabold inline-block tabular-nums">
+                    <span className="text-label-md text-[var(--on-surface)] font-bold inline-block tabular-nums">
                       {formattedAmount}
                     </span>
                     <p className="text-[11px] text-[var(--outline)] mt-0.5 font-medium">{safeFormatShortDate(expense.date)}</p>

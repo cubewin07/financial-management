@@ -137,7 +137,6 @@ export default function VerdictBlock({
       transition={reduceMotion ? { duration: 0 } : undefined}
       className={`p-4 sm:p-6 rounded-3xl border bg-gradient-to-br ${statusConfig.bannerGradient} backdrop-blur-xl shadow-xl relative overflow-hidden space-y-4`}
     >
-      <div className="absolute top-0 right-0 w-64 h-64 bg-purple-500/10 blur-3xl rounded-full pointer-events-none" />
 
       {/* Main Header Row */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -147,14 +146,14 @@ export default function VerdictBlock({
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[10px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider">
+              <span className="text-[11px] sm:text-xs font-bold text-slate-400 ">
                 Monthly Spending Verdict
               </span>
               <span className={`px-2.5 py-0.5 text-xs font-bold rounded-full border ${statusConfig.badgeColor}`}>
                 {statusConfig.badge}
               </span>
             </div>
-            <h2 className="text-lg sm:text-2xl font-black text-slate-100 mt-1 leading-snug tracking-tight">
+            <h2 className="text-lg sm:text-2xl font-bold text-slate-100 mt-1 leading-snug tracking-tight">
               {statusConfig.headline}
             </h2>
             <p className="text-xs sm:text-sm text-slate-300 mt-1.5 font-medium flex items-center gap-1.5">
@@ -171,30 +170,30 @@ export default function VerdictBlock({
         <div className="grid grid-cols-2 gap-2.5 shrink-0 w-full md:w-auto md:min-w-[280px]">
           {/* Safe Daily Allowance Card */}
           <div className={`p-3 rounded-2xl border ${statusConfig.allowanceBg} flex flex-col justify-between`}>
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+            <span className="text-[11px] font-bold text-slate-400  block">
               Safe Allowance
             </span>
             <div className="mt-0.5">
-              <span className={`text-lg sm:text-xl font-black ${statusConfig.allowanceColor} tabular-nums`}>
+              <span className={`text-lg sm:text-xl font-bold ${statusConfig.allowanceColor} tabular-nums`}>
                 {formatCurrency(safeDailyAllowance, defaultCurrency)}
               </span>
-              <span className="text-[10px] text-slate-400 font-normal ml-0.5">/day</span>
+              <span className="text-[11px] text-slate-400 font-normal ml-0.5">/day</span>
             </div>
-            <span className="text-[10px] text-slate-400 mt-0.5">{daysRemaining} {dayWord} remaining</span>
+            <span className="text-[11px] text-slate-400 mt-0.5">{daysRemaining} {dayWord} remaining</span>
           </div>
 
           {/* Current Daily Burn Card */}
           <div className="p-3 rounded-2xl border border-white/10 bg-slate-900/80 flex flex-col justify-between">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+            <span className="text-[11px] font-bold text-slate-400  block">
               Current Burn
             </span>
             <div className="mt-0.5">
-              <span className="text-lg sm:text-xl font-black text-slate-100 tabular-nums">
+              <span className="text-lg sm:text-xl font-bold text-slate-100 tabular-nums">
                 {formatCurrency(dailyAvg, defaultCurrency)}
               </span>
-              <span className="text-[10px] text-slate-400 font-normal ml-0.5">/day</span>
+              <span className="text-[11px] text-slate-400 font-normal ml-0.5">/day</span>
             </div>
-            <span className="text-[10px] text-slate-400 mt-0.5">Day {currentDay} of {daysInMonth}</span>
+            <span className="text-[11px] text-slate-400 mt-0.5">Day {currentDay} of {daysInMonth}</span>
           </div>
         </div>
       </div>
@@ -208,7 +207,7 @@ export default function VerdictBlock({
             <div className="flex items-center justify-between text-xs flex-wrap gap-2">
               <div className="flex items-center gap-1.5 text-slate-300 font-bold">
                 <span>Monthly Spending Runway</span>
-                <span className="text-[10px] text-slate-400 font-normal">
+                <span className="text-[11px] text-slate-400 font-normal">
                   (Day {currentDay} of {daysInMonth} • {monthElapsedPercent}% of month)
                 </span>
               </div>
@@ -250,14 +249,14 @@ export default function VerdictBlock({
                 >
                   <div className="w-1 h-full rounded-full bg-white" />
                   {/* Floating marker chip */}
-                  <span className="absolute -top-4 px-1.5 py-px rounded bg-slate-900 border border-white/30 text-[9px] font-black text-white whitespace-nowrap shadow-md">
+                  <span className="absolute -top-4 px-1.5 py-px rounded bg-slate-900 border border-white/30 text-[11px] font-bold text-white whitespace-nowrap shadow-md">
                     Today
                   </span>
                 </div>
               </div>
 
               {/* Runway Scale Labels */}
-              <div className="flex items-center justify-between text-[10px] sm:text-[11px] text-slate-400 font-medium pt-1 gap-2">
+              <div className="flex items-center justify-between text-[11px] text-slate-400 font-medium pt-1 gap-2">
                 <span>Start ({formatCurrency(0, defaultCurrency)})</span>
                 <span className="text-slate-300 font-semibold text-center tabular-nums">
                   Spent: <strong className="text-white">{formatCurrency(totalSpent, defaultCurrency)}</strong> ({budgetSpentPercent}%)

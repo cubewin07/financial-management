@@ -48,9 +48,8 @@ export default function TimePatternVerdict({ expenses = [], defaultCurrency = 'N
       initial={reduceMotion ? false : { opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: reduceMotion ? 0 : 0.25 }}
-      className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-purple-500/30 bg-gradient-to-r from-purple-950/40 via-slate-900/60 to-slate-900/80 backdrop-blur-xl shadow-xl relative overflow-hidden space-y-3 sm:space-y-4"
+      className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-purple-500/30 bg-[var(--surface-container)] shadow-xl relative overflow-hidden space-y-3 sm:space-y-4"
     >
-      <div className="absolute top-0 right-0 w-48 h-48 bg-purple-500/10 blur-3xl rounded-full pointer-events-none" />
 
       {/* Main Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4">
@@ -60,7 +59,7 @@ export default function TimePatternVerdict({ expenses = [], defaultCurrency = 'N
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+              <span className="text-[11px] font-bold text-slate-400 ">
                 Time &amp; Day Pattern Verdict
               </span>
               <span className={`px-2.5 py-0.5 text-xs font-bold rounded-full border ${
@@ -71,7 +70,7 @@ export default function TimePatternVerdict({ expenses = [], defaultCurrency = 'N
                 {totalSpent > 0 ? `Peak: ${peakDay.day}` : 'No Data'}
               </span>
             </div>
-            <h2 className="text-base sm:text-xl font-black text-slate-100 mt-1 leading-tight">
+            <h2 className="text-base sm:text-xl font-bold text-slate-100 mt-1 leading-tight">
               {verdictMessage}
             </h2>
             <p className="text-xs sm:text-sm text-slate-300 mt-2 sm:mt-2.5 font-normal flex items-start sm:items-center gap-1.5">
@@ -84,14 +83,14 @@ export default function TimePatternVerdict({ expenses = [], defaultCurrency = 'N
         {/* Standardized Right Side Metric Cards */}
         <div className="w-full sm:w-44 grid grid-cols-2 sm:grid-cols-1 gap-2.5 shrink-0 border-t sm:border-t-0 sm:border-l border-white/10 pt-3 sm:pt-0 sm:pl-4">
           <div className="text-left sm:text-right min-w-0">
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Weekend Share</span>
-            <span className="text-sm sm:text-lg font-black text-purple-300 tabular-nums">
+            <span className="text-[11px] font-bold text-slate-400  block">Weekend Share</span>
+            <span className="text-sm sm:text-lg font-bold text-purple-300 tabular-nums">
               {totalSpent > 0 ? `${split.weekendPercent}%` : '—'}
             </span>
           </div>
           <div className="text-right min-w-0">
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Peak Cadence</span>
-            <span className="text-sm sm:text-lg font-black text-teal-300 tabular-nums truncate block">
+            <span className="text-[11px] font-bold text-slate-400  block">Peak Cadence</span>
+            <span className="text-sm sm:text-lg font-bold text-teal-300 tabular-nums truncate block">
               {totalSpent > 0 ? peakWeek.label : '—'}
             </span>
           </div>

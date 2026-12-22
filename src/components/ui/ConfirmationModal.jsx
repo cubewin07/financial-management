@@ -185,14 +185,14 @@ export default function ConfirmationModal({
               >
                 <div className="flex items-center gap-2 mb-1">
                   <span
-                    className={`text-[10px] font-extrabold uppercase tracking-widest font-mono ${config.eyebrowColor}`}
+                    className={`text-[11px] font-bold  font-mono ${config.eyebrowColor}`}
                   >
                     {config.eyebrow}
                   </span>
                 </div>
                 <h3
                   id="confirm-dialog-title"
-                  className="text-lg sm:text-xl font-bold sm:font-extrabold text-white tracking-[-0.025em] leading-snug"
+                  className="text-lg sm:text-xl font-bold sm:font-bold text-white tracking-[-0.025em] leading-snug"
                 >
                   {title}
                 </h3>

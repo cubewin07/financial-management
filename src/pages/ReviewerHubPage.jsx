@@ -70,7 +70,6 @@ export default function ReviewerHubPage({
   return (
     <div className="space-y-5 sm:space-y-8">
       <PageHeader
-        eyebrow="Review hub"
         title="A second pair of eyes"
         description="Share your budget with people you trust, and leave feedback on budgets shared with you."
       />

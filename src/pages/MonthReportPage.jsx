@@ -13,7 +13,7 @@ function Stat({ label, value, note }) {
   return (
     <div className="min-w-0">
       <p className="card-eyebrow">{label}</p>
-      <p className="mt-1 text-lg sm:text-xl font-extrabold tabular-nums text-[var(--on-surface)] truncate">{value}</p>
+      <p className="mt-1 text-lg sm:text-xl font-bold tabular-nums text-[var(--on-surface)] truncate">{value}</p>
       {note ? <p className="text-[11px] text-[var(--on-surface-variant)] tabular-nums">{note}</p> : null}
     </div>
   );
@@ -82,7 +82,6 @@ export default function MonthReportPage({
   return (
     <div className="space-y-5 sm:space-y-6">
       <PageHeader
-        eyebrow="Month report"
         title={`${formatMonthLabel(month)} in review`}
         description={isCurrent ? 'This month so far, set against the plan.' : 'Where the month went, set against the plan.'}
         actions={
@@ -125,7 +124,7 @@ export default function MonthReportPage({
           <section className="glass-card p-4 sm:p-6 space-y-5" aria-label="Month summary">
             <div>
               <p className="card-eyebrow">{isCurrent ? 'So far' : 'Result'}</p>
-              <p className={`mt-1 text-2xl sm:text-4xl font-black tracking-tight tabular-nums ${over ? 'text-rose-300' : 'text-[var(--on-surface)]'}`}>
+              <p className={`mt-1 text-2xl sm:text-4xl font-bold tracking-tight tabular-nums ${over ? 'text-rose-300' : 'text-[var(--on-surface)]'}`}>
                 {report.budget > 0 ? `${money(Math.abs(report.remaining))} ${over ? 'over' : 'under'} budget` : `${money(report.spent)} spent`}
               </p>
               {report.budget > 0 && (
@@ -203,7 +202,7 @@ export default function MonthReportPage({
                       <Change amount={category.change} currency={currency} />
                     </div>
                     <div className="text-right">
-                      <p className="text-sm font-extrabold tabular-nums text-[var(--on-surface)]">{money(category.spent)}</p>
+                      <p className="text-sm font-bold tabular-nums text-[var(--on-surface)]">{money(category.spent)}</p>
                       {category.limit ? (
                         <p className={`text-[11px] tabular-nums ${category.overLimit ? 'text-rose-300 font-semibold' : 'text-[var(--on-surface-variant)]'}`}>
                           {category.overLimit ? 'over ' : 'of '}
@@ -228,7 +227,7 @@ export default function MonthReportPage({
                           {formatShortDate(expense.date)} · {expense.category}
                         </p>
                       </div>
-                      <span className="text-sm font-extrabold tabular-nums text-[var(--on-surface)]">{money(expense.amount)}</span>
+                      <span className="text-sm font-bold tabular-nums text-[var(--on-surface)]">{money(expense.amount)}</span>
                     </li>
                   ))}
                 </ol>

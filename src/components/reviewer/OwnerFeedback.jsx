@@ -156,7 +156,7 @@ export default function OwnerFeedback({
       <section className="space-y-3" aria-label="Reviewer comments on individual transactions">
         <div className="flex items-center justify-between px-1">
           <div>
-            <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-300">
+            <h3 className="text-xs sm:text-sm font-bold  text-slate-300">
               Comments on Your Expenses
             </h3>
             <p className="text-[11px] text-slate-400">
@@ -223,7 +223,7 @@ export default function OwnerFeedback({
                   {/* Reviewer Comment Bubble Preview */}
                   <div className="p-2.5 rounded-xl bg-black/40 border border-white/[0.04] flex items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <span className="text-[10px] font-bold text-purple-300 block truncate">
+                      <span className="text-[11px] font-bold text-purple-300 block truncate">
                         {reviewerName} · {timeAgo}
                       </span>
                       <p className="text-xs text-slate-200 truncate mt-0.5">

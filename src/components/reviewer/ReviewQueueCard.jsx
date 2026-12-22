@@ -11,8 +11,8 @@ export default function ReviewQueueCard({
     <div
       className={`${CARD} p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 border transition-all ${
         hasUnreviewed
-          ? 'border-amber-400/30 bg-gradient-to-r from-amber-500/10 via-slate-900/60 to-slate-900/80 shadow-[0_4px_20px_rgba(251,191,36,0.12)]'
-          : 'border-emerald-500/20 bg-gradient-to-r from-emerald-500/10 via-slate-900/60 to-slate-900/80'
+          ? 'border-amber-400/30 bg-[var(--surface-container)] shadow-[0_4px_20px_rgba(251,191,36,0.12)]'
+          : 'border-emerald-500/20 bg-[var(--surface-container)]'
       }`}
     >
       <div className="flex items-center gap-3 min-w-0">

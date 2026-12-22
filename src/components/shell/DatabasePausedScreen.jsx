@@ -185,7 +185,7 @@ export default function DatabasePausedScreen({ onRetry }) {
             </div>
 
             <div className="flex-1">
-              <h1 className="text-xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug">
+              <h1 className="text-xl sm:text-3xl font-bold text-white tracking-tight leading-snug">
                 {retryResult === 'success'
                   ? 'Connection Restored!'
                   : isExhausted
@@ -217,7 +217,7 @@ export default function DatabasePausedScreen({ onRetry }) {
 
           {/* 3-Step Guided Workflow */}
           <div className="mb-6 rounded-2xl bg-white/[0.03] border border-white/10 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-300 uppercase tracking-wider mb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-300  mb-3">
               <span>How to restore access</span>
               <span className="text-slate-400 font-normal normal-case flex items-center gap-1 text-[11px]">
                 <Clock className="h-3.5 w-3.5" /> Takes ~60 seconds to wake up

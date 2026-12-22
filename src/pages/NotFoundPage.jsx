@@ -353,7 +353,7 @@ function GlitchDigit({ children, delay = 0, reduce }) {
       initial={reduce ? false : { opacity: 0, y: 40, scale: 0.6, rotateX: -60 }}
       animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
       transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 160, damping: 14, delay }}
-      className="relative inline-block text-7xl sm:text-8xl font-black font-mono leading-none"
+      className="relative inline-block text-7xl sm:text-8xl font-bold font-mono leading-none"
     >
       <span className="bg-gradient-to-b from-[var(--primary)] to-purple-400 bg-clip-text text-transparent">
         {children}
@@ -572,7 +572,7 @@ export default function NotFoundPage() {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5 }}
-          className="text-xs uppercase font-mono tracking-widest px-3 py-1 rounded-full bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-[var(--primary)] border border-[color-mix(in_srgb,var(--primary)_20%,transparent)] font-bold mb-3"
+          className="text-xs  font-mono px-3 py-1 rounded-full bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-[var(--primary)] border border-[color-mix(in_srgb,var(--primary)_20%,transparent)] font-bold mb-3"
         >
           {found ? 'Signal found' : 'Signal lost'}
         </motion.span>

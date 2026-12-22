@@ -115,7 +115,6 @@ function SubscriptionsPage({
   return (
     <div className="space-y-5 sm:space-y-8">
       <PageHeader
-        eyebrow="Subscriptions"
         title="Fixed obligations"
         description="Recurring services, projected forward so your discretionary budget stays accurate."
         actions={
@@ -128,10 +127,9 @@ function SubscriptionsPage({
 
       {/* Top Stat Cards Grid — Compact 2-up + slim status row on < sm, spacious cards on >= sm */}
       <div className="grid gap-2.5 sm:gap-5 grid-cols-2 lg:grid-cols-3">
-        <div className="glass-card p-3.5 sm:p-6 flex flex-col justify-between relative overflow-hidden rounded-2xl sm:rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.04] to-transparent min-w-0">
-          <div className="hidden sm:block absolute top-0 right-0 w-36 h-36 bg-[var(--primary)] opacity-10 blur-3xl rounded-full pointer-events-none" />
+        <div className="glass-card p-3.5 sm:p-6 flex flex-col justify-between relative overflow-hidden min-w-0">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-[10px] sm:text-xs uppercase font-extrabold tracking-wider sm:tracking-widest text-slate-400 leading-tight">
+            <p className="text-[11px] sm:text-xs  font-bold text-slate-400 leading-tight">
               Monthly <span className="hidden sm:inline">obligation</span>
             </p>
             <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-[var(--primary)] border border-[color-mix(in_srgb,var(--primary)_20%,transparent)] shrink-0">
@@ -139,24 +137,23 @@ function SubscriptionsPage({
             </div>
           </div>
           <div className="mt-2 sm:mt-4 min-w-0">
-            <p className="text-xl sm:text-3xl font-black tracking-tight tabular-nums text-slate-100 break-words">
+            <p className="text-xl sm:text-3xl font-bold tracking-tight tabular-nums text-slate-100 break-words">
               {formatCurrency(totalMonthlyBurden, resolvedCurrency)}
             </p>
             <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5 sm:mt-1 font-medium truncate">
               Annual: <span className="text-purple-300 font-bold">{formatCurrency(annualBurden, resolvedCurrency)}</span>/yr
             </p>
             {missingConversionCount > 0 && (
-              <p className="text-[10px] text-amber-300 mt-1 font-medium">
+              <p className="text-[11px] text-amber-300 mt-1 font-medium">
                 Excludes {missingConversionCount} service{missingConversionCount === 1 ? '' : 's'} without FX rate
               </p>
             )}
           </div>
         </div>
 
-        <div className="glass-card p-3.5 sm:p-6 flex flex-col justify-between relative overflow-hidden rounded-2xl sm:rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.04] to-transparent min-w-0">
-          <div className="hidden sm:block absolute bottom-0 right-0 w-36 h-36 bg-[var(--secondary)] opacity-10 blur-3xl rounded-full pointer-events-none" />
+        <div className="glass-card p-3.5 sm:p-6 flex flex-col justify-between relative overflow-hidden min-w-0">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-[10px] sm:text-xs uppercase font-extrabold tracking-wider sm:tracking-widest text-slate-400 leading-tight">
+            <p className="text-[11px] sm:text-xs  font-bold text-slate-400 leading-tight">
               Budget impact
             </p>
             <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-[color-mix(in_srgb,var(--secondary)_10%,transparent)] text-[var(--secondary)] border border-[color-mix(in_srgb,var(--secondary)_20%,transparent)] shrink-0">
@@ -164,7 +161,7 @@ function SubscriptionsPage({
             </div>
           </div>
           <div className="mt-2 sm:mt-4 min-w-0">
-            <p className={`text-xl sm:text-3xl font-black tracking-tight tabular-nums ${
+            <p className={`text-xl sm:text-3xl font-bold tracking-tight tabular-nums ${
               isBudgetExceeded ? 'text-rose-400' : 'text-[var(--secondary)]'
             }`}>
               {activeConvertedSubs.length === 0 && missingConversionCount > 0 && budgetShare !== null
@@ -174,7 +171,7 @@ function SubscriptionsPage({
                   : '—'}
             </p>
             {activeConvertedSubs.length === 0 && missingConversionCount > 0 && budgetShare !== null ? (
-              <p className="text-[10px] sm:text-xs text-amber-300 mt-1 font-medium">Pending FX rate</p>
+              <p className="text-[11px] sm:text-xs text-amber-300 mt-1 font-medium">Pending FX rate</p>
             ) : budgetShare !== null ? (
               <div className="w-full bg-white/10 rounded-full h-1.5 mt-2 sm:mt-2.5 overflow-hidden">
                 <div
@@ -187,15 +184,14 @@ function SubscriptionsPage({
                 />
               </div>
             ) : (
-              <p className="text-[10px] sm:text-xs text-slate-400 mt-1 font-medium">Set budget in Settings</p>
+              <p className="text-[11px] sm:text-xs text-slate-400 mt-1 font-medium">Set budget in Settings</p>
             )}
           </div>
         </div>
 
-        <div className="glass-card p-3 sm:p-6 flex sm:flex-col items-center sm:items-stretch justify-between relative overflow-hidden rounded-2xl sm:rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.04] to-transparent col-span-2 lg:col-span-1">
-          <div className="hidden sm:block absolute top-0 right-0 w-36 h-36 bg-[var(--secondary)] opacity-10 blur-3xl rounded-full pointer-events-none" />
+        <div className="glass-card p-3 sm:p-6 flex sm:flex-col items-center sm:items-stretch justify-between relative overflow-hidden col-span-2 lg:col-span-1">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-[10px] sm:text-xs uppercase font-extrabold tracking-wider sm:tracking-widest text-slate-400">
+            <p className="text-[11px] sm:text-xs  font-bold text-slate-400">
               Active subscriptions
             </p>
             <div className="hidden sm:flex p-2 rounded-xl bg-[color-mix(in_srgb,var(--secondary)_10%,transparent)] text-[var(--secondary)] border border-[color-mix(in_srgb,var(--secondary)_20%,transparent)]">
@@ -204,7 +200,7 @@ function SubscriptionsPage({
           </div>
           <div className="sm:mt-4 flex items-baseline justify-between gap-2">
             <div>
-              <p className="text-lg sm:text-3xl font-black tracking-tight tabular-nums text-slate-100">
+              <p className="text-lg sm:text-3xl font-bold tracking-tight tabular-nums text-slate-100">
                 {activeCount} <span className="text-xs sm:text-sm font-semibold text-slate-400">/ {subscriptions.length} total</span>
               </p>
               <p className="hidden sm:block text-xs text-slate-400 mt-1 font-medium">Tracking recurring services</p>

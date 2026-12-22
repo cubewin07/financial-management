@@ -234,7 +234,6 @@ export default function InvestmentsPage({
   return (
     <div className="space-y-5 sm:space-y-8">
       <PageHeader
-        eyebrow="Net worth & portfolio"
         title="Investments & assets"
         description="Total net worth, liquid reserves and long-term allocation in one place."
         actions={
@@ -298,16 +297,15 @@ export default function InvestmentsPage({
               {/* Top Stat Cards: Net Worth, Liquid Reserves, Illiquid Capital */}
               <div className="grid gap-2.5 sm:gap-5 grid-cols-2 sm:grid-cols-3">
                 {/* Net Worth Hero */}
-                <div className="col-span-2 sm:col-span-1 glass-card p-3.5 sm:p-6 flex flex-col justify-between relative overflow-hidden rounded-2xl sm:rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.04] to-transparent min-w-0">
-                  <div className="hidden sm:block absolute top-0 right-0 w-36 h-36 bg-[var(--primary)] opacity-10 blur-3xl rounded-full pointer-events-none" />
+                <div className="col-span-2 sm:col-span-1 glass-card p-3.5 sm:p-6 flex flex-col justify-between relative overflow-hidden min-w-0">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-[11px] sm:text-xs uppercase font-extrabold tracking-widest text-slate-400">Total Net Worth</p>
+                    <p className="text-[11px] sm:text-xs  font-bold text-slate-400">Total Net Worth</p>
                     <div className="p-1.5 sm:p-2 rounded-xl bg-purple-500/10 text-[var(--primary)] border border-purple-500/20 shrink-0">
                       <TrendingUp className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     </div>
                   </div>
                   <div className="mt-2 sm:mt-3 min-w-0">
-                    <p className="text-xl sm:text-3xl font-black tracking-tight tabular-nums text-slate-100 break-words">
+                    <p className="text-xl sm:text-3xl font-bold tracking-tight tabular-nums text-slate-100 break-words">
                       {allMissingConversion ? '—' : formatCurrency(totalNetWorth, resolvedCurrency)}
                     </p>
                     <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5 sm:mt-1 font-medium">
@@ -322,17 +320,16 @@ export default function InvestmentsPage({
                 </div>
 
                 {/* Liquid Reserves */}
-                <div className="glass-card p-3.5 sm:p-6 flex flex-col justify-between relative overflow-hidden rounded-2xl sm:rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.04] to-transparent min-w-0">
-                  <div className="hidden sm:block absolute bottom-0 right-0 w-36 h-36 bg-cyan-500 opacity-10 blur-3xl rounded-full pointer-events-none" />
+                <div className="glass-card p-3.5 sm:p-6 flex flex-col justify-between relative overflow-hidden min-w-0">
                   <div className="flex items-center justify-between gap-1.5">
-                    <p className="text-[10px] sm:text-xs uppercase font-extrabold tracking-wider sm:tracking-widest text-slate-400 truncate">Liquid</p>
+                    <p className="text-[11px] sm:text-xs  font-bold text-slate-400 truncate">Liquid</p>
                     <div className="p-1.5 sm:p-2 rounded-xl bg-cyan-500/10 text-cyan-300 border border-cyan-500/20 shrink-0">
                       <Wallet className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     </div>
                   </div>
                   <div className="mt-2 sm:mt-3 min-w-0">
                     <div className="flex items-baseline justify-between gap-1.5 flex-wrap min-w-0">
-                      <p className="text-base min-[400px]:text-lg sm:text-3xl font-black tracking-tight tabular-nums text-cyan-300 break-words">
+                      <p className="text-base min-[400px]:text-lg sm:text-3xl font-bold tracking-tight tabular-nums text-cyan-300 break-words">
                         {allMissingConversion ? '—' : formatCurrency(liquidTotal, resolvedCurrency)}
                       </p>
                       <span className="text-[11px] sm:hidden text-cyan-400 font-bold shrink-0">{liquidPercent}%</span>
@@ -348,17 +345,16 @@ export default function InvestmentsPage({
                 </div>
 
                 {/* Illiquid / Long-Term Capital */}
-                <div className="glass-card p-3.5 sm:p-6 flex flex-col justify-between relative overflow-hidden rounded-2xl sm:rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.04] to-transparent min-w-0">
-                  <div className="hidden sm:block absolute top-0 right-0 w-36 h-36 bg-pink-500 opacity-10 blur-3xl rounded-full pointer-events-none" />
+                <div className="glass-card p-3.5 sm:p-6 flex flex-col justify-between relative overflow-hidden min-w-0">
                   <div className="flex items-center justify-between gap-1.5">
-                    <p className="text-[10px] sm:text-xs uppercase font-extrabold tracking-wider sm:tracking-widest text-slate-400 truncate">Long-Term</p>
+                    <p className="text-[11px] sm:text-xs  font-bold text-slate-400 truncate">Long-Term</p>
                     <div className="p-1.5 sm:p-2 rounded-xl bg-pink-500/10 text-pink-300 border border-pink-500/20 shrink-0">
                       <Building className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     </div>
                   </div>
                   <div className="mt-2 sm:mt-3 min-w-0">
                     <div className="flex items-baseline justify-between gap-1.5 flex-wrap min-w-0">
-                      <p className="text-base min-[400px]:text-lg sm:text-3xl font-black tracking-tight tabular-nums text-pink-300 break-words">
+                      <p className="text-base min-[400px]:text-lg sm:text-3xl font-bold tracking-tight tabular-nums text-pink-300 break-words">
                         {allMissingConversion ? '—' : formatCurrency(illiquidTotal, resolvedCurrency)}
                       </p>
                       <span className="text-[11px] sm:hidden text-pink-400 font-bold shrink-0">{illiquidPercent}%</span>
@@ -377,9 +373,9 @@ export default function InvestmentsPage({
               <NetWorthHistory snapshots={snapshotRows} currency={resolvedCurrency} />
 
               {/* Asset Allocation Spectrum Bar */}
-              <div className="glass-card p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-white/10 space-y-3">
+              <div className="glass-card p-4 sm:p-6 space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-xs sm:text-sm font-bold text-slate-100 uppercase tracking-wider flex items-center gap-2">
+                  <h3 className="text-xs sm:text-sm font-bold text-slate-100  flex items-center gap-2">
                     <PieChart size={16} className="text-purple-400 shrink-0" /> Asset Allocation Breakdown
                   </h3>
                   <span className="text-xs text-slate-400 font-semibold shrink-0">
@@ -414,7 +410,7 @@ export default function InvestmentsPage({
               </div>
 
               {/* Tracked Assets Table / List */}
-              <div className="glass-card p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-white/10 space-y-3 sm:space-y-4">
+              <div className="glass-card p-4 sm:p-6 space-y-3 sm:space-y-4">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-base font-bold text-slate-100">Asset Holdings</h3>
                   <span className="text-xs text-slate-400">Tap asset to edit</span>
@@ -444,7 +440,7 @@ export default function InvestmentsPage({
                               <div className="flex items-center gap-1.5 mt-0.5 min-w-0">
                                 <p className="text-xs text-slate-400 truncate capitalize">{asset.category}</p>
                                 <span
-                                  className={`text-[10px] px-2 py-0.5 rounded-full font-semibold border shrink-0 ${
+                                  className={`text-[11px] px-2 py-0.5 rounded-full font-semibold border shrink-0 ${
                                     asset.is_liquid
                                       ? 'bg-cyan-500/10 text-cyan-300 border-cyan-500/20'
                                       : 'bg-slate-800 text-slate-400 border-white/10'
@@ -459,7 +455,7 @@ export default function InvestmentsPage({
                           <div className="text-right shrink-0">
                             {asset.conversion_missing ? (
                               <>
-                                <span className="text-sm sm:text-lg tabular-nums font-extrabold text-amber-300 tabular-nums block">
+                                <span className="text-sm sm:text-lg tabular-nums font-bold text-amber-300 tabular-nums block">
                                   {formatCurrency(asset.market_value, assetCurrency)}
                                 </span>
                                 <span className="text-[11px] text-amber-300/90 font-medium block">
@@ -468,7 +464,7 @@ export default function InvestmentsPage({
                               </>
                             ) : (
                               <>
-                                <span className="text-sm sm:text-lg tabular-nums font-extrabold text-white tabular-nums block">
+                                <span className="text-sm sm:text-lg tabular-nums font-bold text-white tabular-nums block">
                                   {formatCurrency(asset.base_value, resolvedCurrency)}
                                 </span>
                                 {isNativeDifferent && (

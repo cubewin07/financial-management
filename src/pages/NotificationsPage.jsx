@@ -19,23 +19,22 @@ export default function NotificationsPage({ subscriptions = [], defaultCurrency 
   return (
     <div className="space-y-5 sm:space-y-8">
       <PageHeader
-        eyebrow="Activity center"
         title="Notifications"
         description="Budget limits you are close to or past, and subscription renewals due within 30 days."
         actions={
           alerts.length > 0 ? (
             <div className="glass-card px-4 py-2.5 flex items-center justify-between sm:justify-end gap-4 shrink-0">
             <div>
-              <p className="text-[10px] uppercase tracking-wider font-bold text-slate-400">
+              <p className="text-[11px]  font-bold text-slate-400">
                 {alerts.length} Upcoming Renewal{alerts.length === 1 ? '' : 's'}
               </p>
-              <p className="text-base sm:text-lg font-black tabular-nums text-[var(--primary)]">
+              <p className="text-base sm:text-lg font-bold tabular-nums text-[var(--primary)]">
                 {convertedAlerts.length === 0 && missingConversionCount > 0
                   ? '—'
                   : formatCurrency(totalUpcomingConverted, resolvedCurrency)}
               </p>
               {missingConversionCount > 0 && (
-                <p className="text-[10px] text-amber-300">
+                <p className="text-[11px] text-amber-300">
                   +{missingConversionCount} pending FX rate
                 </p>
               )}
@@ -118,7 +117,7 @@ export default function NotificationsPage({ subscriptions = [], defaultCurrency 
                       <h3 className="text-sm sm:text-base font-bold text-[var(--on-surface)] truncate group-hover:text-[var(--primary)] transition-colors">
                         {sub.label}
                       </h3>
-                      <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border shrink-0 ${
+                      <span className={`text-[11px] font-bold  px-2 py-0.5 rounded-full border shrink-0 ${
                         isUrgent
                           ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
                           : 'bg-[color-mix(in_srgb,var(--secondary)_10%,transparent)] text-[var(--secondary)] border-[color-mix(in_srgb,var(--secondary)_20%,transparent)]'
@@ -137,13 +136,13 @@ export default function NotificationsPage({ subscriptions = [], defaultCurrency 
 
                 <div className="text-right shrink-0 flex items-center gap-2.5">
                   <div>
-                    <span className="text-base sm:text-xl text-[var(--primary)] font-black tabular-nums block">
+                    <span className="text-base sm:text-xl text-[var(--primary)] font-bold tabular-nums block">
                       {displayAmount}
                     </span>
                     {sub.conversion_missing ? (
-                      <p className="text-[10px] text-amber-300 font-medium">FX unavailable</p>
+                      <p className="text-[11px] text-amber-300 font-medium">FX unavailable</p>
                     ) : showConvertedFrom ? (
-                      <p className="text-[10px] text-slate-400">
+                      <p className="text-[11px] text-slate-400">
                         Billed {formatCurrency(sub.amount, subCurrency)}
                       </p>
                     ) : null}

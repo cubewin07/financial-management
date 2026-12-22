@@ -147,7 +147,7 @@ export default function CategoryLimitsModal({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 10 }}
               transition={{ duration: reduceMotion ? 0.12 : 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="w-full max-w-lg glass-card rounded-2xl sm:rounded-3xl p-4 sm:p-7 max-h-[90dvh] sm:max-h-[85vh] flex flex-col border border-white/10 shadow-2xl overflow-hidden"
+              className="w-full max-w-lg glass-card p-4 sm:p-7 max-h-[90dvh] sm:max-h-[85vh] flex flex-col shadow-2xl overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Modal Header */}

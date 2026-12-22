@@ -286,7 +286,7 @@ export default function CandidateReport({
 
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h2 className="text-lg sm:text-xl font-black text-white tracking-tight truncate">
+                <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight truncate">
                   {candidateName}
                 </h2>
                 <StatusChip status={paceStatus} />
@@ -381,7 +381,7 @@ export default function CandidateReport({
                   {/* Category Spending with Period Filter Right Above */}
                   <div className="space-y-3 pt-1">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                      <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
+                      <span className="text-xs font-bold  text-slate-300">
                         Spending Breakdown
                       </span>
                       <PeriodSegmented value={period} onChange={handlePeriodChange} layoutId="mainPeriodPill" />
@@ -401,7 +401,7 @@ export default function CandidateReport({
                 <div className="space-y-4">
                   {/* Period control right above transaction filter (mobile/tablet; desktop uses right rail) */}
                   <div className="flex lg:hidden flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-1">
-                    <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <span className="text-xs font-bold  text-slate-400">
                       Window
                     </span>
                     <PeriodSegmented value={period} onChange={handlePeriodChange} layoutId="mainPeriodPill" />
@@ -461,7 +461,7 @@ export default function CandidateReport({
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                  <span className="text-xs font-bold  text-slate-400">
                     Window
                   </span>
                   <PeriodSegmented value={period} onChange={handlePeriodChange} layoutId="railPeriodPill" />

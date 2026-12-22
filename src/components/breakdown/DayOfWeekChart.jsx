@@ -78,7 +78,7 @@ export default function DayOfWeekChart({ expenses = [], defaultCurrency = 'NZD',
                 {item.total > 0 ? (
                   <div
                     title={formatCurrency(item.total, defaultCurrency)}
-                    className={`hidden sm:block text-[10px] font-bold text-slate-200 transition-opacity truncate max-w-full bg-slate-900/90 px-1 py-0.5 rounded border border-white/10 shrink-0 tabular-nums ${
+                    className={`hidden sm:block text-[11px] font-bold text-slate-200 transition-opacity truncate max-w-full bg-slate-900/90 px-1 py-0.5 rounded border border-white/10 shrink-0 tabular-nums ${
                       isSelected
                         ? 'opacity-100'
                         : 'opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-visible:opacity-100'
@@ -117,7 +117,7 @@ export default function DayOfWeekChart({ expenses = [], defaultCurrency = 'NZD',
               {isMultiMonth ? 'Intra-Month Rhythm (By Week of Month)' : 'Week-over-Week Pace'}
             </span>
             {isMultiMonth && (
-              <span className="text-[10px] text-slate-400">
+              <span className="text-[11px] text-slate-400">
                 Aggregate spending grouped by calendar day intervals across selected period
               </span>
             )}
