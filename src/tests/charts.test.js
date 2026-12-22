@@ -1,6 +1,7 @@
 // Chart foundations: category colours stay distinct and axes land on round numbers.
 import assert from 'node:assert/strict';
 import { CATEGORIES, CATEGORY_COLOR_PALETTE, getCategoryColor, getPurchaseSizes, getWeekdayAverages, normalizeCustomRange } from '../utils/finance.js';
+import { getUpcomingCharges } from '../utils/subscriptions.js';
 import { getNiceTicks } from '../utils/chartScale.js';
 
 console.log('--- Running chart tests ---');
@@ -55,6 +56,26 @@ console.log('--- Running chart tests ---');
   assert.equal(months('2026-08-02', '2026-09-30'), 2, 'other ranges use 30-day months');
   assert.equal(months('2026-08-05', '2026-08-09'), 1);
   console.log('✓ custom ranges of whole months get exactly that many monthly budgets');
+}
+
+{
+  const today = new Date(2026, 11, 22);
+  const charges = getUpcomingCharges(
+    [
+      { id: 1, label: 'Gym', active: true, frequency: 'weekly', start_date: '2026-12-04', amount: 10 },
+      { id: 2, label: 'Phone', active: true, frequency: 'monthly', start_date: '2026-11-28', amount: 40, skipped_dates: ['2026-12-28'] },
+      { id: 3, label: 'Paused', active: false, frequency: 'weekly', start_date: '2026-12-04', amount: 99, ended_on: '2026-12-31' },
+      { id: 4, label: 'No rate', active: true, frequency: 'weekly', start_date: '2026-12-04', amount: 99, conversion_missing: true },
+    ],
+    [{ name: 'Rego', amount: '118', due_date: '2026-12-25' }, { name: 'Overdue', amount: 5, due_date: '2026-12-01' }],
+    { today, days: 14 },
+  );
+  assert.deepEqual(
+    charges.map((charge) => [charge.date, charge.name, charge.kind]),
+    [['2026-12-25', 'Rego', 'bill'], ['2026-12-25', 'Gym', 'subscription'], ['2027-01-01', 'Gym', 'subscription']],
+    'weekly charges repeat; skipped, paused, overdue and unpriced ones are left out',
+  );
+  console.log('✓ upcoming charges cover subscriptions and planned bills');
 }
 
 console.log('All chart tests passed!');

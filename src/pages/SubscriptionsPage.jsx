@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
 import { formatCurrency } from '../utils/finance';
 import {
   getBillingAmount,
@@ -12,9 +12,10 @@ import SubscriptionDetailModal from '../components/subscriptions/SubscriptionDet
 import AddSubscriptionModal from '../components/subscriptions/AddSubscriptionModal';
 import EmptyState from '../components/shell/EmptyState';
 import { CustomSelect } from '../components/ui/forms';
-import { Plus, CreditCard, PieChart, CheckCircle2 } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import PageHeader from '../components/shell/PageHeader';
 import PlannedBillsSection from '../components/subscriptions/PlannedBillsSection';
+import UpcomingCharges from '../components/subscriptions/UpcomingCharges';
 
 function SubscriptionsPage({
   subscriptions = [],
@@ -93,30 +94,17 @@ function SubscriptionsPage({
     return list;
   }, [subscriptions, filterActive, sortBy]);
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    show: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.06,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 12 },
-    show: { opacity: 1, y: 0, transition: { type: 'spring', damping: 25, stiffness: 250 } },
-  };
 
   const resolvedCurrency = defaultCurrency || 'NZD';
-  const clampedBudgetBar = budgetShare !== null ? Math.min(Math.max(budgetShare, 0), 100) : 0;
+  const hasRateForShare = budgetShare !== null && !(activeConvertedSubs.length === 0 && missingConversionCount > 0);
+  const priciest = [...activeConvertedSubs].sort((a, b) => projectSubscriptionCost(b) - projectSubscriptionCost(a))[0];
   const isBudgetExceeded = budgetShare !== null && budgetShare > 100;
 
   return (
     <div className="space-y-5 sm:space-y-8">
       <PageHeader
-        title="Fixed obligations"
-        description="Recurring services, projected forward so your discretionary budget stays accurate."
+        title="Subscriptions and bills"
+        description="What leaves your account on repeat, and what is coming up."
         actions={
           <button type="button" onClick={() => setIsAddModalOpen(true)} className="btn-primary min-h-[44px] px-5 rounded-xl text-sm">
             <Plus className="w-4 h-4" />
@@ -125,99 +113,62 @@ function SubscriptionsPage({
         }
       />
 
-      {/* Top Stat Cards Grid — Compact 2-up + slim status row on < sm, spacious cards on >= sm */}
-      <div className="grid gap-2.5 sm:gap-5 grid-cols-2 lg:grid-cols-3">
-        <div className="glass-card p-3.5 sm:p-6 flex flex-col justify-between relative overflow-hidden min-w-0">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-[11px] sm:text-xs  font-bold text-slate-400 leading-tight">
-              Monthly <span className="hidden sm:inline">obligation</span>
-            </p>
-            <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-[var(--primary)] border border-[color-mix(in_srgb,var(--primary)_20%,transparent)] shrink-0">
-              <CreditCard className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            </div>
-          </div>
-          <div className="mt-2 sm:mt-4 min-w-0">
-            <p className="text-xl sm:text-3xl font-bold tracking-tight tabular-nums text-slate-100 break-words">
-              {formatCurrency(totalMonthlyBurden, resolvedCurrency)}
-            </p>
-            <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5 sm:mt-1 font-medium truncate">
-              Annual: <span className="text-purple-300 font-bold">{formatCurrency(annualBurden, resolvedCurrency)}</span>/yr
-            </p>
-            {missingConversionCount > 0 && (
-              <p className="text-[11px] text-amber-300 mt-1 font-medium">
-                Excludes {missingConversionCount} service{missingConversionCount === 1 ? '' : 's'} without FX rate
+      {(subscriptions.length > 0 || plannedBills.length > 0) && (
+        <section className="glass-card p-4 sm:p-7 pb-1 sm:pb-3" aria-label="What subscriptions cost">
+          <div className="grid gap-6 lg:gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
+            <div className="min-w-0">
+              <h3 className="stat-label">Subscriptions each month</h3>
+              <p className="mt-1 text-4xl sm:text-5xl font-bold tracking-tight tabular-nums leading-none text-[var(--on-surface)] break-words">
+                {formatCurrency(totalMonthlyBurden, resolvedCurrency)}
               </p>
-            )}
-          </div>
-        </div>
-
-        <div className="glass-card p-3.5 sm:p-6 flex flex-col justify-between relative overflow-hidden min-w-0">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-[11px] sm:text-xs  font-bold text-slate-400 leading-tight">
-              Budget impact
-            </p>
-            <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-[color-mix(in_srgb,var(--secondary)_10%,transparent)] text-[var(--secondary)] border border-[color-mix(in_srgb,var(--secondary)_20%,transparent)] shrink-0">
-              <PieChart className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <p className="mt-2 text-sm text-[var(--on-surface-variant)]">{formatCurrency(annualBurden, resolvedCurrency)} a year</p>
+              {missingConversionCount > 0 && (
+                <p className="mt-1 text-xs text-amber-300">
+                  {missingConversionCount} left out until an exchange rate is available
+                </p>
+              )}
             </div>
+            <UpcomingCharges subscriptions={subscriptions} plannedBills={plannedBills} currency={resolvedCurrency} />
           </div>
-          <div className="mt-2 sm:mt-4 min-w-0">
-            <p className={`text-xl sm:text-3xl font-bold tracking-tight tabular-nums ${
-              isBudgetExceeded ? 'text-rose-400' : 'text-[var(--secondary)]'
-            }`}>
-              {activeConvertedSubs.length === 0 && missingConversionCount > 0 && budgetShare !== null
-                ? '—'
-                : budgetShare !== null
-                  ? `${budgetShare.toFixed(1)}%`
-                  : '—'}
-            </p>
-            {activeConvertedSubs.length === 0 && missingConversionCount > 0 && budgetShare !== null ? (
-              <p className="text-[11px] sm:text-xs text-amber-300 mt-1 font-medium">Pending FX rate</p>
-            ) : budgetShare !== null ? (
-              <div className="w-full bg-white/10 rounded-full h-1.5 mt-2 sm:mt-2.5 overflow-hidden">
-                <div
-                  className={`h-full rounded-full transition-all duration-500 ${
-                    isBudgetExceeded
-                      ? 'bg-rose-500'
-                      : 'bg-[var(--secondary)]'
-                  }`}
-                  style={{ width: `${clampedBudgetBar}%` }}
-                />
+
+          <dl className="ledger-row mt-4 sm:mt-6 grid grid-cols-1 sm:grid-cols-3">
+            {[
+              {
+                label: 'Share of your budget',
+                value: hasRateForShare ? `${budgetShare.toFixed(1)}%` : 'Not available',
+                note: budgetShare === null ? 'Set a budget to see this' : `of ${formatCurrency(budget, resolvedCurrency)}`,
+                tone: isBudgetExceeded ? 'text-[var(--error)]' : 'text-[var(--on-surface)]',
+              },
+              {
+                label: 'Running now',
+                value: activeCount,
+                note: subscriptions.length > activeCount ? `${subscriptions.length - activeCount} paused` : 'None paused',
+              },
+              {
+                label: 'Most expensive',
+                value: priciest ? formatCurrency(projectSubscriptionCost(priciest), resolvedCurrency) : 'None yet',
+                note: priciest ? `${priciest.label || priciest.service_name || priciest.name}, a month` : '',
+              },
+            ].map((figure) => (
+              <div key={figure.label} className="min-w-0 py-3 sm:py-4 sm:px-6 sm:first:pl-0 sm:last:pr-0 flex sm:block items-baseline justify-between flex-wrap gap-x-3">
+                <dt className="stat-label">{figure.label}</dt>
+                <dd className={`text-base sm:text-xl font-bold tabular-nums sm:mt-0.5 ${figure.tone || 'text-[var(--on-surface)]'}`}>{figure.value}</dd>
+                <dd className="w-full text-xs text-[var(--outline)] sm:mt-0.5">{figure.note}</dd>
               </div>
-            ) : (
-              <p className="text-[11px] sm:text-xs text-slate-400 mt-1 font-medium">Set budget in Settings</p>
-            )}
-          </div>
-        </div>
-
-        <div className="glass-card p-3 sm:p-6 flex sm:flex-col items-center sm:items-stretch justify-between relative overflow-hidden col-span-2 lg:col-span-1">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-[11px] sm:text-xs  font-bold text-slate-400">
-              Active subscriptions
-            </p>
-            <div className="hidden sm:flex p-2 rounded-xl bg-[color-mix(in_srgb,var(--secondary)_10%,transparent)] text-[var(--secondary)] border border-[color-mix(in_srgb,var(--secondary)_20%,transparent)]">
-              <CheckCircle2 className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="sm:mt-4 flex items-baseline justify-between gap-2">
-            <div>
-              <p className="text-lg sm:text-3xl font-bold tracking-tight tabular-nums text-slate-100">
-                {activeCount} <span className="text-xs sm:text-sm font-semibold text-slate-400">/ {subscriptions.length} total</span>
-              </p>
-              <p className="hidden sm:block text-xs text-slate-400 mt-1 font-medium">Tracking recurring services</p>
-            </div>
-          </div>
-        </div>
-      </div>
+            ))}
+          </dl>
+        </section>
+      )}
 
       {/* Subscriptions Filter & Sort Toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3">
-        <div className="flex items-center gap-1.5 bg-white/5 p-1 rounded-xl border border-white/10 text-xs self-start">
+        <div className="flex items-center gap-1.5 bg-white/5 p-1 rounded-xl text-sm self-start">
           <button
             type="button"
             aria-pressed={filterActive === 'all'}
             onClick={() => setFilterActive('all')}
             className={`min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${
-              filterActive === 'all' ? 'bg-purple-600 text-white shadow-sm' : 'text-slate-300 hover:text-white'
+              filterActive === 'all' ? 'bg-white/10 text-[var(--on-surface)]' : 'text-[var(--on-surface-variant)] hover:text-[var(--on-surface)]'
             }`}
           >
             All ({subscriptions.length})
@@ -227,22 +178,22 @@ function SubscriptionsPage({
             aria-pressed={filterActive === 'active'}
             onClick={() => setFilterActive('active')}
             className={`min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${
-              filterActive === 'active' ? 'bg-purple-600 text-white shadow-sm' : 'text-slate-300 hover:text-white'
+              filterActive === 'active' ? 'bg-white/10 text-[var(--on-surface)]' : 'text-[var(--on-surface-variant)] hover:text-[var(--on-surface)]'
             }`}
           >
-            Active ({activeCount})
+            Running ({activeCount})
           </button>
         </div>
 
         <div className="flex items-center justify-between sm:justify-end gap-2 text-xs text-slate-400 w-full sm:w-auto">
-          <span className="shrink-0 font-medium">Sort by:</span>
+          <span className="shrink-0 font-medium">Sort by</span>
           <div className="flex-1 sm:flex-initial sm:w-44">
             <CustomSelect
               ariaLabel="Sort subscriptions by"
               options={[
-                { label: 'Highest Cost', value: 'cost' },
-                { label: 'Service Name', value: 'name' },
-                { label: 'Billing Date', value: 'date' },
+                { label: 'Highest cost', value: 'cost' },
+                { label: 'Name', value: 'name' },
+                { label: 'Next charge', value: 'date' },
               ]}
               value={sortBy}
               onChange={setSortBy}
@@ -253,32 +204,26 @@ function SubscriptionsPage({
 
       <section>
         {filteredSubscriptions.length > 0 ? (
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate="show"
-            className="grid gap-2.5 sm:gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-          >
+          <div className="grid gap-2.5 sm:gap-4 md:grid-cols-2 xl:grid-cols-3">
             {filteredSubscriptions.map((subscription) => (
-              <motion.div key={subscription.id} variants={itemVariants}>
                 <SubscriptionCard
+                  key={subscription.id}
                   subscription={subscription}
                   onClick={(sub) => setSelectedSubscriptionId(sub.id)}
                   onToggle={onToggleSubscription}
                   onUpdate={onUpdateSubscription}
                   defaultCurrency={resolvedCurrency}
                 />
-              </motion.div>
             ))}
-          </motion.div>
+          </div>
         ) : (
           <div className="glass-card">
             <EmptyState
-              title={subscriptions.length > 0 ? 'No active subscriptions' : 'No subscriptions yet'}
+              title={subscriptions.length > 0 ? 'Everything is paused' : 'No subscriptions yet'}
               description={
                 subscriptions.length > 0
-                  ? 'All tracked subscriptions are currently disabled. Switch to All to review or re-enable them.'
-                  : 'Add a fixed cost to start projecting your monthly burden.'
+                  ? 'Show all of them to turn one back on.'
+                  : 'Add one to see what it costs you a month and a year.'
               }
               action={
                 subscriptions.length > 0 ? (
@@ -287,7 +232,7 @@ function SubscriptionsPage({
                     onClick={() => setFilterActive('all')}
                     className="btn-primary min-h-[44px] py-2.5 px-5 text-sm font-bold cursor-pointer"
                   >
-                    Show All Subscriptions
+                    Show all
                   </button>
                 ) : (
                   <button
@@ -295,7 +240,7 @@ function SubscriptionsPage({
                     onClick={() => setIsAddModalOpen(true)}
                     className="btn-primary min-h-[44px] py-2.5 px-5 text-sm font-bold cursor-pointer"
                   >
-                    Add First Subscription
+                    Add a subscription
                   </button>
                 )
               }

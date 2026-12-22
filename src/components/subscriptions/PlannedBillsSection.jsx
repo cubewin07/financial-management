@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarClock, Check, Plus, Trash2 } from 'lucide-react';
+import { Check, Plus, Trash2 } from 'lucide-react';
 import CardHeader from '../ui/CardHeader';
 import { CustomDatePicker, CustomInput, CustomNumberInput, CustomSelect } from '../ui/forms';
 import { CATEGORIES, formatCurrency, formatShortDate, getLocalDateString } from '../../utils/finance';
@@ -46,7 +46,6 @@ export default function PlannedBillsSection({ bills = [], onAdd, onPay, onRemove
             ? `${formatCurrency(dueThisMonth.total, defaultCurrency)} still due this month`
             : 'Rego, insurance, appointments'
         }
-        aside={<CalendarClock size={18} className="text-[var(--secondary)] shrink-0" aria-hidden="true" />}
         className="!mb-0"
       />
       <p className="text-xs text-[var(--on-surface-variant)]">
@@ -87,12 +86,12 @@ export default function PlannedBillsSection({ bills = [], onAdd, onPay, onRemove
       {(formError || error) && <p className="text-xs text-rose-300" role="alert">{formError || error}</p>}
 
       {sorted.length > 0 ? (
-        <ul className="space-y-2">
+        <ul className="ruled-list">
           {sorted.map((bill) => {
             const overdue = bill.daysUntil < 0;
             const soon = bill.daysUntil >= 0 && bill.daysUntil <= 7;
             return (
-              <li key={bill.id} className="card-row px-3.5 sm:px-4 py-2.5 flex items-center gap-3 min-h-[60px]">
+              <li key={bill.id} className="py-2.5 flex items-center gap-3 min-h-[60px]">
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-bold text-[var(--on-surface)] truncate">{bill.name}</p>
                   <p className="mt-0.5 text-xs text-[var(--on-surface-variant)] flex flex-wrap items-center gap-x-2">
@@ -100,7 +99,7 @@ export default function PlannedBillsSection({ bills = [], onAdd, onPay, onRemove
                     <span className={overdue ? 'text-rose-300 font-semibold' : soon ? 'text-amber-300 font-semibold' : ''}>
                       {describeDue(bill.daysUntil)}
                     </span>
-                    <span>· {bill.category}</span>
+                    <span>{bill.category}</span>
                   </p>
                 </div>
                 <span className="text-sm sm:text-base font-bold tabular-nums text-[var(--on-surface)]">

@@ -539,6 +539,34 @@ export function getMonthRecurringBreakdown(monthExpenses = [], subscriptions = [
 }
 
 /**
+ * Everything due from today to `days` days ahead, soonest first: each subscription charge
+ * (a weekly one appears several times) and each planned bill. Charges without an exchange
+ * rate are left out, since their amount in the user's currency isn't known.
+ */
+export function getUpcomingCharges(subscriptions = [], plannedBills = [], { today = new Date(), days = 30 } = {}) {
+  const start = startOfDay(today);
+  const end = addDays(start, days);
+  const from = format(start, 'yyyy-MM-dd');
+  const to = format(end, 'yyyy-MM-dd');
+  const active = (subscriptions || []).filter((sub) => sub && sub.active !== false && !sub.conversion_missing);
+  const charges = generateSubscriptionExpenseOccurrences(active, end, { today: start }).map((charge) => ({
+    date: charge.date,
+    name: charge.item,
+    amount: charge.amount,
+    kind: 'subscription',
+  }));
+  const bills = (plannedBills || []).map((bill) => ({
+    date: String(bill?.due_date || '').slice(0, 10),
+    name: bill?.name,
+    amount: roundCurrency(Number(bill?.amount) || 0),
+    kind: 'bill',
+  }));
+  return [...charges, ...bills]
+    .filter((charge) => charge.date >= from && charge.date <= to)
+    .sort((a, b) => a.date.localeCompare(b.date) || b.amount - a.amount);
+}
+
+/**
  * Merges saved expenses with virtual subscription occurrences up to the cutoff,
  * dropping an occurrence when a saved expense already records the same label on the same date.
  */
