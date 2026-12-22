@@ -18,7 +18,7 @@ export function CustomSelect({
   options = [],
   value,
   onChange,
-  placeholder = 'Select option...',
+  placeholder = 'Select…',
   label,
   ariaLabel,
   error,

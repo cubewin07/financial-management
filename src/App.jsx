@@ -434,14 +434,14 @@ function App() {
           >
             <div className="flex items-center gap-3 text-sm text-[var(--on-surface-variant)]">
               <div className="w-4 h-4 rounded-full border-2 border-[rgba(226,189,107,0.2)] border-t-[var(--primary)] animate-spin" />
-              <span>Syncing shared expenses...</span>
+              <span>Loading shared expenses…</span>
             </div>
           </motion.div>
         ) : null}
       </AnimatePresence>
 
       {/* Routes setup with route-level lazy loading and Suspense boundary */}
-      <Suspense fallback={<LoadingState message="Loading view..." />}>
+      <Suspense fallback={<LoadingState message="Loading…" />}>
         {/* Keyed by the first path segment so each route plays the same short entrance, while
             /review-hub and /review-hub/:candidateId stay one mounted page */}
         <div key={location.pathname.split('/')[1] || 'home'} className="page-enter">

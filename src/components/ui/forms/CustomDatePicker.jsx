@@ -17,7 +17,7 @@ export function CustomDatePicker({
   value,
   onChange,
   label,
-  placeholder = 'Select date...',
+  placeholder = 'Pick a date',
   error,
   disabled = false,
   className = '',

@@ -7,8 +7,8 @@ import CardHeader from '../ui/CardHeader';
 import { CategoryTile } from '../ui/CategoryIcon';
 
 const safeFormatShortDate = (dateStr) => {
-  if (!dateStr || typeof dateStr !== 'string') return '—';
-  return isValid(parseISO(dateStr)) ? formatShortDate(dateStr) : '—';
+  if (!dateStr || typeof dateStr !== 'string') return 'No date';
+  return isValid(parseISO(dateStr)) ? formatShortDate(dateStr) : 'No date';
 };
 
 export default function TransactionList({ expenses, maxItems = 3, onOpenComments, commentCounts, defaultCurrency }) {
