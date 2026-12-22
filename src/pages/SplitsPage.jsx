@@ -106,7 +106,7 @@ export default function SplitsPage({ splits = [], onAddSplit, onSettle, onRemove
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <CustomInput label="What for" placeholder="Dinner at Ima" value={draft.description} onChange={(e) => set('description', e.target.value)} />
+            <CustomInput label="What for" placeholder="Dinner" value={draft.description} onChange={(e) => set('description', e.target.value)} />
             <div>
               <CustomInput label="Shared with" placeholder="Sam" value={draft.person} onChange={(e) => set('person', e.target.value)} />
               {people.length > 0 && (
@@ -141,7 +141,7 @@ export default function SplitsPage({ splits = [], onAddSplit, onSettle, onRemove
           </div>
 
           {plan && !plan.error && (
-            <p className="text-xs text-[var(--on-surface-variant)] rounded-xl bg-white/[0.03] border border-white/[0.06] px-3 py-2.5" aria-live="polite">
+            <p className="text-xs text-[var(--on-surface-variant)] rounded-xl bg-white/[0.04] px-3 py-2.5" aria-live="polite">
               {plan.myShare > 0 ? <>Adds <strong className="text-[var(--on-surface)]">{money(plan.myShare)}</strong> to your spending. </> : 'Adds nothing to your spending. '}
               {plan.balance > 0 ? (
                 <>{personName} will owe you <strong className="text-[var(--on-surface)]">{money(plan.balance)}</strong>.</>
@@ -161,18 +161,18 @@ export default function SplitsPage({ splits = [], onAddSplit, onSettle, onRemove
           <CardHeader
             title="Balances"
             eyebrow={
-              [owedToMe > 0 && `${money(owedToMe)} owed to you`, iOwe > 0 && `${money(iOwe)} you owe`].filter(Boolean).join(' · ') || 'All settled'
+              [owedToMe > 0 && `${money(owedToMe)} owed to you`, iOwe > 0 && `${money(iOwe)} you owe`].filter(Boolean).join(', ') || 'All settled'
             }
             aside={<HandCoins size={18} className="text-[var(--secondary)] shrink-0" aria-hidden="true" />}
           />
           {balances.length > 0 ? (
-            <ul className="space-y-2">
+            <ul className="ruled-list">
               {balances.map((entry) => (
-                <li key={entry.person} className="card-row px-3.5 py-2.5 flex items-center gap-3 min-h-[60px]">
+                <li key={entry.person} className="py-2.5 flex items-center gap-3 min-h-[60px]">
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-bold text-[var(--on-surface)] truncate">{entry.person}</p>
                     <p className="text-xs text-[var(--on-surface-variant)]">
-                      {entry.balance > 0 ? 'owes you' : 'you owe'} · {entry.count} item{entry.count === 1 ? '' : 's'}
+                      {entry.balance > 0 ? 'Owes you' : 'You owe'} for {entry.count} item{entry.count === 1 ? '' : 's'}
                     </p>
                   </div>
                   <span className={`text-sm sm:text-base font-bold tabular-nums ${entry.balance > 0 ? 'text-emerald-300' : 'text-amber-300'}`}>
@@ -197,15 +197,15 @@ export default function SplitsPage({ splits = [], onAddSplit, onSettle, onRemove
 
       {history.length > 0 && (
         <section className="glass-card p-4 sm:p-6" aria-label="Shared expense history">
-          <CardHeader title="History" eyebrow={`Latest ${history.length}`} />
-          <ul className="space-y-2">
+          <CardHeader title="History" eyebrow={splits.length > history.length ? `The latest ${history.length} of ${splits.length}` : undefined} />
+          <ul className="ruled-list">
             {history.map((split) => (
-              <li key={split.id} className={`card-row px-3.5 py-2.5 flex items-center gap-3 min-h-[56px] ${split.settled_at ? 'opacity-60' : ''}`}>
+              <li key={split.id} className={`py-2.5 flex items-center gap-3 min-h-[56px] ${split.settled_at ? 'opacity-60' : ''}`}>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-bold text-[var(--on-surface)] truncate">{split.description}</p>
                   <p className="text-xs text-[var(--on-surface-variant)]">
-                    {formatShortDate(split.date)} · {money(split.total)} with {split.person}
-                    {split.settled_at ? ' · settled' : ''}
+                    {formatShortDate(split.date)}, {money(split.total)} with {split.person}
+                    {split.settled_at ? ', settled' : ''}
                   </p>
                 </div>
                 <span className="text-xs sm:text-sm font-bold tabular-nums text-[var(--on-surface)] text-right">

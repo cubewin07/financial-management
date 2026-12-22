@@ -26,16 +26,16 @@ export default function NotificationsPage({ subscriptions = [], defaultCurrency 
             <div className="glass-card px-4 py-2.5 flex items-center justify-between sm:justify-end gap-4 shrink-0">
             <div>
               <p className="text-[11px]  font-bold text-slate-400">
-                {alerts.length} Upcoming Renewal{alerts.length === 1 ? '' : 's'}
+                {alerts.length} renewal{alerts.length === 1 ? '' : 's'} coming up
               </p>
               <p className="text-base sm:text-lg font-bold tabular-nums text-[var(--primary)]">
                 {convertedAlerts.length === 0 && missingConversionCount > 0
-                  ? '—'
+                  ? 'Not available'
                   : formatCurrency(totalUpcomingConverted, resolvedCurrency)}
               </p>
               {missingConversionCount > 0 && (
                 <p className="text-[11px] text-amber-300">
-                  +{missingConversionCount} pending FX rate
+                  {missingConversionCount} left out until an exchange rate is available
                 </p>
               )}
             </div>
@@ -84,7 +84,7 @@ export default function NotificationsPage({ subscriptions = [], defaultCurrency 
               : null;
             const urgencyText =
               daysUntil === null
-                ? 'Upcoming Renewal'
+                ? 'Coming up'
                 : daysUntil <= 0
                   ? 'Due today'
                   : daysUntil === 1
@@ -128,7 +128,7 @@ export default function NotificationsPage({ subscriptions = [], defaultCurrency 
                     <p className="text-xs text-[var(--on-surface-variant)] flex items-center gap-1.5 mt-1">
                       <Calendar size={12} className="shrink-0" />
                       <span>
-                        {formatNextBilling(sub.nextBilling)} · {sub.frequency === 'weekly' ? 'Weekly' : 'Monthly'}
+                        {formatNextBilling(sub.nextBilling)}, {sub.frequency === 'weekly' ? 'weekly' : 'monthly'}
                       </span>
                     </p>
                   </div>
@@ -140,7 +140,7 @@ export default function NotificationsPage({ subscriptions = [], defaultCurrency 
                       {displayAmount}
                     </span>
                     {sub.conversion_missing ? (
-                      <p className="text-[11px] text-amber-300 font-medium">FX unavailable</p>
+                      <p className="text-[11px] text-amber-300 font-medium">No exchange rate yet</p>
                     ) : showConvertedFrom ? (
                       <p className="text-[11px] text-slate-400">
                         Billed {formatCurrency(sub.amount, subCurrency)}
@@ -159,15 +159,15 @@ export default function NotificationsPage({ subscriptions = [], defaultCurrency 
             <div className="w-12 h-12 rounded-full bg-[rgba(211,251,255,0.1)] text-[var(--secondary)] flex items-center justify-center mb-3">
               <CheckCircle2 size={24} />
             </div>
-            <h3 className="text-headline-md text-[var(--on-surface)]">All caught up!</h3>
+            <h3 className="text-headline-md text-[var(--on-surface)]">Nothing to deal with</h3>
             <p className="text-sm text-[var(--on-surface-variant)] mt-1 max-w-sm">
-              No subscription renewals are inside their reminder window right now.
+              No budget limits are close and no reminders are due.
             </p>
             <Link
               to="/subscriptions"
               className="mt-5 min-h-[44px] px-5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-semibold text-slate-200 inline-flex items-center gap-2 transition-colors"
             >
-              Manage Subscriptions
+              See subscriptions
               <ArrowRight size={15} />
             </Link>
           </div>

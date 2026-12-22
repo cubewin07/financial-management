@@ -3,12 +3,11 @@ import { format, isToday, isValid, isYesterday, parseISO } from 'date-fns';
 import { Download, MessageCircle, Repeat, Search, SlidersHorizontal, X } from 'lucide-react';
 import PageHeader from '../components/shell/PageHeader';
 import EmptyState from '../components/shell/EmptyState';
-import CategoryIcon from '../components/ui/CategoryIcon';
+import { CategoryTile } from '../components/ui/CategoryIcon';
 import { CustomDatePicker, CustomInput, CustomNumberInput, CustomSelect } from '../components/ui/forms';
 import {
   formatCurrency,
   formatShortDate,
-  getCategoryBadgeStyle,
   getCategoryFilterOptions,
   getLocalDateString,
   isRecurringExpense,
@@ -174,8 +173,7 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--on-surface-variant)]">
           <p aria-live="polite">
             <span className="font-bold text-[var(--on-surface)] tabular-nums">{count}</span> transaction{count === 1 ? '' : 's'}
-            {' · '}
-            <span className="font-bold text-[var(--on-surface)] tabular-nums">{formatCurrency(total, defaultCurrency)}</span>
+            , <span className="font-bold text-[var(--on-surface)] tabular-nums">{formatCurrency(total, defaultCurrency)}</span> in total
           </p>
           {isFiltered && (
             <button
@@ -205,13 +203,13 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
             <section key={group.key} aria-label={group.label}>
               {group.label && (
                 <div className="flex items-baseline justify-between gap-3 px-1 mb-2">
-                  <h2 className="text-[11px] font-bold  text-[var(--on-surface-variant)]">{group.label}</h2>
-                  <span className="text-xs font-semibold tabular-nums text-[var(--outline)]">
+                  <h2 className="text-sm font-semibold text-[var(--on-surface)]">{group.label}</h2>
+                  <span className="text-sm tabular-nums text-[var(--on-surface-variant)]">
                     {formatCurrency(group.total, defaultCurrency)}
                   </span>
                 </div>
               )}
-              <ul className="space-y-2">
+              <ul className="glass-card ruled-list px-3 sm:px-5">
                 {group.items.map((expense) => {
                   const recurring = isRecurringExpense(expense);
                   const comments = commentCounts?.[expense.id] || 0;
@@ -222,14 +220,12 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
                         type="button"
                         disabled={recurring || !onOpenComments}
                         onClick={() => onOpenComments?.(expense)}
-                        className="card-row w-full min-h-[60px] px-3 sm:px-4 py-2.5 grid grid-cols-[auto_1fr_auto] items-center gap-3 text-left disabled:cursor-default"
+                        className="w-full min-h-[60px] py-2.5 grid grid-cols-[auto_1fr_auto] items-center gap-3 text-left rounded-lg enabled:hover:bg-white/[0.03] disabled:cursor-default"
                       >
-                        <span className="w-9 h-9 rounded-xl bg-[rgba(226,189,107,0.12)] text-[var(--primary)] border border-[rgba(226,189,107,0.25)] flex items-center justify-center shrink-0">
-                          <CategoryIcon category={expense.category} size={17} />
-                        </span>
+                        <CategoryTile category={expense.category} />
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 min-w-0">
-                            <p className="text-sm font-bold text-[var(--on-surface)] truncate">{title}</p>
+                            <p className="text-sm font-semibold text-[var(--on-surface)] truncate">{title}</p>
                             {recurring && <Repeat size={13} className="text-[var(--secondary)] shrink-0" aria-label="Subscription" />}
                             {comments > 0 && (
                               <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[var(--info)] shrink-0">
@@ -238,10 +234,7 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
                             )}
                           </div>
                           <div className="mt-0.5 flex items-center gap-2 text-xs text-[var(--on-surface-variant)]">
-                            <span className="px-1.5 py-px rounded-md border text-[11px] font-semibold" style={getCategoryBadgeStyle(expense.category)}>
-                              {expense.category}
-                            </span>
-                            {!groupedByDay && <span>{formatShortDate(expense.date)}</span>}
+                            <span>{groupedByDay ? expense.category : `${expense.category}, ${formatShortDate(expense.date)}`}</span>
                           </div>
                         </div>
                         <span className="text-sm sm:text-base font-bold tabular-nums text-[var(--on-surface)]">
