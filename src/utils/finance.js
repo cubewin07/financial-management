@@ -806,6 +806,41 @@ export function getGoalProgress(goal) {
   return { rawValue, clampedRenderPercent };
 }
 
+/** How long a goal has left and what it takes each month to get there. Null without a deadline. */
+export function getGoalPace(goal, now = new Date()) {
+  const deadline = parseExpenseDate(goal?.deadline_date);
+  if (!deadline) return null;
+  const target = Number(goal.target_amount) || 0;
+  const remaining = roundCurrency(Math.max(0, target - (Number(goal.current_amount) || 0)));
+  const daysLeft = differenceInCalendarDays(deadline, startOfDay(now));
+  const monthsLeft = Math.max(1, Math.ceil(Math.max(1, daysLeft) / 30));
+  return {
+    deadline,
+    daysLeft,
+    monthsLeft,
+    monthlyNeeded: remaining > 0 && daysLeft > 0 ? Math.max(0.01, Math.ceil((remaining / monthsLeft) * 100) / 100) : 0,
+  };
+}
+
+/** What all goals with a deadline need each month together, in the budget currency. */
+export function getMonthlySavingsNeeded(goals = [], now = new Date()) {
+  return roundCurrency(
+    (goals || [])
+      .filter((goal) => !goal?.conversion_missing)
+      .reduce((sum, goal) => {
+        const pace = getGoalPace(
+          {
+            deadline_date: goal.deadline_date,
+            target_amount: goal.base_target_amount ?? goal.target_amount,
+            current_amount: goal.base_current_amount ?? goal.current_amount,
+          },
+          now,
+        );
+        return sum + (pace?.monthlyNeeded || 0);
+      }, 0),
+  );
+}
+
 export function getYearlySavingsProgress({ goalAmount, carriedOver }) {
   const goal = Number(goalAmount || 0);
   const saved = Number(carriedOver || 0);

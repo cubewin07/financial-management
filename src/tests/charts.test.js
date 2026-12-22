@@ -1,6 +1,6 @@
 // Chart foundations: category colours stay distinct and axes land on round numbers.
 import assert from 'node:assert/strict';
-import { CATEGORIES, CATEGORY_COLOR_PALETTE, getCategoryColor, getPurchaseSizes, getWeekdayAverages, normalizeCustomRange } from '../utils/finance.js';
+import { CATEGORIES, CATEGORY_COLOR_PALETTE, getCategoryColor, getGoalPace, getMonthlySavingsNeeded, getPurchaseSizes, getWeekdayAverages, normalizeCustomRange } from '../utils/finance.js';
 import { getUpcomingCharges } from '../utils/subscriptions.js';
 import { getNiceTicks } from '../utils/chartScale.js';
 
@@ -76,6 +76,23 @@ console.log('--- Running chart tests ---');
     'weekly charges repeat; skipped, paused, overdue and unpriced ones are left out',
   );
   console.log('✓ upcoming charges cover subscriptions and planned bills');
+}
+
+{
+  const now = new Date(2026, 11, 1);
+  const goal = (extra) => ({ target_amount: 1000, current_amount: 400, deadline_date: '2027-01-30', ...extra });
+  assert.equal(getGoalPace(goal(), now).monthlyNeeded, 300, '600 over 60 days is 300 a month');
+  assert.equal(getGoalPace(goal({ deadline_date: null }), now), null);
+  assert.equal(getGoalPace(goal({ deadline_date: '2026-11-30' }), now).monthlyNeeded, 0, 'a missed deadline has no pace');
+  assert.equal(
+    getMonthlySavingsNeeded(
+      [goal(), goal({ base_target_amount: 2000, base_current_amount: 800 }), goal({ conversion_missing: true }), goal({ deadline_date: null }), goal({ current_amount: 1000 })],
+      now,
+    ),
+    900,
+    'converted goals use the budget currency; open, reached and unpriced ones add nothing',
+  );
+  console.log('✓ savings pace adds up across goals');
 }
 
 console.log('All chart tests passed!');
