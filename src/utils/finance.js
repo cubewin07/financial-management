@@ -316,10 +316,15 @@ export function normalizeCustomRange(customRange, expenses = [], now = new Date(
     end = rawEnd;
   }
 
+  const diffDays = Math.max(1, differenceInCalendarDays(end, start) + 1);
+  // Whole calendar months count exactly; anything else is measured in 30-day months.
+  const isWholeMonths = start.getDate() === 1 && addDays(end, 1).getDate() === 1;
+  const wholeMonths = (end.getFullYear() - start.getFullYear()) * 12 + end.getMonth() - start.getMonth() + 1;
   return {
     start,
     end,
-    diffDays: Math.max(1, differenceInCalendarDays(end, start) + 1),
+    diffDays,
+    months: isWholeMonths ? wholeMonths : Math.max(1, diffDays / 30),
   };
 }
 
@@ -355,7 +360,7 @@ export function computePeriodBudget({
   if (period === 'custom') {
     const normalized = normalizeCustomRange(customRange, expenses, refNow);
     if (normalized) {
-      return roundCurrency(baseMonthly * Math.max(1, normalized.diffDays / 30));
+      return roundCurrency(baseMonthly * normalized.months);
     }
     return roundCurrency(baseMonthly);
   }
@@ -1111,6 +1116,45 @@ export function getDayOfWeekPattern(expenses = []) {
     total: totalsByDay[day],
     percent: grandTotal > 0 ? Math.round((totalsByDay[day] / grandTotal) * 100) : 0,
   }));
+}
+
+/**
+ * Average spend per weekday: each day's total divided by how many times that day occurs in the
+ * range, so a period with five Mondays and four Sundays compares them fairly.
+ */
+export function getWeekdayAverages(expenses = [], range = null) {
+  const dates = (expenses || []).map((expense) => parseExpenseDate(expense?.date)).filter(Boolean).sort((a, b) => a - b);
+  const start = parseExpenseDate(range?.start) || dates[0];
+  const end = parseExpenseDate(range?.end) || dates[dates.length - 1];
+  const counts = [0, 0, 0, 0, 0, 0, 0];
+  if (start && end && !isAfter(start, end)) {
+    const totalDays = differenceInCalendarDays(end, start) + 1;
+    const firstIndex = (start.getDay() + 6) % 7;
+    for (let index = 0; index < 7; index += 1) {
+      const offset = (index - firstIndex + 7) % 7;
+      counts[index] = totalDays > offset ? Math.floor((totalDays - offset - 1) / 7) + 1 : 0;
+    }
+  }
+  return getDayOfWeekPattern(expenses).map((item, index) => ({
+    ...item,
+    count: counts[index],
+    average: counts[index] > 0 ? roundCurrency(item.total / counts[index]) : 0,
+  }));
+}
+
+/** Purchases grouped by size, to show whether small or large ones add up to more. */
+export function getPurchaseSizes(expenses = []) {
+  const amounts = (expenses || []).map((expense) => toFiniteAmount(expense?.amount)).filter((amount) => amount > 0);
+  return [
+    { label: 'Under $20', min: 0, max: 20 },
+    { label: '$20 to $50', min: 20, max: 50 },
+    { label: '$50 to $100', min: 50, max: 100 },
+    { label: '$100 to $250', min: 100, max: 250 },
+    { label: '$250 and up', min: 250, max: Infinity },
+  ].map(({ label, min, max }) => {
+    const inBand = amounts.filter((amount) => amount >= min && amount < max);
+    return { label, count: inBand.length, total: roundCurrency(inBand.reduce((sum, amount) => sum + amount, 0)) };
+  });
 }
 
 export function getExpenseStats(expenses = []) {

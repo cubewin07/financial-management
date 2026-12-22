@@ -1,6 +1,6 @@
 // Chart foundations: category colours stay distinct and axes land on round numbers.
 import assert from 'node:assert/strict';
-import { CATEGORIES, CATEGORY_COLOR_PALETTE, getCategoryColor } from '../utils/finance.js';
+import { CATEGORIES, CATEGORY_COLOR_PALETTE, getCategoryColor, getPurchaseSizes, getWeekdayAverages, normalizeCustomRange } from '../utils/finance.js';
 import { getNiceTicks } from '../utils/chartScale.js';
 
 console.log('--- Running chart tests ---');
@@ -25,6 +25,36 @@ console.log('--- Running chart tests ---');
     assert.ok(ticks.at(-1) >= max && ticks.length <= 6, `${max} fits in ${ticks}`);
   }
   console.log('✓ axis ticks are round and cover the data');
+}
+
+{
+  // December 2026 starts on a Tuesday, so 1-9 December holds two Tuesdays and Wednesdays, one of the rest.
+  const days = getWeekdayAverages(
+    [{ date: '2026-12-01', amount: 30 }, { date: '2026-12-08', amount: 10 }, { date: '2026-12-05', amount: 25 }],
+    { start: '2026-12-01', end: '2026-12-09' },
+  );
+  assert.deepEqual(days.map((day) => day.count), [1, 2, 2, 1, 1, 1, 1]);
+  assert.equal(days[1].average, 20, 'two Tuesdays share their total');
+  assert.equal(days[5].average, 25, 'one Saturday keeps its own');
+  assert.ok(getWeekdayAverages([]).every((day) => day.average === 0 && day.count === 0));
+  console.log('✓ weekday averages divide by how often each day occurs');
+}
+
+{
+  const sizes = getPurchaseSizes([{ amount: 19.99 }, { amount: 20 }, { amount: 250 }, { amount: 300 }, { amount: 'x' }]);
+  assert.deepEqual(sizes.map((band) => band.count), [1, 1, 0, 0, 2], 'edges belong to the higher band');
+  assert.equal(sizes[4].total, 550);
+  console.log('✓ purchases are grouped by size');
+}
+
+{
+  const months = (start, end) => normalizeCustomRange({ start, end }).months;
+  assert.equal(months('2026-08-01', '2026-08-31'), 1, 'a 31-day month is one month of budget');
+  assert.equal(months('2026-02-01', '2026-02-28'), 1);
+  assert.equal(months('2025-12-01', '2026-02-28'), 3, 'whole months count across a year end');
+  assert.equal(months('2026-08-02', '2026-09-30'), 2, 'other ranges use 30-day months');
+  assert.equal(months('2026-08-05', '2026-08-09'), 1);
+  console.log('✓ custom ranges of whole months get exactly that many monthly budgets');
 }
 
 console.log('All chart tests passed!');

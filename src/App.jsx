@@ -549,8 +549,10 @@ function App() {
               snapshots={snapshots}
               categoryLimits={currentCategoryLimits}
               subscriptions={subscriptions}
+              plannedBillsDue={plannedBillsDue}
+              monthBudget={effectiveBudget}
+              currentMonth={currentMonth}
               isLoading={expensesLoading}
-              onBack={() => navigate('/')}
               onPeriodChange={setSelectedPeriod}
               onCustomRangeChange={setCustomRange}
               onOpenComments={(expense) => setSelectedExpense(expense)}
