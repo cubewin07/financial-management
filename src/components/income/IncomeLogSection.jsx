@@ -44,7 +44,7 @@ export default function IncomeLogSection({ entries = [], expected = 0, onAdd, on
     >
       <CardHeader title="Income received" eyebrow="Log pay as it lands to check it against the income your budget assumes" />
 
-      <div className="grid gap-6 lg:gap-8 lg:grid-cols-[5fr_7fr]">
+      <div className="grid grid-cols-1 gap-6 lg:gap-8 lg:grid-cols-[5fr_7fr]">
         <div>
           <p className="stat-label">{formatMonthLabel(thisMonth.month)}</p>
           <p className="mt-0.5 text-3xl font-bold tracking-tight tabular-nums text-[var(--on-surface)]">{money(thisMonth.received)}</p>
@@ -85,7 +85,7 @@ export default function IncomeLogSection({ entries = [], expected = 0, onAdd, on
         </div>
 
         <div className="space-y-3">
-          <form onSubmit={handleAdd} className="grid gap-3 sm:grid-cols-[1.4fr_1fr_1fr_auto] sm:items-end">
+          <form onSubmit={handleAdd} className="grid grid-cols-1 gap-3 sm:grid-cols-[1.4fr_1fr_1fr_auto] sm:items-end">
             <CustomInput
               label="From"
               placeholder="Salary"
@@ -128,7 +128,7 @@ export default function IncomeLogSection({ entries = [], expected = 0, onAdd, on
                       await onRemove(entry.id);
                       setBusyId(null);
                     }}
-                    className="btn-ghost h-9 w-9 p-0 justify-center rounded-lg shrink-0"
+                    className="w-11 h-11 -mr-2 flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 disabled:opacity-40 transition-colors shrink-0 cursor-pointer"
                     aria-label={`Delete ${entry.source} on ${formatShortDate(entry.received_on)}`}
                   >
                     <Trash2 size={14} />

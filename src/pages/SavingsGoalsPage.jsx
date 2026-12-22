@@ -459,7 +459,7 @@ export default function SavingsGoalsPage({
           />
         </div>
       ) : goals.length > 0 ? (
-        <ul className="grid gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-3">
           {goals.map((goal) => {
             const goalCurrency = currencyOf(goal);
             const goalSymbol = getCurrencySymbol(goalCurrency);
@@ -523,7 +523,7 @@ export default function SavingsGoalsPage({
                   <div className="flex items-baseline justify-between gap-3">
                     <p className="min-w-0">
                       <span className="text-2xl font-bold tracking-tight text-[var(--on-surface)] tabular-nums">{money(current)}</span>
-                      {target > 0 && <span className="text-sm text-[var(--outline)]"> of {money(target)}</span>}
+                      {target > 0 && <> <span className="text-sm text-[var(--outline)] whitespace-nowrap">of {money(target)}</span></>}
                     </p>
                     {target > 0 && <span className="text-sm font-semibold tabular-nums text-[var(--on-surface)] shrink-0">{displayPercent}%</span>}
                   </div>
@@ -555,10 +555,10 @@ export default function SavingsGoalsPage({
                   <button
                     type="button"
                     onClick={() => handleOpenDepositModal(goal)}
-                    className="btn-secondary min-h-[44px] sm:min-h-[36px] px-3 rounded-lg text-xs ml-auto"
+                    className="btn-secondary min-h-[44px] sm:min-h-[36px] px-3 rounded-lg text-xs ml-auto whitespace-nowrap"
                     aria-label={`Add another amount to ${goal.name}`}
                   >
-                    <Plus size={13} aria-hidden="true" /> Other amount
+                    <Plus size={13} className="hidden min-[360px]:block" aria-hidden="true" /> Other amount
                   </button>
                 </div>
               </li>

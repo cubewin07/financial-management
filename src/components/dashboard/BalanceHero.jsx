@@ -43,13 +43,13 @@ export default function BalanceHero({
 
   return (
     <section className="glass-card h-full p-4 sm:p-7 sm:pb-3 pb-1 flex flex-col" aria-label="Budget this month">
-      <div className="grid gap-5 lg:gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
+      <div className="grid grid-cols-1 gap-5 lg:gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
         <div className="min-w-0 flex flex-col">
           <h2 className="stat-label">
             {!hasBudget ? `Spent in ${monthName}` : isOverBudget ? `Over budget in ${monthName}` : `Left to spend in ${monthName}`}
           </h2>
           <p
-            className={`mt-1 text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight tabular-nums leading-none ${
+            className={`mt-1 text-4xl sm:text-5xl lg:text-4xl xl:text-6xl font-bold tracking-tight tabular-nums leading-none ${
               isOverBudget ? 'text-[var(--error)]' : 'text-[var(--on-surface)]'
             }`}
           >

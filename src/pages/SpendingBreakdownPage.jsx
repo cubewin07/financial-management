@@ -506,7 +506,7 @@ function SpendingBreakdownPage({
             />
           </section>
 
-          <div className="grid gap-5 sm:gap-6 xl:grid-cols-12 items-start">
+          <div className="grid grid-cols-1 gap-5 sm:gap-6 xl:grid-cols-12 items-start">
             <div className="xl:col-span-7 min-w-0">
               <CategoryAnalysisTable
                 expenses={expenses}
@@ -577,7 +577,7 @@ function SpendingBreakdownPage({
           className="space-y-5 sm:space-y-6"
         >
           <TransactionVerdict expenses={expenses} defaultCurrency={defaultCurrency} />
-          <div className="grid gap-5 sm:gap-6 lg:grid-cols-[7fr_5fr] items-start">
+          <div className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-[7fr_5fr] items-start">
             <div className="glass-card p-4 sm:p-6 min-w-0">
               <div className="flex items-center justify-between mb-3 gap-2">
                 <h2 className="card-title">Biggest expenses{selectedCategory ? ` in ${selectedCategory}` : ''}</h2>

@@ -56,7 +56,7 @@ export default function UpcomingCharges({ subscriptions = [], plannedBills = [],
             className={`relative flex-1 min-w-0 flex flex-col rounded-md ${day.total > 0 ? 'hover:bg-white/[0.05]' : ''}`}
             title={
               day.total > 0
-                ? `${format(day.date, 'EEE d MMM')}\n${day.due.map((charge) => `${charge.name}: ${money(charge.amount)}`).join('\n')}`
+                ? `${format(day.date, 'EEE, MMM d')}\n${day.due.map((charge) => `${charge.name}: ${money(charge.amount)}`).join('\n')}`
                 : undefined
             }
           >

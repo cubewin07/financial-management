@@ -155,12 +155,12 @@ export default function MonthReportPage({
       ) : (
         <>
           <section className="glass-card p-4 sm:p-7 pb-1 sm:pb-3" aria-label="Month summary">
-            <div className="grid gap-5 lg:gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
+            <div className="grid grid-cols-1 gap-5 lg:gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
               <div className="min-w-0 flex flex-col">
                 <h3 className="stat-label">
                   {report.budget > 0 ? (over ? 'Over budget by' : isCurrent ? 'Left in the budget' : 'Under budget by') : 'Spent'}
                 </h3>
-                <p className={`mt-1 text-4xl sm:text-5xl font-bold tracking-tight tabular-nums leading-none ${over ? 'text-[var(--error)]' : 'text-[var(--on-surface)]'}`}>
+                <p className={`mt-1 text-4xl sm:text-5xl lg:text-4xl xl:text-5xl font-bold tracking-tight tabular-nums leading-none ${over ? 'text-[var(--error)]' : 'text-[var(--on-surface)]'}`}>
                   {money(report.budget > 0 ? Math.abs(report.remaining) : report.spent)}
                 </p>
                 {report.budget > 0 && (
@@ -240,7 +240,7 @@ export default function MonthReportPage({
             </div>
           </section>
 
-          <div className="grid gap-5 sm:gap-6 lg:grid-cols-[7fr_5fr] items-start">
+          <div className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-[7fr_5fr] items-start">
             <section className="glass-card p-4 sm:p-6" aria-label="Spending by category">
               <CardHeader
                 title="By category"
@@ -295,7 +295,7 @@ export default function MonthReportPage({
                       <li key={expense.id} className="py-3 last:pb-0 flex items-center gap-3">
                         <CategoryTile category={expense.category} />
                         <div className="min-w-0 flex-1">
-                          <p className="text-sm font-semibold text-[var(--on-surface)] truncate">{expense.note || expense.category}</p>
+                          <p className="text-sm font-semibold text-[var(--on-surface)] break-words">{expense.note || expense.category}</p>
                           <p className="text-xs text-[var(--on-surface-variant)]">
                             {expense.category}, {formatShortDate(expense.date)}
                           </p>

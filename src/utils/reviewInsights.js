@@ -245,7 +245,7 @@ export function groupByDay(expenses = [], now = new Date()) {
       label = 'Yesterday';
     } else {
       const parsed = parseISO(String(date).slice(0, 10));
-      label = Number.isNaN(parsed.getTime()) ? String(date) : format(parsed, 'EEE d MMM');
+      label = Number.isNaN(parsed.getTime()) ? String(date) : format(parsed, 'EEE, MMM d');
     }
 
     const items = groupsMap.get(date);

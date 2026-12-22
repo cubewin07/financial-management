@@ -527,7 +527,7 @@ export default function BudgetSettingsPage({
               ))}
           </div>
         )}
-        <ul className="mt-4 grid gap-x-8 gap-y-2.5 sm:grid-cols-3">
+        <ul className="mt-4 grid grid-cols-1 gap-x-8 gap-y-2.5 sm:grid-cols-3">
           {incomeSources.map((source) => (
             <li key={source.label} className="flex items-start gap-2 text-sm">
               <span className="w-2.5 h-2.5 mt-1.5 rounded-[3px] shrink-0" style={{ backgroundColor: source.color }} aria-hidden="true" />
@@ -548,7 +548,7 @@ export default function BudgetSettingsPage({
           <p className="card-eyebrow mt-0.5">What your budget is made of each month</p>
         </div>
 
-        <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2">
           <CustomNumberInput
             currency={activeCurrency}
             label={`Fixed amount (${activeCurrency})`}
@@ -755,7 +755,7 @@ export default function BudgetSettingsPage({
 
         {/* High-Density Category Limit Rows */}
         {activeCategories.length > 0 ? (
-          <div className="grid gap-2.5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {activeCategories.map((cat) => {
               const catColor = getCategoryColor(cat);
               const rawLimit = Number(limitsState[cat]);

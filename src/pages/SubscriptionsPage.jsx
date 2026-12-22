@@ -115,10 +115,10 @@ function SubscriptionsPage({
 
       {(subscriptions.length > 0 || plannedBills.length > 0) && (
         <section className="glass-card p-4 sm:p-7 pb-1 sm:pb-3" aria-label="What subscriptions cost">
-          <div className="grid gap-6 lg:gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
+          <div className="grid grid-cols-1 gap-6 lg:gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
             <div className="min-w-0">
               <h3 className="stat-label">Subscriptions each month</h3>
-              <p className="mt-1 text-4xl sm:text-5xl font-bold tracking-tight tabular-nums leading-none text-[var(--on-surface)] break-words">
+              <p className="mt-1 text-4xl sm:text-5xl lg:text-4xl xl:text-5xl font-bold tracking-tight tabular-nums leading-none text-[var(--on-surface)] break-words">
                 {formatCurrency(totalMonthlyBurden, resolvedCurrency)}
               </p>
               <p className="mt-2 text-sm text-[var(--on-surface-variant)]">{formatCurrency(annualBurden, resolvedCurrency)} a year</p>
@@ -204,7 +204,7 @@ function SubscriptionsPage({
 
       <section>
         {filteredSubscriptions.length > 0 ? (
-          <div className="grid gap-2.5 sm:gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2.5 sm:gap-4 md:grid-cols-2 xl:grid-cols-3">
             {filteredSubscriptions.map((subscription) => (
                 <SubscriptionCard
                   key={subscription.id}

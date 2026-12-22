@@ -52,7 +52,7 @@ export default function PlannedBillsSection({ bills = [], onAdd, onPay, onRemove
         Bills you know are coming. Ones due this month are counted in your forecast until you mark them paid.
       </p>
 
-      <form onSubmit={handleAdd} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_auto] lg:items-end">
+      <form onSubmit={handleAdd} className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_auto] lg:items-end">
         <CustomInput
           label="Bill"
           placeholder="Car registration"
@@ -93,7 +93,7 @@ export default function PlannedBillsSection({ bills = [], onAdd, onPay, onRemove
             return (
               <li key={bill.id} className="py-2.5 flex items-center gap-3 min-h-[60px]">
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-bold text-[var(--on-surface)] truncate">{bill.name}</p>
+                  <p className="text-sm font-bold text-[var(--on-surface)] break-words">{bill.name}</p>
                   <p className="mt-0.5 text-xs text-[var(--on-surface-variant)] flex flex-wrap items-center gap-x-2">
                     <span>{formatShortDate(bill.due_date)}</span>
                     <span className={overdue ? 'text-rose-300 font-semibold' : soon ? 'text-amber-300 font-semibold' : ''}>
@@ -119,7 +119,7 @@ export default function PlannedBillsSection({ bills = [], onAdd, onPay, onRemove
                   type="button"
                   disabled={busyId === bill.id}
                   onClick={() => run(bill.id, () => onRemove(bill.id))}
-                  className="btn-ghost h-9 w-9 p-0 justify-center rounded-lg shrink-0"
+                  className="w-11 h-11 -mr-2 flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 disabled:opacity-40 transition-colors shrink-0 cursor-pointer"
                   aria-label={`Delete ${bill.name}`}
                 >
                   <Trash2 size={14} />

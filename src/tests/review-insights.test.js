@@ -155,7 +155,7 @@ async function runTests() {
   assert.equal(groups[0].items.length, 2);
   assert.equal(groups[1].label, 'Yesterday');
   assert.equal(groups[1].total, 20);
-  assert.equal(groups[2].label, 'Mon 12 Oct');
+  assert.equal(groups[2].label, 'Mon, Oct 12');
   assert.equal(groups[2].total, 50);
   console.log('✓ groupByDay correctly formats dates, labels, totals, and maintains stable order');
 
@@ -337,7 +337,7 @@ async function runTests() {
     grouped.map((g) => ({ label: g.label, total: g.total })),
     [
       { label: 'not-a-date', total: 5000 },
-      { label: 'Thu 15 Oct', total: 12.35 },
+      { label: 'Thu, Oct 15', total: 12.35 },
     ]
   );
 

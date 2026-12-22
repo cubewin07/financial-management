@@ -297,10 +297,10 @@ export default function InvestmentsPage({
           {assets.length > 0 && (
             <>
               <section className="glass-card p-4 sm:p-7" aria-label="Net worth">
-                <div className="grid gap-6 lg:gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
+                <div className="grid grid-cols-1 gap-6 lg:gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
                   <div className="min-w-0 flex flex-col">
                     <h3 className="stat-label">Net worth</h3>
-                    <p className="mt-1 text-4xl sm:text-5xl font-bold tracking-tight tabular-nums leading-none text-[var(--on-surface)] break-words">
+                    <p className="mt-1 text-4xl sm:text-5xl lg:text-4xl xl:text-5xl font-bold tracking-tight tabular-nums leading-none text-[var(--on-surface)] break-words">
                       {allMissingConversion ? 'Not available' : formatCurrency(totalNetWorth, resolvedCurrency)}
                     </p>
                     <p className="mt-2 text-sm text-[var(--on-surface-variant)]">
@@ -342,7 +342,7 @@ export default function InvestmentsPage({
                 </div>
               </section>
 
-              <div className="grid gap-5 sm:gap-6 lg:grid-cols-[5fr_7fr] items-start">
+              <div className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-[5fr_7fr] items-start">
                 <section className="glass-card p-4 sm:p-6" aria-label="Allocation">
                   <CardHeader title="Where it is held" />
                   <ul className="space-y-4">
@@ -386,14 +386,14 @@ export default function InvestmentsPage({
                           >
                             <span className="flex items-center gap-3 min-w-0">
                               <span
-                                className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+                                className="w-9 h-9 rounded-xl hidden min-[360px]:flex items-center justify-center shrink-0"
                                 style={{ backgroundColor: `${color}33`, color: `color-mix(in srgb, ${color} 65%, white)` }}
                                 aria-hidden="true"
                               >
                                 {getAssetIcon(asset.category)}
                               </span>
                               <span className="min-w-0">
-                                <span className="block text-sm font-semibold text-[var(--on-surface)] truncate">{asset.name}</span>
+                                <span className="block text-sm font-semibold text-[var(--on-surface)] break-words">{asset.name}</span>
                                 <span className="block text-xs text-[var(--on-surface-variant)] mt-0.5">
                                   {asset.category}, {asset.is_liquid ? 'easy to reach' : 'long term'}
                                 </span>
@@ -493,7 +493,7 @@ export default function InvestmentsPage({
                         label="Category"
                         options={[
                           { label: 'Cash', value: 'Cash' },
-                          { label: 'Stocks and funds', value: 'Equities' },
+                          { label: 'Equities (stocks and funds)', value: 'Equities' },
                           { label: 'Retirement', value: 'Retirement' },
                           { label: 'Crypto', value: 'Crypto' },
                           { label: 'Property', value: 'Property' },

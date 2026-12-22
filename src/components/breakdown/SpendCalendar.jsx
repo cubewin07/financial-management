@@ -38,7 +38,7 @@ export default function SpendCalendar({ expenses = [], defaultCurrency = 'NZD', 
           const value = totals[key] || 0;
           const step = value > 0 ? stepOf(value) : -1;
           const isFuture = isAfter(day, parseISO(todayKey));
-          const label = `${format(day, 'EEEE d MMMM')}: ${isFuture && value === 0 ? 'still to come' : value > 0 ? formatCurrency(value, defaultCurrency) : 'nothing spent'}`;
+          const label = `${format(day, 'EEEE, MMMM d')}: ${isFuture && value === 0 ? 'still to come' : value > 0 ? formatCurrency(value, defaultCurrency) : 'nothing spent'}`;
           return (
             <div
               key={key}

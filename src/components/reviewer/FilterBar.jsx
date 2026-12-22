@@ -40,7 +40,7 @@ export default function FilterBar({
     <div className="py-1">
       {/* Mobile expanded search */}
       {mobileSearchOpen && (
-        <div className="flex lg:hidden items-center gap-2 px-1">
+        <div className="flex xl:hidden items-center gap-2 px-1">
           <div className="relative flex-1">
             <Search
               size={15}
@@ -82,13 +82,13 @@ export default function FilterBar({
         </div>
       )}
 
-      <div className={mobileSearchOpen ? 'hidden lg:flex items-center justify-between gap-3' : 'flex items-center justify-between gap-3'}>
+      <div className={mobileSearchOpen ? 'hidden xl:flex items-center justify-between gap-3' : 'flex items-center justify-between gap-3'}>
           {/* Left search toggle button for mobile (44x44px touch target) */}
           <button
             type="button"
             onClick={() => setMobileSearchOpen(true)}
             aria-label={hasActiveSearch ? `Open search (active: ${searchQuery.trim()})` : 'Open search'}
-            className={`relative lg:hidden flex items-center justify-center w-11 h-11 rounded-full border shrink-0 transition-colors ${FOCUS} ${
+            className={`relative xl:hidden flex items-center justify-center w-11 h-11 rounded-full border shrink-0 transition-colors ${FOCUS} ${
               hasActiveSearch
                 ? 'bg-purple-500/20 border-purple-400/70 text-purple-300'
                 : 'bg-white/[0.06] border-white/[0.08] text-slate-300 hover:text-white'
@@ -178,7 +178,7 @@ export default function FilterBar({
           </div>
 
           {/* Desktop persistent search input */}
-          <div className="hidden lg:block relative w-[220px] shrink-0">
+          <div className="hidden xl:block relative w-[220px] shrink-0">
             <Search
               size={14}
               className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"

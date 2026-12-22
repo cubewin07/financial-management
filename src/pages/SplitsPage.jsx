@@ -81,7 +81,7 @@ export default function SplitsPage({ splits = [], onAddSplit, onSettle, onRemove
         description="Only your share counts toward your budget. The rest stays as a balance until you settle up."
       />
 
-      <div className="grid gap-5 xl:grid-cols-[1.3fr_1fr] items-start">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.3fr_1fr] items-start">
         <form onSubmit={handleSubmit} className="glass-card p-4 sm:p-6 space-y-4" aria-label="Add a shared expense">
           <CardHeader title="Add a shared expense" className="!mb-0" />
 
@@ -105,7 +105,7 @@ export default function SplitsPage({ splits = [], onAddSplit, onSettle, onRemove
             ))}
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <CustomInput label="What for" placeholder="Dinner" value={draft.description} onChange={(e) => set('description', e.target.value)} />
             <div>
               <CustomInput label="Shared with" placeholder="Sam" value={draft.person} onChange={(e) => set('person', e.target.value)} />
@@ -202,7 +202,7 @@ export default function SplitsPage({ splits = [], onAddSplit, onSettle, onRemove
             {history.map((split) => (
               <li key={split.id} className={`py-2.5 flex items-center gap-3 min-h-[56px] ${split.settled_at ? 'opacity-60' : ''}`}>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-bold text-[var(--on-surface)] truncate">{split.description}</p>
+                  <p className="text-sm font-bold text-[var(--on-surface)] break-words">{split.description}</p>
                   <p className="text-xs text-[var(--on-surface-variant)]">
                     {formatShortDate(split.date)}, {money(split.total)} with {split.person}
                     {split.settled_at ? ', settled' : ''}
@@ -215,7 +215,7 @@ export default function SplitsPage({ splits = [], onAddSplit, onSettle, onRemove
                   type="button"
                   disabled={busy === split.id}
                   onClick={() => run(split.id, () => onRemove(split.id))}
-                  className="btn-ghost h-9 w-9 p-0 justify-center rounded-lg shrink-0"
+                  className="w-11 h-11 -mr-2 flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 disabled:opacity-40 transition-colors shrink-0 cursor-pointer"
                   aria-label={`Delete ${split.description} with ${split.person}`}
                   title="Removes the balance only; the expense stays"
                 >
