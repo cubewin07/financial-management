@@ -1,29 +1,40 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useLocation, useNavigationType, useSearchParams } from 'react-router-dom';
 import { format, isToday, isValid, isYesterday, parseISO } from 'date-fns';
 import { Download, MessageCircle, Repeat, Search, SlidersHorizontal, X } from 'lucide-react';
 import PageHeader from '../components/shell/PageHeader';
 import EmptyState from '../components/shell/EmptyState';
-import CategoryIcon from '../components/ui/CategoryIcon';
+import MonthlyHistoryChart from '../components/charts/MonthlyHistoryChart';
+import { CategoryTile } from '../components/ui/CategoryIcon';
 import { CustomDatePicker, CustomInput, CustomNumberInput, CustomSelect } from '../components/ui/forms';
 import {
   formatCurrency,
+  formatMonthLabel,
   formatShortDate,
-  getCategoryBadgeStyle,
+  getChartCategoryBreakdown,
   getCategoryFilterOptions,
+  getExpenseStats,
   getLocalDateString,
   isRecurringExpense,
 } from '../utils/finance';
+import { getMonthlyHistory } from '../utils/monthReport';
 import {
+  EMPTY_TRANSACTION_FILTERS,
   TRANSACTION_SORTS,
   buildTransactionsCsv,
   downloadTextFile,
   filterTransactions,
+  getMonthDateRange,
+  getMonthOfDateRange,
+  readTransactionFilters,
   sortTransactions,
   summarizeTransactions,
+  writeTransactionFilters,
 } from '../utils/transactionSearch';
+import FitAmount from '../components/ui/FitAmount';
 
 const PAGE_SIZE = 50;
-const EMPTY_FILTERS = { query: '', category: 'all', from: '', to: '', min: '', max: '' };
+const ANY_DATE = { from: '', to: '' };
 const DATE_SORTS = new Set(['newest', 'oldest']);
 
 function formatDayLabel(dateKey) {
@@ -47,7 +58,17 @@ function groupByDay(expenses, dayTotals) {
 }
 
 export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD', commentCounts = {}, onOpenComments, headerActions }) {
-  const [filters, setFilters] = useState(EMPTY_FILTERS);
+  // Filters are copied to the address, so other pages can link to a view and a reload keeps it. The fields
+  // read from state, because the address updates a moment after each keystroke.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [filters, setFilters] = useState(() => readTransactionFilters(searchParams));
+  const { key: locationKey } = useLocation();
+  const navigationType = useNavigationType();
+  useEffect(() => {
+    // Our own updates replace the address; anything else is a link or Back, which sets the filters.
+    if (navigationType !== 'REPLACE') setFilters(readTransactionFilters(searchParams));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per navigation
+  }, [locationKey]);
   const [sort, setSort] = useState('newest');
   const [showMoreFilters, setShowMoreFilters] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -58,6 +79,7 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
     [expenses, filters, sort],
   );
   const { count, total } = summarizeTransactions(results);
+  const stats = useMemo(() => getExpenseStats(results), [results]);
   const groupedByDay = DATE_SORTS.has(sort);
   const dayTotals = useMemo(() => {
     const totals = new Map();
@@ -69,15 +91,56 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
   }, [results]);
   const visible = results.slice(0, visibleCount);
   const groups = groupedByDay ? groupByDay(visible, dayTotals) : [{ key: 'all', items: visible }];
-  const activeFilterCount = ['category', 'from', 'to', 'min', 'max'].filter(
-    (key) => filters[key] && filters[key] !== 'all',
-  ).length;
-  const isFiltered = activeFilterCount > 0 || filters.query.trim() !== '';
 
-  const setFilter = (key, value) => {
-    setFilters((current) => ({ ...current, [key]: value }));
+  const updateFilters = (changes) => {
+    const next = { ...filters, ...changes };
+    setFilters(next);
+    setSearchParams(writeTransactionFilters(next), { replace: true });
     setVisibleCount(PAGE_SIZE);
   };
+  const setFilter = (key, value) => updateFilters({ [key]: value });
+
+  // Each part of the summary ignores its own filter, so the other months and categories stay in view.
+  const history = useMemo(
+    () =>
+      getMonthlyHistory({
+        expenses: filterTransactions(expenses, { ...filters, ...ANY_DATE }),
+        currentMonth: getLocalDateString().slice(0, 7),
+      }),
+    [expenses, filters],
+  );
+  const categories = useMemo(
+    () => getChartCategoryBreakdown(filterTransactions(expenses, { ...filters, category: 'all' })),
+    [expenses, filters],
+  );
+  const selectedMonth = getMonthOfDateRange(filters.from, filters.to);
+  const money = (value) => formatCurrency(value, defaultCurrency);
+  const dateLabel = selectedMonth
+    ? formatMonthLabel(selectedMonth)
+    : filters.from && filters.to
+      ? `${formatDayLabel(filters.from)} to ${formatDayLabel(filters.to)}`
+      : filters.from
+        ? `From ${formatDayLabel(filters.from)}`
+        : filters.to
+          ? `Up to ${formatDayLabel(filters.to)}`
+          : null;
+  const amountLabel =
+    filters.min && filters.max
+      ? `${money(filters.min)} to ${money(filters.max)}`
+      : filters.min
+        ? `${money(filters.min)} or more`
+        : filters.max
+          ? `${money(filters.max)} or less`
+          : null;
+  const activeFilters = [
+    filters.query.trim() && { label: `“${filters.query.trim()}”`, clear: { query: '' } },
+    dateLabel && { label: dateLabel, clear: ANY_DATE },
+    filters.category !== 'all' && { label: filters.category, clear: { category: 'all' } },
+    amountLabel && { label: amountLabel, clear: { min: '', max: '' } },
+  ].filter(Boolean);
+  const isFiltered = activeFilters.length > 0;
+  // The search box shows its own text, so the badge counts only what the panel below it sets.
+  const panelFilterCount = activeFilters.length - (filters.query.trim() ? 1 : 0);
 
   const handleExport = () => {
     const csv = buildTransactionsCsv(results, defaultCurrency);
@@ -87,7 +150,6 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
   return (
     <div className="space-y-5 sm:space-y-6">
       <PageHeader
-        eyebrow="Transactions"
         title="Every expense, searchable"
         description="Find any purchase by what it was, when, or how much, and export what you find."
         actions={
@@ -111,15 +173,15 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
           <CustomInput
             className="flex-1"
             icon={Search}
-            placeholder="Search descriptions or categories"
+            placeholder="Name or category"
             aria-label="Search transactions"
             value={filters.query}
             onChange={(event) => setFilter('query', event.target.value)}
             clearable
           />
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             <CustomSelect
-              className="flex-1 sm:w-44"
+              className="flex-[1_1_8rem] sm:w-44"
               ariaLabel="Sort transactions"
               options={TRANSACTION_SORTS}
               value={sort}
@@ -134,9 +196,9 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
             >
               <SlidersHorizontal size={16} />
               Filters
-              {activeFilterCount > 0 && (
+              {panelFilterCount > 0 && (
                 <span className="ml-0.5 min-w-[20px] h-5 px-1 rounded-full bg-[var(--primary)] text-slate-950 text-[11px] font-bold inline-flex items-center justify-center">
-                  {activeFilterCount}
+                  {panelFilterCount}
                 </span>
               )}
             </button>
@@ -144,7 +206,7 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
         </div>
 
         {showMoreFilters && (
-          <div id="transaction-filters" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5 pt-1 animate-in">
+          <div id="transaction-filters" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 pt-1 animate-in">
             <CustomSelect
               label="Category"
               options={categoryOptions}
@@ -172,26 +234,109 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--on-surface-variant)]">
-          <p aria-live="polite">
-            <span className="font-bold text-[var(--on-surface)] tabular-nums">{count}</span> transaction{count === 1 ? '' : 's'}
-            {' · '}
-            <span className="font-bold text-[var(--on-surface)] tabular-nums">{formatCurrency(total, defaultCurrency)}</span>
-          </p>
-          {isFiltered && (
-            <button
-              type="button"
-              onClick={() => {
-                setFilters(EMPTY_FILTERS);
-                setVisibleCount(PAGE_SIZE);
-              }}
-              className="inline-flex items-center gap-1 min-h-[32px] px-2 rounded-lg font-semibold text-[var(--primary)] hover:bg-white/[0.05]"
-            >
-              <X size={14} /> Clear filters
-            </button>
-          )}
-        </div>
+        {isFiltered && (
+          <div className="flex flex-wrap items-center gap-2">
+            {activeFilters.map((item) => (
+              <button
+                key={item.label}
+                type="button"
+                onClick={() => updateFilters(item.clear)}
+                aria-label={`Remove filter ${item.label}`}
+                className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[32px] max-w-full pl-3 pr-2 rounded-full bg-[rgba(226,189,107,0.14)] text-xs font-semibold text-[var(--primary)] hover:bg-[rgba(226,189,107,0.22)]"
+              >
+                <span className="truncate">{item.label}</span> <X size={13} aria-hidden="true" className="shrink-0" />
+              </button>
+            ))}
+            {activeFilters.length > 1 && (
+              <button
+                type="button"
+                onClick={() => updateFilters(EMPTY_TRANSACTION_FILTERS)}
+                className="min-h-[44px] sm:min-h-[32px] px-2 rounded-lg text-xs font-semibold text-[var(--on-surface-variant)] hover:text-[var(--on-surface)] hover:bg-white/[0.05]"
+              >
+                Clear all
+              </button>
+            )}
+          </div>
+        )}
       </section>
+
+      {expenses.length > 0 && (
+        <section className="glass-card p-4 sm:p-6" aria-label="Summary of these transactions">
+          <div className="grid grid-cols-1 gap-5 lg:gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
+            <div className="min-w-0">
+              <h2 className="stat-label">{isFiltered ? 'Matching these filters' : 'All spending'}</h2>
+              <p aria-live="polite">
+                <span className="block mt-1 text-3xl sm:text-4xl font-bold tracking-tight tabular-nums leading-none text-[var(--on-surface)]">
+                  <FitAmount>{money(total)}</FitAmount>
+                </span>
+                <span className="block mt-2 text-sm text-[var(--on-surface-variant)]">
+                  {count} transaction{count === 1 ? '' : 's'}
+                </span>
+              </p>
+              {count > 1 && (
+                <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
+                  <div>
+                    <dt className="stat-label">Typical</dt>
+                    <dd className="text-base font-bold tabular-nums text-[var(--on-surface)]">{money(stats.median)}</dd>
+                  </div>
+                  <div>
+                    <dt className="stat-label">Largest</dt>
+                    <dd className="text-base font-bold tabular-nums text-[var(--on-surface)]">{money(stats.maxTransaction?.amount || 0)}</dd>
+                  </div>
+                </dl>
+              )}
+            </div>
+            {history.length > 1 && (
+              <div className="min-w-0">
+                <p className="text-xs text-[var(--on-surface-variant)] mb-1">
+                  {history.length === 12 ? 'Last 12 months' : 'By month'}. Pick a bar to see only that month
+                </p>
+                <div className="h-36">
+                  <MonthlyHistoryChart
+                    data={history}
+                    currency={defaultCurrency}
+                    selected={selectedMonth}
+                    onSelect={(month) => updateFilters(month === selectedMonth ? ANY_DATE : getMonthDateRange(month))}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+
+          {categories.length > 1 && (
+            <div className="mt-5 pt-5 border-t border-[var(--rule)]">
+              <div className="flex gap-0.5 h-2.5 rounded-full overflow-hidden" aria-hidden="true">
+                {categories.map((item) => (
+                  <div
+                    key={item.name}
+                    title={`${item.name}: ${money(item.value)}`}
+                    className={filters.category !== 'all' && filters.category !== item.name ? 'opacity-30' : undefined}
+                    style={{ flexGrow: item.value, flexBasis: 0, backgroundColor: item.color }}
+                  />
+                ))}
+              </div>
+              <div className="mt-2 sm:mt-3 -mx-4 px-2 sm:-mx-2 sm:px-0 flex sm:flex-wrap overflow-x-auto hide-scrollbar" role="group" aria-label="Filter by category">
+                {categories.map((item) => {
+                  const selected = filters.category === item.name;
+                  return (
+                    <button
+                      key={item.name}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => setFilter('category', selected ? 'all' : item.name)}
+                      className={`inline-flex items-center gap-2 shrink-0 min-h-[44px] sm:min-h-[32px] px-2 rounded-lg text-xs hover:bg-white/[0.05] ${selected ? 'bg-white/[0.08]' : ''}`}
+                    >
+                      <span className="w-2.5 h-2.5 rounded-[3px] shrink-0" style={{ backgroundColor: item.color }} aria-hidden="true" />
+                      <span className="text-[var(--on-surface-variant)]">{item.name}</span>
+                      <span className="font-semibold tabular-nums text-[var(--on-surface)]">{money(item.value)}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
 
       {results.length === 0 ? (
         <div className="glass-card p-6">
@@ -206,13 +351,13 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
             <section key={group.key} aria-label={group.label}>
               {group.label && (
                 <div className="flex items-baseline justify-between gap-3 px-1 mb-2">
-                  <h2 className="text-[11px] font-bold uppercase tracking-wider text-[var(--on-surface-variant)]">{group.label}</h2>
-                  <span className="text-xs font-semibold tabular-nums text-[var(--outline)]">
+                  <h2 className="text-sm font-semibold text-[var(--on-surface)]">{group.label}</h2>
+                  <span className="text-sm tabular-nums text-[var(--on-surface-variant)]">
                     {formatCurrency(group.total, defaultCurrency)}
                   </span>
                 </div>
               )}
-              <ul className="space-y-2">
+              <ul className="glass-card ruled-list px-3 sm:px-5">
                 {group.items.map((expense) => {
                   const recurring = isRecurringExpense(expense);
                   const comments = commentCounts?.[expense.id] || 0;
@@ -223,14 +368,12 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
                         type="button"
                         disabled={recurring || !onOpenComments}
                         onClick={() => onOpenComments?.(expense)}
-                        className="card-row w-full min-h-[60px] px-3 sm:px-4 py-2.5 grid grid-cols-[auto_1fr_auto] items-center gap-3 text-left disabled:cursor-default"
+                        className="w-full min-h-[60px] py-2.5 grid grid-cols-[auto_minmax(0,1fr)_auto] max-[18rem]:grid-cols-[auto_minmax(0,1fr)] items-center gap-3 text-left rounded-lg enabled:hover:bg-white/[0.03] disabled:cursor-default"
                       >
-                        <span className="w-9 h-9 rounded-xl bg-[rgba(226,189,107,0.12)] text-[var(--primary)] border border-[rgba(226,189,107,0.25)] flex items-center justify-center shrink-0">
-                          <CategoryIcon category={expense.category} size={17} />
-                        </span>
+                        <CategoryTile category={expense.category} />
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 min-w-0">
-                            <p className="text-sm font-bold text-[var(--on-surface)] truncate">{title}</p>
+                            <p className="min-w-0 text-sm font-semibold text-[var(--on-surface)] break-words line-clamp-3">{title}</p>
                             {recurring && <Repeat size={13} className="text-[var(--secondary)] shrink-0" aria-label="Subscription" />}
                             {comments > 0 && (
                               <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[var(--info)] shrink-0">
@@ -239,13 +382,10 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
                             )}
                           </div>
                           <div className="mt-0.5 flex items-center gap-2 text-xs text-[var(--on-surface-variant)]">
-                            <span className="px-1.5 py-px rounded-md border text-[11px] font-semibold" style={getCategoryBadgeStyle(expense.category)}>
-                              {expense.category}
-                            </span>
-                            {!groupedByDay && <span>{formatShortDate(expense.date)}</span>}
+                            <span>{groupedByDay ? expense.category : `${expense.category}, ${formatShortDate(expense.date)}`}</span>
                           </div>
                         </div>
-                        <span className="text-sm sm:text-base font-extrabold tabular-nums text-[var(--on-surface)]">
+                        <span className="max-[18rem]:col-start-2 text-sm sm:text-base font-bold tabular-nums text-[var(--on-surface)]">
                           {formatCurrency(expense.amount, defaultCurrency)}
                         </span>
                       </button>

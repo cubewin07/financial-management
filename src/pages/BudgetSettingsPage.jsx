@@ -1,11 +1,12 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sliders, CheckCircle2, PieChart, Search, Plus, Trash2, X, Wallet, Save, AlertTriangle } from 'lucide-react';
+import { CheckCircle2, PieChart, Search, Plus, Trash2, X, Save, AlertTriangle } from 'lucide-react';
 import { formatCurrency, CATEGORIES, getCategoryColor } from '../utils/finance';
 import { CustomNumberInput, CustomSelect } from '../components/ui/forms';
 import { useConfirm } from '../context/ConfirmationContext';
 import PageHeader from '../components/shell/PageHeader';
 import IncomeLogSection from '../components/income/IncomeLogSection';
+import FitAmount from '../components/ui/FitAmount';
 
 const CURRENCY_OPTIONS = [
   { label: 'NZD ($)', value: 'NZD' },
@@ -176,6 +177,7 @@ export default function BudgetSettingsPage({
   loading = false,
   error = '',
   incomeLog = null,
+  usualSpending = {},
 }) {
   // Until the saved values arrive the form holds zeros, and saving would overwrite the real budget.
   const isSaveBlocked = loading || Boolean(error);
@@ -293,10 +295,10 @@ export default function BudgetSettingsPage({
 
   const handleRemoveCategory = async (catName) => {
     const isConfirmed = await confirm({
-      title: 'Remove Category Limit',
-      message: `Are you sure you want to remove the budget limit for ${catName}?`,
-      description: 'You can re-add and configure this limit at any time.',
-      confirmText: 'Remove Limit',
+      title: 'Remove this limit?',
+      message: `${catName} will no longer have a monthly limit.`,
+      description: 'You can set it again at any time.',
+      confirmText: 'Remove limit',
       cancelText: 'Cancel',
       variant: 'warning',
     });
@@ -405,9 +407,9 @@ export default function BudgetSettingsPage({
       });
 
       setLimitsState(cleanedLimits);
-      showToast('All budget settings and category limits saved successfully!', false);
+      showToast('Settings saved.', false);
     } catch (err) {
-      showToast('Error saving settings: ' + (err?.message || String(err)), true);
+      showToast('Your settings weren’t saved: ' + (err?.message || String(err)), true);
     } finally {
       setIsSaving(false);
     }
@@ -434,31 +436,23 @@ export default function BudgetSettingsPage({
       ? 100
       : 0;
   const isOverAllocated = unallocatedAmount < 0;
+  const incomeSources = [
+    { label: 'Fixed amount', amount: safeFixed, color: 'var(--primary)' },
+    { label: 'Salary', amount: safeSalary, color: '#7a92c3' },
+    {
+      label: 'Part-time work',
+      amount: calculatedPartTimeWages,
+      color: 'var(--secondary-container)',
+      note: `${safeHours} hours at ${formatCurrency(safeRate, activeCurrency)}`,
+    },
+  ];
 
   return (
     <div className="space-y-5 sm:space-y-8 pb-8 sm:pb-16">
       <PageHeader
-        eyebrow="Settings"
         title="Budget settings"
-        description="Recurring income, base currency and the spending ceiling for each category."
-        actions={
-          <button
-            type="button"
-            onClick={handleSaveAll}
-            disabled={isSaving || isSaveBlocked}
-            className="btn-primary min-h-[44px] px-5 rounded-xl text-sm"
-          >
-            <Save size={16} />
-            <span>{isSaving ? 'Saving...' : 'Save all settings'}</span>
-          </button>
-        }
-      >
-        {hasUnsavedChanges && (
-          <span className="inline-flex text-[11px] font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2.5 py-1 rounded-full">
-            Unsaved changes
-          </span>
-        )}
-      </PageHeader>
+        description="Your income, your currency and a limit for each category."
+      />
 
       {isSaveBlocked && (
         <p
@@ -471,111 +465,47 @@ export default function BudgetSettingsPage({
         </p>
       )}
 
-      {/* Save Notification Toast */}
-      <AnimatePresence>
-        {saveSuccess && (
-          <motion.div
-            initial={{ opacity: 0, y: -10, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -10, scale: 0.98 }}
-            transition={{ duration: 0.2 }}
-            role={saveFailed ? 'alert' : 'status'}
-            className={`flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl border shadow-xl ${saveFailed ? 'bg-rose-500/15 text-rose-300 border-rose-500/30' : 'bg-teal-500/15 text-teal-300 border-teal-500/30'}`}
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              {saveFailed ? (
-                <AlertTriangle size={20} className="shrink-0 text-rose-400" />
-              ) : (
-                <CheckCircle2 size={20} className="shrink-0 text-teal-400" />
-              )}
-              <span className="text-xs sm:text-sm font-semibold">{saveMessage}</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setSaveSuccess(false)}
-              aria-label="Dismiss notification"
-              className="min-w-[44px] min-h-[44px] sm:min-w-[40px] sm:min-h-[40px] flex items-center justify-center rounded-xl hover:bg-white/10 shrink-0 cursor-pointer"
-            >
-              <X size={16} />
-            </button>
-          </motion.div>
+      <section className="glass-card p-4 sm:p-7" aria-label="Your monthly budget">
+        <p className="stat-label">Your monthly budget</p>
+        <p className="mt-1 text-4xl sm:text-5xl font-bold tracking-tight tabular-nums leading-none text-[var(--on-surface)] break-words">
+          <FitAmount>{formatCurrency(computedTotalMonthlyBudget, activeCurrency)}</FitAmount>
+        </p>
+        <p className="mt-2 text-sm text-[var(--on-surface-variant)]">Adds up as you type below. Save to start using it.</p>
+
+        {hasBudget && (
+          <div className="mt-5 flex gap-0.5 h-2.5 rounded-full overflow-hidden" aria-hidden="true">
+            {incomeSources
+              .filter((source) => source.amount > 0)
+              .map((source) => (
+                <div key={source.label} className="h-full" style={{ flexGrow: source.amount, flexBasis: 0, backgroundColor: source.color }} />
+              ))}
+          </div>
         )}
-      </AnimatePresence>
-
-      {/* Live Spending Power Calculator & Cockpit Card */}
-      <div className="p-4 sm:p-7 relative overflow-hidden rounded-2xl sm:rounded-3xl border border-white/15 bg-gradient-to-br from-purple-950/40 via-slate-900/80 to-slate-900/90 backdrop-blur-xl shadow-2xl transition-all">
-        <div className="hidden sm:block absolute top-0 right-0 w-72 h-72 bg-purple-500/15 blur-3xl rounded-full pointer-events-none" />
-
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 mb-3 sm:mb-4">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-purple-500/20 text-purple-300 border border-purple-500/30 flex items-center justify-center shrink-0">
-              <Wallet size={20} />
-            </div>
-            <div className="min-w-0">
-              <span className="text-[10px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider block">
-                Total Monthly Spending Power
+        <ul className="mt-4 grid grid-cols-1 gap-x-8 gap-y-2.5 sm:grid-cols-3">
+          {incomeSources.map((source) => (
+            <li key={source.label} className="flex items-start gap-2 text-sm">
+              <span className="w-2.5 h-2.5 mt-1.5 rounded-[3px] shrink-0" style={{ backgroundColor: source.color }} aria-hidden="true" />
+              <span className="min-w-0">
+                <span className="block text-[var(--on-surface-variant)]">{source.label}</span>
+                {source.note && <span className="block text-xs text-[var(--outline)]">{source.note}</span>}
               </span>
-              <div className="flex items-baseline flex-wrap gap-x-2">
-                <h3 className="text-2xl sm:text-4xl font-black text-slate-100 tabular-nums">
-                  {formatCurrency(computedTotalMonthlyBudget, activeCurrency)}
-                </h3>
-                <span className="text-xs sm:text-sm text-teal-400 font-semibold">/ month</span>
-              </div>
-            </div>
-          </div>
-
-          <span className="self-start sm:self-auto text-[11px] sm:text-xs text-purple-300 font-semibold bg-purple-500/15 border border-purple-500/30 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full">
-            Calculated Live
-          </span>
-        </div>
-
-        {/* Dynamic Formula Breakdown Pills — compact 2-up on mobile, 3 columns on >= sm */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3 pt-3 sm:pt-4 border-t border-white/10">
-          {/* Source 1: Fixed Base */}
-          <div className="bg-slate-900/60 p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border border-purple-500/20 flex flex-col justify-between min-w-0">
-            <span className="text-[10px] sm:text-[11px] text-slate-400 font-medium block truncate">1. Fixed Base</span>
-            <span className="text-sm sm:text-lg font-black text-purple-300 tabular-nums mt-0.5 truncate">
-              {formatCurrency(safeFixed, activeCurrency)}
-            </span>
-          </div>
-
-          {/* Source 2: Salary Allocation */}
-          <div className="bg-slate-900/60 p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border border-amber-500/20 flex flex-col justify-between min-w-0">
-            <span className="text-[10px] sm:text-[11px] text-slate-400 font-medium block truncate">2. Salary</span>
-            <span className="text-sm sm:text-lg font-black text-amber-300 tabular-nums mt-0.5 truncate">
-              {formatCurrency(safeSalary, activeCurrency)}
-            </span>
-          </div>
-
-          {/* Source 3: Part-Time Wages */}
-          <div className="col-span-2 sm:col-span-1 bg-slate-900/60 p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border border-teal-500/20 flex sm:flex-col items-center sm:items-stretch justify-between gap-2 min-w-0">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between text-[10px] sm:text-[11px] text-slate-400 min-w-0">
-              <span>3. Part-Time Wages</span>
-              <span className="text-[10px] text-slate-400 truncate">{safeHours}h @ {formatCurrency(safeRate, activeCurrency)}</span>
-            </div>
-            <span className="text-sm sm:text-lg font-black text-teal-300 tabular-nums sm:mt-0.5 shrink-0">
-              {formatCurrency(calculatedPartTimeWages, activeCurrency)}
-            </span>
-          </div>
-        </div>
-      </div>
+              <span className="ml-auto font-semibold tabular-nums text-[var(--on-surface)]">{formatCurrency(source.amount, activeCurrency)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       {/* Card 1: Income Stream & Currency Inputs Form */}
-      <form onSubmit={handleSaveAll} noValidate className="p-4 sm:p-7 rounded-2xl sm:rounded-3xl border border-white/10 bg-slate-900/70 backdrop-blur-xl space-y-4 sm:space-y-5 shadow-xl">
-        <div className="flex items-center justify-between pb-3 border-b border-white/10 flex-wrap gap-2">
-          <div className="flex items-center gap-2.5">
-            <Sliders className="text-purple-400 shrink-0" size={20} />
-            <div>
-              <h3 className="text-base sm:text-lg font-bold text-slate-100">Income Streams & Currency</h3>
-              <p className="text-xs text-slate-400">Edit the recurring components that form your base monthly budget.</p>
-            </div>
-          </div>
+      <form onSubmit={handleSaveAll} noValidate className="glass-card p-4 sm:p-6 space-y-4">
+        <div>
+          <h3 className="card-title">Income and currency</h3>
+          <p className="card-eyebrow mt-0.5">What your budget is made of each month</p>
         </div>
 
-        <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2">
           <CustomNumberInput
             currency={activeCurrency}
-            label={`Fixed Base Budget (${activeCurrency})`}
+            label={`Fixed amount (${activeCurrency})`}
             min={0}
             step="0.01"
             value={fixedBudget}
@@ -585,7 +515,7 @@ export default function BudgetSettingsPage({
 
           <CustomNumberInput
             currency={activeCurrency}
-            label={`Full-Time Salary Allocation (${activeCurrency})`}
+            label={`Salary you budget with (${activeCurrency})`}
             min={0}
             step="0.01"
             value={salaryAllocation}
@@ -594,7 +524,7 @@ export default function BudgetSettingsPage({
           />
 
           <CustomNumberInput
-            label="Part-Time Hours / Month"
+            label="Part-time hours a month"
             prefix=""
             min={0}
             max={744}
@@ -606,7 +536,7 @@ export default function BudgetSettingsPage({
 
           <CustomNumberInput
             currency={activeCurrency}
-            label={`Part-Time Hourly Rate (${activeCurrency}/hr)`}
+            label={`Part-time pay an hour (${activeCurrency})`}
             min={0}
             step="0.01"
             value={partTimeRate}
@@ -617,13 +547,13 @@ export default function BudgetSettingsPage({
 
         <div className="pt-1 sm:max-w-xs">
           <CustomSelect
-            label="Base Display Currency"
+            label="Currency"
             options={CURRENCY_OPTIONS}
             value={activeCurrency}
             onChange={setCurrencySetting}
           />
           <p className="text-[11px] text-slate-400 mt-1.5">
-            Used across all dashboards; multi-currency subscriptions convert into this currency.
+            Amounts in other currencies are converted to this one.
           </p>
         </div>
       </form>
@@ -640,53 +570,39 @@ export default function BudgetSettingsPage({
       )}
 
       {/* Card 2: Category Budget Limits Planner */}
-      <div className="p-4 sm:p-7 rounded-2xl sm:rounded-3xl border border-white/10 bg-slate-900/70 backdrop-blur-xl space-y-4 sm:space-y-5 shadow-xl">
-        {/* Header with Pie icon and active count badge */}
-        <div className="flex items-center justify-between pb-3 border-b border-white/10 flex-wrap gap-2">
-          <div className="flex items-center gap-2.5">
-            <PieChart className="text-teal-400 shrink-0" size={20} />
-            <div>
-              <h3 className="text-base sm:text-lg font-bold text-slate-100">Monthly Category Budget Ceilings</h3>
-              <p className="text-xs text-slate-400">Set spending ceilings to balance out your monthly budget.</p>
-            </div>
-          </div>
-
-          <span className="text-xs text-purple-300 font-semibold bg-purple-500/10 border border-purple-500/20 px-3 py-1 rounded-full">
-            {activeCategories.length} Configured
-          </span>
+      <section className="glass-card p-4 sm:p-6 space-y-4 sm:space-y-5" aria-label="Limits by category">
+        <div>
+          <h3 className="card-title">Limits by category</h3>
+          <p className="card-eyebrow mt-0.5">Optional. A limit warns you before a category runs over</p>
         </div>
 
-        {/* Visual Allocation Balance Gauge */}
-        <div className="p-3.5 sm:p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2">
-          <div className="flex items-center justify-between text-xs flex-wrap gap-1.5">
-            <span className="text-slate-300 font-semibold">
-              Category Limits: <strong className="text-white tabular-nums">{formatCurrency(totalCategoryLimits, activeCurrency)}</strong>
-              <span className="text-slate-400 font-normal"> of {formatCurrency(computedTotalMonthlyBudget, activeCurrency)} budget</span>
+        <div>
+          <div className="flex items-baseline justify-between flex-wrap gap-x-4 gap-y-1 text-sm">
+            <span className="text-[var(--on-surface-variant)]">
+              <strong className="font-semibold tabular-nums text-[var(--on-surface)]">{formatCurrency(totalCategoryLimits, activeCurrency)}</strong> of{' '}
+              <FitAmount>{formatCurrency(computedTotalMonthlyBudget, activeCurrency)}</FitAmount> has a limit
             </span>
-            <span className={`font-bold px-2.5 py-0.5 rounded-full border text-[11px] ${
-              !hasBudget && totalCategoryLimits === 0
-                ? 'bg-slate-800/80 text-slate-300 border-white/15'
-                : !isOverAllocated
-                  ? 'bg-teal-500/15 text-teal-300 border-teal-500/30'
-                  : 'bg-rose-500/15 text-rose-300 border-rose-500/30'
-            }`}>
+            <span className={isOverAllocated ? 'text-rose-300 font-semibold' : 'text-[var(--on-surface-variant)]'}>
               {!hasBudget && totalCategoryLimits === 0
-                ? 'Set monthly budget above'
-                : !isOverAllocated
-                  ? `${formatCurrency(unallocatedAmount, activeCurrency)} Unallocated (${remainingPercent}%)`
-                  : `Over-allocated by ${formatCurrency(Math.abs(unallocatedAmount), activeCurrency)}!`}
+                ? 'Set your income above first'
+                : isOverAllocated
+                  ? `${formatCurrency(Math.abs(unallocatedAmount), activeCurrency)} more than your budget`
+                  : `${formatCurrency(unallocatedAmount, activeCurrency)} (${remainingPercent}%) without one`}
             </span>
           </div>
-
-          <div className="h-2 rounded-full bg-white/10 overflow-hidden relative">
-            <div
-              className={`h-full rounded-full transition-all duration-500 ${
-                isOverAllocated
-                  ? 'bg-rose-500'
-                  : 'bg-gradient-to-r from-purple-400 to-purple-300'
-              }`}
-              style={{ width: `${allocationBarWidth}%` }}
-            />
+          <div className="mt-2.5 h-3 rounded-full bg-white/10 overflow-hidden" aria-hidden="true">
+            <div className="h-full flex gap-0.5" style={{ width: `${allocationBarWidth}%` }}>
+              {activeCategories
+                .filter((cat) => Number(limitsState[cat]) > 0)
+                .map((cat) => (
+                  <div
+                    key={cat}
+                    className="h-full"
+                    title={`${cat}: ${formatCurrency(Number(limitsState[cat]), activeCurrency)}`}
+                    style={{ flexGrow: Number(limitsState[cat]), flexBasis: 0, backgroundColor: getCategoryColor(cat) }}
+                  />
+                ))}
+            </div>
           </div>
         </div>
 
@@ -706,7 +622,7 @@ export default function BudgetSettingsPage({
                 setSearchQuery(e.target.value);
                 setIsSearchOpen(true);
               }}
-              placeholder="Search category to add limit (e.g. Groceries, Dining)..."
+              placeholder="Find a category to limit"
               className="w-full min-h-[44px] pl-9 pr-11 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white placeholder-slate-400 text-base sm:text-sm focus:outline-none focus:border-purple-400/50 transition-colors"
             />
             {(searchQuery || isSearchOpen) && (
@@ -728,8 +644,8 @@ export default function BudgetSettingsPage({
           {/* Dropdown Suggestions */}
           {isSearchOpen && (
             <div className="absolute top-full left-0 right-0 mt-2 p-2 rounded-2xl bg-slate-900/95 border border-white/15 backdrop-blur-xl shadow-2xl z-30 max-h-56 overflow-y-auto custom-scrollbar space-y-1 overscroll-contain">
-              <div className="flex items-center justify-between px-2.5 py-1 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
-                <span>Matching Categories</span>
+              <div className="flex items-center justify-between px-2.5 py-1 text-[11px] font-semibold text-slate-400 ">
+                <span>Categories</span>
                 <button
                   type="button"
                   onClick={() => setIsSearchOpen(false)}
@@ -749,11 +665,11 @@ export default function BudgetSettingsPage({
                       className="w-full min-h-[44px] flex items-center justify-between px-2.5 py-2 rounded-xl hover:bg-white/10 text-left transition-colors group cursor-pointer"
                     >
                       <div className="flex items-center gap-2 min-w-0">
-                        <div className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: catColor }} />
+                        <div className="w-2.5 h-2.5 rounded-[3px] shrink-0" style={{ backgroundColor: catColor }} />
                         <span className="text-xs sm:text-sm font-semibold text-white truncate">{cat}</span>
                       </div>
                       <span className="text-xs font-semibold text-teal-400 flex items-center gap-1 opacity-90 group-hover:opacity-100 shrink-0">
-                        <Plus size={13} /> Add Limit
+                        <Plus size={13} /> Add limit
                       </span>
                     </button>
                   );
@@ -761,8 +677,8 @@ export default function BudgetSettingsPage({
               ) : (
                 <p className="px-2.5 py-3 text-xs text-slate-400 text-center">
                   {availableCategories.length === 0
-                    ? 'All categories already have rows configured.'
-                    : 'No matching categories found.'}
+                    ? 'Every category already has a row.'
+                    : 'No category matches that.'}
                 </p>
               )}
             </div>
@@ -772,8 +688,8 @@ export default function BudgetSettingsPage({
         {/* Quick-Add Chips for Unconfigured Categories */}
         {availableCategories.length > 0 && (
           <div className="space-y-1.5">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-              Quick Add Category:
+            <span className="text-[11px] font-bold text-slate-400  block">
+              Add a limit for
             </span>
             <div className="flex items-center gap-1.5 flex-wrap">
               {availableCategories.slice(0, 10).map((cat) => (
@@ -793,26 +709,29 @@ export default function BudgetSettingsPage({
 
         {/* High-Density Category Limit Rows */}
         {activeCategories.length > 0 ? (
-          <div className="grid gap-2.5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {activeCategories.map((cat) => {
               const catColor = getCategoryColor(cat);
               const rawLimit = Number(limitsState[cat]);
               const limitVal = Number.isFinite(rawLimit) && rawLimit > 0 ? rawLimit : 0;
+              // Past spending is in the saved currency, so it says nothing about a newly picked one.
+              const usual = activeCurrency === (defaultCurrency || 'NZD') ? Number(usualSpending[cat]) || 0 : 0;
+              const belowUsual = limitVal > 0 && usual > limitVal;
               const percentOfTotal = hasBudget ? Math.round((limitVal / computedTotalMonthlyBudget) * 100) : null;
 
               return (
                 <div
                   key={cat}
-                  className="p-3 sm:p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col justify-between space-y-2 hover:border-white/20 transition-all"
+                  className="p-3 sm:p-3.5 rounded-2xl bg-white/[0.03] space-y-2"
                 >
                   {/* Category Header Row with Share badge & Delete */}
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <div className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: catColor }} />
-                      <span className="text-xs sm:text-sm font-bold text-white truncate">{cat}</span>
-                      <span className="text-[10px] font-semibold text-slate-400 bg-white/5 px-1.5 py-0.5 rounded shrink-0">
-                        {percentOfTotal !== null ? `${percentOfTotal}%` : '—'}
-                      </span>
+                    <div className="flex flex-wrap items-center gap-x-2 min-w-0">
+                      <div className="w-2.5 h-2.5 rounded-[3px] shrink-0" style={{ backgroundColor: catColor }} />
+                      <span className="text-xs sm:text-sm font-bold text-white break-words">{cat}</span>
+                      {percentOfTotal !== null && (
+                        <span className="text-xs text-[var(--outline)] shrink-0">{percentOfTotal}% of budget</span>
+                      )}
                     </div>
                     <button
                       type="button"
@@ -829,24 +748,20 @@ export default function BudgetSettingsPage({
                   <div>
                     <CustomNumberInput
                       currency={activeCurrency}
-                      label={`Monthly Limit (${activeCurrency})`}
+                      label={`Monthly limit (${activeCurrency})`}
                       min={0}
                       step="0.01"
                       value={limitsState[cat] ?? ''}
                       onChange={(e) => handleCategoryLimitChange(cat, e.target.value)}
                       placeholder="Enter limit"
                     />
-                  </div>
-
-                  {/* Mini Share Bar */}
-                  <div className="w-full h-1 rounded-full bg-white/5 overflow-hidden">
-                    <div
-                      className="h-full rounded-full transition-all duration-300"
-                      style={{
-                        backgroundColor: catColor,
-                        width: `${percentOfTotal !== null ? Math.min(100, Math.max(0, percentOfTotal)) : 0}%`,
-                      }}
-                    />
+                    {usual > 0 && (
+                      <p className={`mt-1.5 text-xs ${belowUsual ? 'text-amber-300' : 'text-[var(--on-surface-variant)]'}`}>
+                        {belowUsual
+                          ? `You usually spend ${formatCurrency(usual, activeCurrency)}, ${formatCurrency(usual - limitVal, activeCurrency)} more than this`
+                          : `You usually spend ${formatCurrency(usual, activeCurrency)} a month`}
+                      </p>
+                    )}
                   </div>
                 </div>
               );
@@ -857,28 +772,57 @@ export default function BudgetSettingsPage({
             <PieChart size={24} className="mx-auto text-slate-500" />
             <p className="text-xs sm:text-sm font-semibold text-slate-300">No category limits set yet</p>
             <p className="text-[11px] text-slate-400 max-w-sm mx-auto">
-              Search above or tap any quick-add chip to configure target spending ceilings.
+              Pick a category above to set the first one.
             </p>
           </div>
         )}
+      </section>
 
-        {/* Bottom Unified Save Bar */}
-        <div className="flex items-center justify-between sm:justify-end pt-3 gap-3 flex-wrap">
-          {hasUnsavedChanges && (
-            <span className="text-xs font-semibold text-amber-300 sm:mr-auto">
-              You have unsaved changes
-            </span>
+      {/* Follows the page, clear of the phone tab bar, so saving and its result are always in view */}
+      <div className="sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] lg:bottom-6 z-20 space-y-2 empty:hidden">
+        <AnimatePresence>
+          {saveSuccess && (
+            <motion.div
+              initial={{ opacity: 0, y: 10, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.98 }}
+              transition={{ duration: 0.2 }}
+              role={saveFailed ? 'alert' : 'status'}
+              className={`flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl border shadow-xl ${saveFailed ? 'bg-[color-mix(in_srgb,var(--error)_16%,var(--surface-container-highest))] text-rose-300 border-rose-500/30' : 'bg-[color-mix(in_srgb,var(--secondary-container)_18%,var(--surface-container-highest))] text-teal-300 border-teal-500/30'}`}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                {saveFailed ? (
+                  <AlertTriangle size={20} className="shrink-0 text-rose-400" />
+                ) : (
+                  <CheckCircle2 size={20} className="shrink-0 text-teal-400" />
+                )}
+                <span className="text-xs sm:text-sm font-semibold">{saveMessage}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSaveSuccess(false)}
+                aria-label="Dismiss notification"
+                className="min-w-[44px] min-h-[44px] sm:min-w-[40px] sm:min-h-[40px] flex items-center justify-center rounded-xl hover:bg-white/10 shrink-0 cursor-pointer"
+              >
+                <X size={16} />
+              </button>
+            </motion.div>
           )}
-          <button
-            type="button"
-            onClick={handleSaveAll}
-            disabled={isSaving || isSaveBlocked}
-            className="btn-primary w-full sm:w-auto min-h-[44px] py-2.5 px-6 rounded-xl text-xs sm:text-sm gap-2"
-          >
-            <Save size={16} />
-            <span>{isSaving ? 'Saving...' : 'Save All Settings'}</span>
-          </button>
-        </div>
+        </AnimatePresence>
+        {hasUnsavedChanges && !loading && (
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/15 bg-[var(--surface-container-highest)] p-2.5 pl-4 shadow-2xl">
+            <span className="text-sm font-semibold text-[var(--on-surface)]">You have unsaved changes</span>
+            <button
+              type="button"
+              onClick={handleSaveAll}
+              disabled={isSaving || isSaveBlocked}
+              className="btn-primary min-h-[44px] px-5 rounded-xl text-sm shrink-0"
+            >
+              <Save size={16} />
+              <span>{isSaving ? 'Saving…' : 'Save changes'}</span>
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

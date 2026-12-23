@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { formatCurrency } from '../../utils/finance';
-import { Calendar } from 'lucide-react';
 import { getBillingAmount, getServicePresentation, getNextBillingDate, formatNextBilling, getUpcomingBillingAlerts, getTotalSubscriptionBurden } from '../../utils/subscriptions';
 import { differenceInCalendarDays } from 'date-fns';
 import EmptyState from '../shell/EmptyState';
@@ -51,30 +50,24 @@ export default function SubscriptionWidget({ subscriptions = [], defaultCurrency
       }),
     }))
     .sort((a, b) => (a.nextBillingDate?.getTime() ?? Infinity) - (b.nextBillingDate?.getTime() ?? Infinity))
-    .slice(0, 3);
+    .slice(0, 5);
 
   return (
     <motion.div
       layout
       className="glass-card p-4 sm:p-6 flex flex-col justify-start relative overflow-hidden h-full"
     >
-      <div className="absolute bottom-0 right-0 w-40 h-40 bg-[var(--secondary)] opacity-10 blur-3xl rounded-full pointer-events-none" />
 
       <CardHeader
-        title="Active Subscriptions"
-        eyebrow="Recurring bills"
+        title="Next bills"
+        eyebrow={activeSubs.length > 0 ? `${formatCurrency(totalBurden, defaultCurrency || 'NZD')} a month across ${activeSubs.length} subscription${activeSubs.length === 1 ? '' : 's'}` : null}
         className="shrink-0"
-        badge={
-          <span className="badge-pill bg-[rgba(95,174,140,0.1)] text-[var(--secondary)] border border-[rgba(95,174,140,0.2)] font-semibold text-[11px] tabular-nums shrink-0">
-              {formatCurrency(totalBurden, defaultCurrency || 'NZD')}/mo
-            </span>
-        }
         linkTo="/subscriptions"
         linkLabel="Manage"
       />
 
       {displaySubs.length > 0 ? (
-        <div className="space-y-2.5 relative z-10">
+        <div className="ruled-list">
           <AnimatePresence mode="popLayout">
             {displaySubs.map(({ sub, nextBillingDate }, idx) => {
               const { name, initials, color, logoUrl } = getServicePresentation(sub);
@@ -105,9 +98,9 @@ export default function SubscriptionWidget({ subscriptions = [], defaultCurrency
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
                   transition={{ duration: 0.2, delay: idx * 0.04 }}
-                  className="flex items-center justify-between p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] hover:bg-white/[0.05] hover:border-white/15 transition-all shadow-sm"
+                  className="flex flex-wrap items-center justify-between gap-y-1 py-3"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex flex-[1_1_9.5rem] items-center gap-3 min-w-0">
                     <SubscriptionWidgetLogo
                       logoUrl={logoUrl}
                       name={name}
@@ -115,25 +108,24 @@ export default function SubscriptionWidget({ subscriptions = [], defaultCurrency
                       displayInitials={displayInitials}
                     />
                     <div className="min-w-0">
-                      <p className="text-label-md text-white truncate font-bold">{name}</p>
-                      <div className="flex items-center flex-wrap gap-x-1.5 gap-y-1 text-[var(--secondary)] text-label-sm mt-0.5">
-                        <Calendar size={12} className="shrink-0" />
+                      <p className="text-label-md text-white break-words font-bold">{name}</p>
+                      <div className="flex items-center flex-wrap gap-x-1.5 gap-y-1 text-[var(--on-surface-variant)] text-label-sm mt-0.5">
                         <span className="whitespace-nowrap">{nextBilling}</span>
                         {isAlert && reminderText && (
-                          <span className="badge-pill bg-red-500/20 text-red-400 border border-red-500/30 shrink-0">
+                          <span className={`font-semibold shrink-0 ${daysUntil <= 1 ? 'text-amber-300' : 'text-[var(--on-surface)]'}`}>
                             {reminderText}
                           </span>
                         )}
                       </div>
                     </div>
                   </div>
-                  <div className="text-right shrink-0 ml-3">
-                    <span className="text-label-md text-[var(--on-surface)] font-extrabold inline-block tabular-nums">
+                  <div className="text-right shrink-0 ml-auto pl-3">
+                    <span className="text-label-md text-[var(--on-surface)] font-bold inline-block tabular-nums">
                       {displayAmount}
-                      <span className="text-[10px] font-medium text-[var(--outline)]">/{sub.frequency === 'weekly' ? 'wk' : 'mo'}</span>
+                      <span className="text-xs font-normal text-[var(--outline)]">{sub.frequency === 'weekly' ? ' a week' : ' a month'}</span>
                     </span>
                     {sub.conversion_missing && (
-                      <p className="text-[10px] text-amber-300 mt-0.5">FX rate missing</p>
+                      <p className="text-[11px] text-amber-300 mt-0.5">No exchange rate yet</p>
                     )}
                   </div>
                 </motion.div>

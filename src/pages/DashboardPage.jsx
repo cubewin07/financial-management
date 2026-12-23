@@ -1,11 +1,9 @@
 import { useState, useMemo } from 'react';
 import BalanceHero from '../components/dashboard/BalanceHero';
-import FinancialPaceCard from '../components/dashboard/FinancialPaceCard';
 import MonthlySpendingChart from '../components/dashboard/MonthlySpendingChart';
 import SavingsGoalWidget from '../components/dashboard/SavingsGoalWidget';
 import TransactionList from '../components/dashboard/TransactionList';
 import SubscriptionWidget from '../components/dashboard/SubscriptionWidget';
-import VerdictBlock from '../components/breakdown/VerdictBlock';
 import MonthCommentCard from '../components/MonthCommentCard';
 import CarryOverCoverCard from '../components/dashboard/CarryOverCoverCard';
 import ReceiptReviewBanner from '../components/expenses/ReceiptReviewBanner';
@@ -14,11 +12,15 @@ import LoadingState from '../components/shell/LoadingState';
 import ErrorState from '../components/shell/ErrorState';
 import {
   formatMonthLabel,
+  getCategorySideBySideComparison,
   getChartCategoryBreakdown,
   getDailyBurnRate,
+  getDailyTrend,
   getForecastInputs,
+  getProjectedDailyTrend,
 } from '../utils/finance';
 import { getMonthRecurringBreakdown } from '../utils/subscriptions';
+import { getMonthVerdict } from '../utils/monthVerdict';
 
 function DashboardPage({
   effectiveBudget,
@@ -78,12 +80,38 @@ function DashboardPage({
     };
   }, [monthlyExpenses, subscriptions, expenses, effectiveBudget, plannedBillsDue]);
 
+  const previousByCategory = useMemo(
+    () =>
+      Object.fromEntries(
+        getCategorySideBySideComparison(monthlyExpenses, 'current-month', null, expenses).map((item) => [item.name, item.prevVal]),
+      ),
+    [monthlyExpenses, expenses],
+  );
+
+  const verdict = useMemo(
+    () => getMonthVerdict({ totalSpent: summary.totalSpent, effectiveBudget, burnRate, recurring, currency: defaultCurrency || 'NZD' }),
+    [summary.totalSpent, effectiveBudget, burnRate, recurring, defaultCurrency],
+  );
+
+  // Running total so far, then the forecast from today to the end of the month.
+  const trend = useMemo(() => {
+    const { actualTrend } = getDailyTrend(monthlyExpenses, 'current-month');
+    let running = 0;
+    const rows = actualTrend.map((day) => {
+      running += day.total;
+      return { date: day.date, actual: Math.round(running * 100) / 100 };
+    });
+    const [today, ...ahead] = getProjectedDailyTrend(actualTrend, recurring);
+    if (today && rows.length > 0) rows[rows.length - 1].projected = today.total;
+    return [...rows, ...ahead.map((day) => ({ date: day.date, projected: day.total }))];
+  }, [monthlyExpenses, recurring]);
+
   if (loading) {
-    return <LoadingState message="Loading your dashboard & balance summary..." />;
+    return <LoadingState message="Loading your dashboard…" />;
   }
 
   if (error) {
-    return <ErrorState title="Dashboard Error" message={error} onRetry={onRetry} />;
+    return <ErrorState title="The dashboard didn’t load" message={error} onRetry={onRetry} />;
   }
 
   return (
@@ -106,16 +134,22 @@ function DashboardPage({
         />
       </div>
 
-      {/* Top Priority Decision Verdict for Daily Awareness (shown below BalanceHero on mobile) */}
-      <div className="order-3 sm:order-none">
-        <VerdictBlock
-          totalSpent={summary.totalSpent}
-          effectiveBudget={effectiveBudget}
-          burnRate={burnRate}
-          period="current-month"
-          defaultCurrency={defaultCurrency}
-          recurring={recurring}
-        />
+      {/* The month at a glance: first on every screen size */}
+      <div className="order-2 sm:order-none">
+        <div className="min-w-0">
+          <BalanceHero
+            remaining={summary.remaining}
+            effectiveBudget={effectiveBudget}
+            spent={summary.totalSpent}
+            carryOverAmount={previousCarryOver}
+            budgetTopUp={budgetTopUp}
+            onClick={onOpenSpendingBreakdown}
+            defaultCurrency={defaultCurrency}
+            trend={trend}
+            verdict={verdict}
+            monthName={currentMonth ? formatMonthLabel(currentMonth).split(' ')[0] : 'this month'}
+          />
+        </div>
       </div>
 
       <div className="order-4 sm:order-none empty:hidden">
@@ -138,35 +172,10 @@ function DashboardPage({
         </div>
       ) : null}
 
-      {/* Row 1: Main Balance Hero + Month Financial Pace & Insights (first on mobile) */}
-      <div className="order-2 sm:order-none grid gap-4 sm:gap-6 grid-cols-1 xl:grid-cols-12 items-stretch">
-        <div className="xl:col-span-8 min-w-0 flex flex-col">
-          <BalanceHero
-            remaining={summary.remaining}
-            effectiveBudget={effectiveBudget}
-            spent={summary.totalSpent}
-            carryOverAmount={previousCarryOver}
-            budgetTopUp={budgetTopUp}
-            onClick={onOpenSpendingBreakdown}
-            defaultCurrency={defaultCurrency}
-          />
-        </div>
-        <div className="xl:col-span-4 min-w-0 flex flex-col">
-          <FinancialPaceCard
-            summary={summary}
-            effectiveBudget={effectiveBudget}
-            monthlyExpenses={monthlyExpenses}
-            subscriptions={subscriptions}
-            defaultCurrency={defaultCurrency}
-            recurring={recurring}
-          />
-        </div>
-      </div>
-
       {/* DOM follows the desktop reading order for keyboard users; phones move Recent Transactions first */}
       <div className="order-6 sm:order-none grid gap-4 sm:gap-6 grid-cols-1 xl:grid-cols-12 items-stretch">
         <div className="order-2 xl:order-none xl:col-span-7 min-w-0 flex flex-col">
-          <MonthlySpendingChart data={categoryData} defaultCurrency={defaultCurrency} />
+          <MonthlySpendingChart data={categoryData} previous={previousByCategory} month={currentMonth} defaultCurrency={defaultCurrency} />
         </div>
         <div className="order-3 xl:order-none xl:col-span-5 min-w-0 flex flex-col">
           <SavingsGoalWidget goals={savingsGoals} defaultCurrency={defaultCurrency} />
@@ -174,7 +183,7 @@ function DashboardPage({
         <div className="order-1 xl:order-none xl:col-span-6 min-w-0 flex flex-col">
           <TransactionList
             expenses={monthlyExpenses}
-            maxItems={3}
+            maxItems={5}
             onOpenComments={onOpenComments}
             commentCounts={commentCounts}
             defaultCurrency={defaultCurrency}

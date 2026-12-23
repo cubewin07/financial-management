@@ -10,10 +10,18 @@ console.log('--- Running mobile polish & chart tests ---');
 {
   const dashSrc = read('src/pages/DashboardPage.jsx');
   assert.match(dashSrc, /flex flex-col/, 'DashboardPage uses flex-col for responsive mobile ordering');
-  const verdictOrder = dashSrc.match(/order-(\d+) sm:order-none">\s*<VerdictBlock/)?.[1];
   const heroOrder = dashSrc.match(/order-(\d+) sm:order-none[^"]*">\s*<div[^>]*>\s*<BalanceHero/)?.[1];
-  assert.ok(verdictOrder && heroOrder, 'VerdictBlock and BalanceHero have responsive mobile order classes');
-  assert.ok(Number(heroOrder) < Number(verdictOrder), 'BalanceHero appears before VerdictBlock on mobile');
+  const listsOrder = dashSrc.match(/order-(\d+) sm:order-none grid/)?.[1];
+  assert.ok(heroOrder && listsOrder, 'BalanceHero and the lists have responsive mobile order classes');
+  assert.ok(Number(heroOrder) < Number(listsOrder), 'BalanceHero appears before the lists on mobile');
+
+  const { getMonthVerdict } = await import('../utils/monthVerdict.js');
+  const heroHtml = await renderPage('components/dashboard/BalanceHero.jsx', {
+    remaining: 100, effectiveBudget: 1000, spent: 900, monthName: 'December',
+    verdict: getMonthVerdict({ totalSpent: 900, effectiveBudget: 1000, now: new Date(2026, 11, 15) }),
+  });
+  assert.match(heroHtml, /Heading for \$860\.00 over budget|Early signs point to \$860\.00 over budget/, 'the balance card says where the month is heading');
+  assert.match(heroHtml, /Keep to \$5\.88 a day for the 17 days left/, 'and what is safe to spend');
 
   const goalsHtml = await renderPage('components/dashboard/SavingsGoalWidget.jsx', {
     goals: [{ id: 1, name: 'Emergency Fund', target_amount: 1000, current_amount: 250, priority: 'high' }],
@@ -31,24 +39,24 @@ console.log('--- Running mobile polish & chart tests ---');
     'SpendingBreakdownPage shows a mobile jump chip when a category filter is selected off-screen',
   );
 
-  const metricHtml = await renderPage('components/SummaryMetricCard.jsx', {
-    featured: true,
-    label: 'Budget Remaining',
-    value: '$1,234.56',
-    hint: '14 transactions recorded',
+  const summaryHtml = await renderPage('components/breakdown/PeriodSummary.jsx', {
+    total: 1234.56,
+    delta: { percent: 9, isIncrease: true },
+    split: { fixedPercent: 20, fixedTotal: 246.91, discretionaryPercent: 80, discretionaryTotal: 987.65 },
+    figures: [{ label: 'Largest expense', value: '$389.00', note: 'Noise-cancelling headphones, 22% of the total' }],
   });
-  const labelClass = metricHtml.match(/<span class="([^"]*)"[^>]*>Budget Remaining/)?.[1] || '';
-  const hintClass = metricHtml.match(/<span class="([^"]*)"[^>]*>14 transactions recorded/)?.[1] || '';
-  assert.ok(!labelClass.split(/\s+/).includes('truncate'), 'SummaryMetricCard label wraps instead of truncating');
-  assert.ok(!hintClass.split(/\s+/).includes('truncate'), 'SummaryMetricCard hint wraps instead of truncating');
-  console.log('✓ SpendingBreakdownPage adds mobile filter jump chip and SummaryMetricCard avoids clipping');
+  assert.doesNotMatch(summaryHtml, /class="[^"]*\btruncate\b/, 'PeriodSummary wraps its text instead of cutting it');
+  assert.match(summaryHtml, /9% more<\/span> than at this point last month/);
+  console.log('✓ SpendingBreakdownPage adds mobile filter jump chip and PeriodSummary avoids clipping');
 }
 
 {
-  const monthlyChartSrc = read('src/components/dashboard/MonthlySpendingChart.jsx');
-  const yAxisWidth = Number(monthlyChartSrc.match(/<YAxis[\s\S]*?width=\{(\d+)\}/)?.[1] || 0);
-  assert.ok(yAxisWidth >= 56, `MonthlySpendingChart YAxis width (${yAxisWidth}) must be >= 56`);
-  assert.match(monthlyChartSrc, /<Bar[\s\S]*?onClick=/, 'MonthlySpendingChart wires Bar onClick to toggle category selection');
+  const chartHtml = await renderPage('components/dashboard/MonthlySpendingChart.jsx', {
+    data: [{ name: 'Groceries', value: 1234.5 }, { name: 'Bills', value: 200 }],
+    previous: { Groceries: 900 },
+  });
+  assert.match(chartHtml, /Groceries[\s\S]*?1,234\.50[\s\S]*?86%/, 'every bar carries its own amount and share');
+  assert.match(chartHtml, /900\.00 at this point last month/, 'last month\'s mark is readable without seeing it');
 
   const dailyTrendSrc = read('src/components/breakdown/DailyTrendChart.jsx');
   assert.doesNotMatch(
@@ -56,7 +64,7 @@ console.log('--- Running mobile polish & chart tests ---');
     /if \(showProjection && projectedTrend && projectedTrend\.length > 0\)/,
     'DailyTrendChart decouples future Ideal Budget & Prev Month dates from showProjection',
   );
-  console.log('✓ MonthlySpendingChart widens YAxis + supports bar taps; DailyTrendChart decouples runway from Forecast');
+  console.log('✓ MonthlySpendingChart labels every bar; DailyTrendChart decouples runway from Forecast');
 }
 
 {
@@ -79,7 +87,7 @@ console.log('--- Running mobile polish & chart tests ---');
   const indexCss = read('src/index.css');
   assert.match(
     indexCss,
-    /@media \(max-width:\s*639px\)\s*\{\s*@supports \(-webkit-touch-callout:\s*none\)/,
+    /@media \(max-width:\s*39\.9375rem\)\s*\{\s*@supports \(-webkit-touch-callout:\s*none\)/,
     'index.css scopes 16px iOS input font-size rule to < 640px mobile viewports',
   );
   console.log('✓ NotFoundPage stacking/dvh, MobileBottomNav 44px targets, and index.css media scoping verified');

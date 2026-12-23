@@ -77,12 +77,11 @@ export default function SplitsPage({ splits = [], onAddSplit, onSettle, onRemove
   return (
     <div className="space-y-5 sm:space-y-6">
       <PageHeader
-        eyebrow="Shared costs"
         title="Split expenses"
         description="Only your share counts toward your budget. The rest stays as a balance until you settle up."
       />
 
-      <div className="grid gap-5 xl:grid-cols-[1.3fr_1fr] items-start">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.3fr_1fr] items-start">
         <form onSubmit={handleSubmit} className="glass-card p-4 sm:p-6 space-y-4" aria-label="Add a shared expense">
           <CardHeader title="Add a shared expense" className="!mb-0" />
 
@@ -106,8 +105,8 @@ export default function SplitsPage({ splits = [], onAddSplit, onSettle, onRemove
             ))}
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            <CustomInput label="What for" placeholder="Dinner at Ima" value={draft.description} onChange={(e) => set('description', e.target.value)} />
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <CustomInput label="What for" placeholder="Dinner" value={draft.description} onChange={(e) => set('description', e.target.value)} />
             <div>
               <CustomInput label="Shared with" placeholder="Sam" value={draft.person} onChange={(e) => set('person', e.target.value)} />
               {people.length > 0 && (
@@ -117,7 +116,7 @@ export default function SplitsPage({ splits = [], onAddSplit, onSettle, onRemove
                       key={name}
                       type="button"
                       onClick={() => set('person', name)}
-                      className="min-h-[32px] px-2.5 rounded-full border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-xs font-medium text-[var(--on-surface)]"
+                      className="min-h-[44px] sm:min-h-[32px] max-w-full px-3 sm:px-2.5 rounded-full border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-xs font-medium text-[var(--on-surface)]"
                     >
                       {name}
                     </button>
@@ -142,7 +141,7 @@ export default function SplitsPage({ splits = [], onAddSplit, onSettle, onRemove
           </div>
 
           {plan && !plan.error && (
-            <p className="text-xs text-[var(--on-surface-variant)] rounded-xl bg-white/[0.03] border border-white/[0.06] px-3 py-2.5" aria-live="polite">
+            <p className="text-xs text-[var(--on-surface-variant)] rounded-xl bg-white/[0.04] px-3 py-2.5" aria-live="polite">
               {plan.myShare > 0 ? <>Adds <strong className="text-[var(--on-surface)]">{money(plan.myShare)}</strong> to your spending. </> : 'Adds nothing to your spending. '}
               {plan.balance > 0 ? (
                 <>{personName} will owe you <strong className="text-[var(--on-surface)]">{money(plan.balance)}</strong>.</>
@@ -162,28 +161,28 @@ export default function SplitsPage({ splits = [], onAddSplit, onSettle, onRemove
           <CardHeader
             title="Balances"
             eyebrow={
-              [owedToMe > 0 && `${money(owedToMe)} owed to you`, iOwe > 0 && `${money(iOwe)} you owe`].filter(Boolean).join(' · ') || 'All settled'
+              [owedToMe > 0 && `${money(owedToMe)} owed to you`, iOwe > 0 && `${money(iOwe)} you owe`].filter(Boolean).join(', ') || 'All settled'
             }
             aside={<HandCoins size={18} className="text-[var(--secondary)] shrink-0" aria-hidden="true" />}
           />
           {balances.length > 0 ? (
-            <ul className="space-y-2">
+            <ul className="ruled-list">
               {balances.map((entry) => (
-                <li key={entry.person} className="card-row px-3.5 py-2.5 flex items-center gap-3 min-h-[60px]">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-bold text-[var(--on-surface)] truncate">{entry.person}</p>
+                <li key={entry.person} className="py-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 min-h-[60px]">
+                  <div className="min-w-0 basis-full sm:basis-0 grow">
+                    <p className="text-sm font-bold text-[var(--on-surface)] break-words">{entry.person}</p>
                     <p className="text-xs text-[var(--on-surface-variant)]">
-                      {entry.balance > 0 ? 'owes you' : 'you owe'} · {entry.count} item{entry.count === 1 ? '' : 's'}
+                      {entry.balance > 0 ? 'Owes you' : 'You owe'} for {entry.count} item{entry.count === 1 ? '' : 's'}
                     </p>
                   </div>
-                  <span className={`text-sm sm:text-base font-extrabold tabular-nums ${entry.balance > 0 ? 'text-emerald-300' : 'text-amber-300'}`}>
+                  <span className={`mr-auto sm:mr-0 text-base font-bold tabular-nums ${entry.balance > 0 ? 'text-emerald-300' : 'text-amber-300'}`}>
                     {money(Math.abs(entry.balance))}
                   </span>
                   <button
                     type="button"
                     disabled={busy === entry.person}
                     onClick={() => run(entry.person, () => onSettle(getOpenSplitIds(splits, entry.person)))}
-                    className="btn-secondary h-9 px-3 rounded-lg text-xs shrink-0"
+                    className="btn-secondary min-h-[44px] sm:min-h-[36px] px-4 sm:px-3 rounded-xl sm:rounded-lg text-xs shrink-0"
                   >
                     <Check size={14} /> Settle
                   </button>
@@ -198,15 +197,15 @@ export default function SplitsPage({ splits = [], onAddSplit, onSettle, onRemove
 
       {history.length > 0 && (
         <section className="glass-card p-4 sm:p-6" aria-label="Shared expense history">
-          <CardHeader title="History" eyebrow={`Latest ${history.length}`} />
-          <ul className="space-y-2">
+          <CardHeader title="History" eyebrow={splits.length > history.length ? `The latest ${history.length} of ${splits.length}` : undefined} />
+          <ul className="ruled-list">
             {history.map((split) => (
-              <li key={split.id} className={`card-row px-3.5 py-2.5 flex items-center gap-3 min-h-[56px] ${split.settled_at ? 'opacity-60' : ''}`}>
+              <li key={split.id} className={`py-2.5 flex items-center gap-3 min-h-[56px] ${split.settled_at ? 'opacity-75' : ''}`}>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-bold text-[var(--on-surface)] truncate">{split.description}</p>
+                  <p className="text-sm font-bold text-[var(--on-surface)] break-words">{split.description}</p>
                   <p className="text-xs text-[var(--on-surface-variant)]">
-                    {formatShortDate(split.date)} · {money(split.total)} with {split.person}
-                    {split.settled_at ? ' · settled' : ''}
+                    {formatShortDate(split.date)}, {money(split.total)} with {split.person}
+                    {split.settled_at ? ', settled' : ''}
                   </p>
                 </div>
                 <span className="text-xs sm:text-sm font-bold tabular-nums text-[var(--on-surface)] text-right">
@@ -216,7 +215,7 @@ export default function SplitsPage({ splits = [], onAddSplit, onSettle, onRemove
                   type="button"
                   disabled={busy === split.id}
                   onClick={() => run(split.id, () => onRemove(split.id))}
-                  className="btn-ghost h-9 w-9 p-0 justify-center rounded-lg shrink-0"
+                  className="w-11 h-11 -mr-2 flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 disabled:opacity-40 transition-colors shrink-0 cursor-pointer"
                   aria-label={`Delete ${split.description} with ${split.person}`}
                   title="Removes the balance only; the expense stays"
                 >

@@ -1,14 +1,15 @@
 import { useState, useMemo } from 'react';
 import { isValid, parseISO } from 'date-fns';
-import { MessageSquare, Trash2, Layers, ListFilter } from 'lucide-react';
+import { MessageSquare, Trash2 } from 'lucide-react';
 import { formatCurrency, formatShortDate } from '../../utils/finance';
 import EmptyState from '../ui/EmptyState';
+import { CategoryTile } from '../ui/CategoryIcon';
 import { useConfirm } from '../../context/ConfirmationContext';
 
 const roundCurrency = (val) => Math.round((Number(val) + Number.EPSILON) * 100) / 100;
 
 function safeFormatShortDate(dateValue) {
-  if (!dateValue) return '—';
+  if (!dateValue) return 'No date';
   const parsed = typeof dateValue === 'string' ? parseISO(dateValue) : new Date(dateValue);
   if (!isValid(parsed)) return String(dateValue);
   return formatShortDate(dateValue);
@@ -30,10 +31,10 @@ function TopExpensesRow({
     if (deletingId) return;
     const label = expense.note || expense.item || expense.title || expense.category || 'Expense';
     const isConfirmed = await confirm({
-      title: 'Delete Expense',
-      message: `Are you sure you want to delete this expense of ${formatCurrency(expense.amount, defaultCurrency)} (${label})?`,
-      description: 'This expense will be permanently deleted.',
-      confirmText: 'Delete Expense',
+      title: 'Delete this expense?',
+      message: `${label}, ${formatCurrency(expense.amount, defaultCurrency)}`,
+      description: 'This can’t be undone.',
+      confirmText: 'Delete expense',
       cancelText: 'Cancel',
       variant: 'danger',
     });
@@ -136,35 +137,28 @@ function TopExpensesRow({
 
   return (
     <div className="space-y-3">
-      {/* Grouping Mode Switch */}
-      <div className="flex items-center justify-between gap-2 flex-wrap text-xs text-[var(--on-surface-variant)] pb-1">
-        <span className="text-[11px] text-slate-400">Largest spending items</span>
-        <div className="flex items-center gap-1 bg-white/5 p-1 rounded-xl border border-white/10">
+      <div className="inline-flex items-center gap-1 bg-white/5 p-1 rounded-xl text-xs" role="group" aria-label="How to list expenses">
+        {[
+          { value: true, label: 'Repeats added together' },
+          { value: false, label: 'Each expense' },
+        ].map((option) => (
           <button
+            key={option.label}
             type="button"
-            aria-pressed={groupRecurring}
-            onClick={() => setGroupRecurring(true)}
-            className={`min-h-[44px] sm:min-h-[30px] px-3 sm:px-2.5 py-1.5 sm:py-1 rounded-lg font-medium transition-colors flex items-center gap-1.5 ${
-              groupRecurring ? 'bg-purple-500/20 text-purple-300 font-semibold' : 'text-slate-400 hover:text-slate-200'
+            aria-pressed={groupRecurring === option.value}
+            onClick={() => setGroupRecurring(option.value)}
+            className={`min-h-[44px] sm:min-h-[32px] px-3 rounded-lg transition-colors ${
+              groupRecurring === option.value
+                ? 'bg-white/10 text-[var(--on-surface)] font-semibold'
+                : 'text-[var(--on-surface-variant)] hover:text-[var(--on-surface)]'
             }`}
           >
-            <Layers size={12} />
-            <span>Group Recurring</span>
+            {option.label}
           </button>
-          <button
-            type="button"
-            aria-pressed={!groupRecurring}
-            onClick={() => setGroupRecurring(false)}
-            className={`min-h-[44px] sm:min-h-[30px] px-3 sm:px-2.5 py-1.5 sm:py-1 rounded-lg font-medium transition-colors flex items-center gap-1.5 ${
-              !groupRecurring ? 'bg-purple-500/20 text-purple-300 font-semibold' : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <ListFilter size={12} />
-            <span>All Items</span>
-          </button>
-        </div>
+        ))}
       </div>
 
+      <div className="ruled-list">
       {displayList.map((expense, index) => {
         const dateStr = safeFormatShortDate(expense.date);
         const commentCount = expense.commentTotal || 0;
@@ -176,32 +170,26 @@ function TopExpensesRow({
         return (
           <div
             key={expense.id || index}
-            className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-3 sm:p-3.5 rounded-xl bg-[color-mix(in_srgb,var(--surface-container-high)_50%,transparent)] border border-white/5 hover:border-white/15 transition-all group/item gap-1.5 sm:gap-3"
+            className="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 group/item gap-1.5 sm:gap-3"
           >
-            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[var(--primary-container)] text-[var(--on-primary)] flex items-center justify-center font-bold text-xs shrink-0 tabular-nums">
-                #{index + 1}
-              </div>
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 sm:flex-1">
+              <CategoryTile category={expense.category} />
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 sm:gap-2">
-                  <p className="text-sm font-medium text-[var(--on-surface)] min-w-0 break-words line-clamp-2 sm:line-clamp-1">
+                  <p className="text-sm font-medium text-[var(--on-surface)] min-w-0 break-words">
                     {displayTitle}
                   </p>
                   {expense.isGrouped && (
-                    <span className="px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded bg-white/10 text-slate-300 border border-white/10 shrink-0">
-                      ×{expense.count}
-                    </span>
+                    <span className="text-xs text-[var(--on-surface-variant)] shrink-0">{expense.count} times</span>
                   )}
                 </div>
-                <div className="flex flex-wrap items-center gap-x-1.5 sm:gap-x-2 text-xs text-[var(--on-surface-variant)] mt-0.5">
-                  <span>{expense.category}</span>
-                  <span>•</span>
-                  <span>{dateStr}</span>
-                </div>
+                <p className="text-xs text-[var(--on-surface-variant)] mt-0.5">
+                  {expense.category}, {expense.isGrouped ? `last on ${dateStr}` : dateStr}
+                </p>
               </div>
             </div>
 
-            <div className="flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2.5 pl-[38px] sm:pl-0 shrink-0">
+            <div className="flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2.5 pl-[46px] sm:pl-0 shrink-0">
               {/* Action Buttons */}
               <div className="flex items-center gap-1 sm:gap-1.5 opacity-100 sm:opacity-80 sm:group-hover/item:opacity-100 transition-opacity">
                 {onOpenComments && (
@@ -231,13 +219,14 @@ function TopExpensesRow({
                 )}
               </div>
 
-              <p className="text-sm font-extrabold text-[var(--on-surface)] min-w-[68px] text-right tabular-nums">
+              <p className="text-sm font-bold text-[var(--on-surface)] min-w-[68px] text-right tabular-nums">
                 {formatCurrency(expense.amount, defaultCurrency)}
               </p>
             </div>
           </div>
         );
       })}
+      </div>
     </div>
   );
 }

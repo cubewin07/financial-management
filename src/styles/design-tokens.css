@@ -26,10 +26,11 @@
   /* Steel: neutral information (comment counts, reviewer notes, "new" badges) — not a warning. */
   --info: #a9bde3;
   
+  --warning: #efab66;
   --error: #ef977c;
   --error-container: #6f2f23;
 
-  --radius-xl: 1.5rem; /* 24px */
+  --radius-xl: 1.25rem; /* 20px */
   --radius-lg: 1rem; /* 16px */
   --radius-full: 9999px;
 
@@ -52,7 +53,7 @@
   font-weight: 700;
   line-height: 1.2;
 }
-@media (max-width: 768px) {
+@media (max-width: 48rem) {
   .text-headline-lg {
     font-size: 28px;
   }
@@ -97,10 +98,8 @@
 
 .text-overline {
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--outline);
 }
 
@@ -130,19 +129,16 @@
   --dur-slow: 420ms;
   --card-border: rgba(255, 255, 255, 0.07);
   --card-border-hover: rgba(255, 255, 255, 0.16);
-  --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 12px 32px -16px rgba(0, 0, 0, 0.6);
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --rule: rgba(255, 255, 255, 0.08);
 }
 
-/* Glass & Elevation Utility Classes */
+/* Card surface. Flat and opaque: the figures are the bright thing on the page, not the panel. */
 .glass-card {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.025) 100%);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: var(--surface-container);
   border: 1px solid var(--card-border);
   border-radius: var(--radius-xl);
-  box-shadow: var(--card-highlight), var(--card-shadow);
+  box-shadow: var(--card-shadow);
   transition:
     border-color var(--dur-base) var(--ease-out),
     box-shadow var(--dur-base) var(--ease-out),
@@ -161,8 +157,6 @@
 @media (hover: hover) {
   .card-interactive:hover {
     border-color: var(--card-border-hover);
-    transform: translateY(-2px);
-    box-shadow: var(--card-highlight), 0 18px 40px -18px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(226, 189, 107, 0.06);
   }
 }
 
@@ -187,18 +181,28 @@
   }
 }
 
-/* Page and card heading scale */
-.page-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--primary);
+/* A row of figures set like a ledger entry: hairline rules between them, no boxes. */
+.ledger-row {
+  border-top: 1px solid var(--rule);
 }
 
+.ledger-row > * + * {
+  border-top: 1px solid var(--rule);
+}
+
+@media (min-width: 40rem) {
+  .ledger-row > * + * {
+    border-top: 0;
+    border-left: 1px solid var(--rule);
+  }
+}
+
+/* A list whose items are separated by rules instead of each sitting in its own box. */
+.ruled-list > * + * {
+  border-top: 1px solid var(--rule);
+}
+
+/* Page and card heading scale */
 /* Page headlines are set like the heading of a ledger page: a sturdy text serif,
    so the app's voice isn't carried by the same geometric sans as every dashboard. */
 .page-title {
@@ -229,18 +233,25 @@
   text-wrap: balance;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 40rem) {
   .card-title {
     font-size: 1.25rem;
   }
 }
 
 .card-eyebrow {
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.45;
   color: var(--outline);
+}
+
+/* The label above a figure */
+.stat-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--on-surface-variant);
 }
 
 /* Buttons: primary (one per view), secondary, ghost. All press down slightly. */
@@ -269,22 +280,13 @@
 }
 
 .btn-primary {
-  background: linear-gradient(180deg, var(--primary) 0%, #d6a647 100%);
+  background: var(--primary);
   color: var(--on-primary);
   border: none;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.4),
-    inset 0 -1px 0 rgba(43, 31, 6, 0.25),
-    0 4px 12px -6px rgba(0, 0, 0, 0.6);
 }
 
 .btn-primary:hover:not(:disabled) {
-  transform: translateY(-1px);
-  filter: brightness(1.05) saturate(1.05);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    inset 0 -1px 0 rgba(43, 31, 6, 0.18),
-    0 6px 16px -8px rgba(0, 0, 0, 0.7);
+  background: #edcb80;
 }
 
 .btn-primary:active:not(:disabled),
@@ -305,7 +307,6 @@
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: var(--on-surface);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .btn-secondary:hover:not(:disabled) {

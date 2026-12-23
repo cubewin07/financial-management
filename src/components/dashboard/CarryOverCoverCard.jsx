@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { ArrowRightLeft } from 'lucide-react';
 import { CustomNumberInput } from '../ui/forms';
 import { formatCurrency, roundCurrency } from '../../utils/finance';
 
@@ -46,12 +45,12 @@ export default function CarryOverCoverCard({ remaining = 0, budget = 0, reserve 
     try {
       const saved = await onAllocate(moved);
       if (saved === false) {
-        setError('Could not move your carry-over. Please try again.');
+        setError('Could not move your carry-over. Try again.');
         return;
       }
       setAmount(null);
     } catch {
-      setError('Could not move your carry-over. Please try again.');
+      setError('Could not move your carry-over. Try again.');
     } finally {
       setIsSaving(false);
     }
@@ -60,14 +59,11 @@ export default function CarryOverCoverCard({ remaining = 0, budget = 0, reserve 
   return (
     <form noValidate onSubmit={handleSubmit} className="glass-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-end gap-3">
       <div className="flex items-start gap-3 flex-1 min-w-0">
-        <div className="p-2 rounded-xl bg-teal-500/15 text-teal-300 border border-teal-500/30 shrink-0">
-          <ArrowRightLeft size={18} />
-        </div>
         <div className="min-w-0">
-          <h3 className="text-sm font-bold text-slate-100">
+          <h3 className="card-title">
             {overBy > 0 ? `You're ${formatCurrency(overBy, defaultCurrency)} over budget` : 'Your budget is used up'}
           </h3>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-sm text-slate-400 mt-0.5">
             You have {formatCurrency(safeReserve, defaultCurrency)} in carry-over. Move some into this month if you need it.
           </p>
           {error && (
@@ -95,9 +91,9 @@ export default function CarryOverCoverCard({ remaining = 0, budget = 0, reserve 
         <button
           type="submit"
           disabled={isSaving}
-          className="h-11 min-h-[44px] px-4 rounded-xl font-bold text-xs bg-teal-600 hover:bg-teal-500 disabled:opacity-50 text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className="btn-secondary h-11 min-h-[44px] px-4 rounded-xl text-sm whitespace-nowrap shrink-0"
         >
-          {isSaving ? 'Moving...' : 'Move to budget'}
+          {isSaving ? 'Moving…' : 'Move to budget'}
         </button>
       </div>
     </form>

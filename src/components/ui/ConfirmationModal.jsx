@@ -6,34 +6,19 @@ import useModalDialog from '../../hooks/useModalDialog';
 
 const VARIANT_CONFIGS = {
   danger: {
-    eyebrow: 'Permanent',
-    eyebrowColor: 'text-rose-400',
-    iconBadge: 'bg-rose-500/15 text-rose-400 border-rose-500/30',
-    glowGradient: 'from-rose-500/20 via-rose-500/5 to-transparent',
-    borderGlow: 'border-rose-500/30',
-    borderAccent: 'border-l-rose-500/70',
+    iconBadge: 'bg-rose-500/15 text-rose-300',
     defaultIcon: Trash2,
-    confirmButton: 'bg-pink-600 hover:bg-pink-500 active:bg-pink-700 text-white shadow-[0_4px_14px_rgba(0,0,0,0.35)]',
+    confirmButton: 'bg-pink-600 hover:bg-pink-500 text-white',
   },
   warning: {
-    eyebrow: 'Check first',
-    eyebrowColor: 'text-amber-400',
-    iconBadge: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
-    glowGradient: 'from-amber-500/20 via-amber-500/5 to-transparent',
-    borderGlow: 'border-amber-500/30',
-    borderAccent: 'border-l-amber-500/70',
+    iconBadge: 'bg-amber-500/15 text-amber-300',
     defaultIcon: AlertTriangle,
-    confirmButton: 'bg-amber-600 hover:bg-amber-500 active:bg-amber-700 text-white shadow-[0_4px_14px_rgba(0,0,0,0.35)]',
+    confirmButton: 'btn-primary',
   },
   info: {
-    eyebrow: 'Confirm',
-    eyebrowColor: 'text-purple-400',
-    iconBadge: 'bg-purple-500/15 text-purple-400 border-purple-500/30',
-    glowGradient: 'from-purple-500/20 via-purple-500/5 to-transparent',
-    borderGlow: 'border-purple-500/30',
-    borderAccent: 'border-l-purple-500/70',
+    iconBadge: 'bg-purple-500/15 text-purple-300',
     defaultIcon: Info,
-    confirmButton: 'bg-gradient-to-b from-[var(--primary)] to-purple-400 hover:brightness-110 active:brightness-95 text-[var(--on-primary)] shadow-[0_4px_14px_rgba(0,0,0,0.35)]',
+    confirmButton: 'btn-primary',
   },
 };
 
@@ -48,7 +33,7 @@ function renderFormattedMessage(message) {
   return parts.map((part, i) => {
     if (part.startsWith('"') && part.endsWith('"')) {
       return (
-        <span key={i} className="font-semibold text-white bg-white/[0.06] px-1.5 py-0.5 rounded-md">
+        <span key={i} className="font-semibold text-white">
           {part}
         </span>
       );
@@ -111,7 +96,6 @@ export default function ConfirmationModal({
     <AnimatePresence>
       {isOpen && (
         <div className="fixed inset-0 z-[220] flex items-end sm:items-center justify-center p-0 sm:p-4">
-          {/* Backdrop with layered dark vignette */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -148,129 +132,52 @@ export default function ConfirmationModal({
             aria-modal="true"
             aria-labelledby="confirm-dialog-title"
             aria-describedby={message ? 'confirm-dialog-description' : undefined}
-            className={`relative w-full sm:max-w-md bg-slate-900/[0.98] border ${config.borderGlow} border-white/15 rounded-t-3xl sm:rounded-3xl p-5 sm:p-7 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.9)] z-10 flex flex-col gap-4 backdrop-blur-2xl pb-[max(2rem,env(safe-area-inset-bottom))] sm:pb-7 max-h-[90dvh] overflow-y-auto overscroll-contain focus:outline-none font-sans`}
+            className="relative w-full sm:max-w-md bg-[var(--surface-container)] border border-white/15 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl z-10 pb-[max(2rem,env(safe-area-inset-bottom))] sm:pb-6 max-h-[90dvh] overflow-y-auto overscroll-contain focus:outline-none"
           >
-            {/* Ambient Lighting Gradient */}
-            <div className="absolute inset-0 rounded-t-3xl sm:rounded-3xl overflow-hidden pointer-events-none">
-              <div
-                className={`absolute -top-16 -left-16 w-56 h-56 rounded-full bg-gradient-to-br ${config.glowGradient} blur-3xl`}
-              />
-            </div>
+            {/* Mobile sheet pull bar */}
+            <div className="w-10 h-1.5 rounded-full bg-white/20 mx-auto -mt-1.5 mb-4 sm:hidden" aria-hidden="true" />
 
-            {/* Mobile Sheet Pull Bar */}
-            <div className="w-10 h-1.5 rounded-full bg-white/20 mx-auto -mt-1.5 mb-1 sm:hidden shrink-0" />
-
-            {/* Header: Badge Icon, Eyebrow, Title, and Close Button */}
-            <div className="flex items-start gap-4">
-              {/* Badge with pulse halo & spring animation */}
-              <motion.div
-                initial={reduceMotion ? {} : { scale: 0.5, rotate: -12, opacity: 0 }}
-                animate={{ scale: 1, rotate: 0, opacity: 1 }}
-                transition={{ type: 'spring', damping: 16, stiffness: 280, delay: 0.05 }}
-                className="relative shrink-0"
-              >
-                <div
-                  className={`relative p-3.5 rounded-2xl border shrink-0 flex items-center justify-center ${config.iconBadge}`}
-                >
-                  <IconComponent className="w-5 h-5 sm:w-6 sm:h-6" />
-                </div>
-              </motion.div>
-
-              {/* Title & Eyebrow */}
-              <motion.div
-                initial={reduceMotion ? {} : { opacity: 0, x: 6 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.25, delay: 0.08 }}
-                className="flex-1 min-w-0 pt-0.5"
-              >
-                <div className="flex items-center gap-2 mb-1">
-                  <span
-                    className={`text-[10px] font-extrabold uppercase tracking-widest font-mono ${config.eyebrowColor}`}
-                  >
-                    {config.eyebrow}
-                  </span>
-                </div>
-                <h3
-                  id="confirm-dialog-title"
-                  className="text-lg sm:text-xl font-bold sm:font-extrabold text-white tracking-[-0.025em] leading-snug"
-                >
+            <div className="flex items-start gap-3.5">
+              <span className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${config.iconBadge}`} aria-hidden="true">
+                <IconComponent className="w-5 h-5" />
+              </span>
+              <div className="flex-1 min-w-0 pt-1.5">
+                <h3 id="confirm-dialog-title" className="card-title">
                   {title}
                 </h3>
-              </motion.div>
-
-              {/* Desktop / Touch Close button */}
-              <motion.button
+                {message && (
+                  <p id="confirm-dialog-description" className="mt-2 text-sm text-[var(--on-surface)] leading-relaxed">
+                    {renderFormattedMessage(message)}
+                  </p>
+                )}
+                {description && <p className="mt-1.5 text-sm text-[var(--on-surface-variant)] leading-relaxed">{description}</p>}
+              </div>
+              <button
                 type="button"
-                whileHover={reduceMotion || isLoading ? undefined : { scale: 1.1, rotate: 90 }}
-                whileTap={reduceMotion || isLoading ? undefined : { scale: 0.9 }}
                 onClick={isLoading ? undefined : onClose}
                 disabled={isLoading}
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center -mr-2.5 -mt-2 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-white/10 transition-colors shrink-0 cursor-pointer disabled:opacity-50"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center -mr-2.5 -mt-1 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-white/10 transition-colors shrink-0 cursor-pointer disabled:opacity-50"
                 aria-label="Close dialog"
               >
                 <X className="w-4 h-4" />
-              </motion.button>
+              </button>
             </div>
 
-            {/* Primary Message */}
-            {message && (
-              <motion.div
-                initial={reduceMotion ? {} : { opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.22, delay: 0.1 }}
-              >
-                <p
-                  id="confirm-dialog-description"
-                  className="text-xs sm:text-[13.5px] text-slate-300/90 leading-relaxed tracking-[-0.01em] font-normal"
-                >
-                  {renderFormattedMessage(message)}
-                </p>
-              </motion.div>
-            )}
-
-            {/* Optional Secondary Description Callout */}
-            {description && (
-              <motion.div
-                initial={reduceMotion ? {} : { opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.22, delay: 0.14 }}
-                className={`p-3.5 rounded-xl bg-white/[0.03] border-l-2 ${config.borderAccent} border-y border-r border-white/[0.06] text-xs sm:text-[12.5px] text-slate-400/95 leading-relaxed font-medium`}
-              >
-                {description}
-              </motion.div>
-            )}
-
-            {/* Action Buttons */}
-            <motion.div
-              initial={reduceMotion ? {} : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.24, delay: 0.16 }}
-              className="flex items-center gap-3 pt-2"
-            >
-              <motion.button
-                ref={cancelBtnRef}
-                type="button"
-                whileHover={reduceMotion ? {} : { scale: 1.02 }}
-                whileTap={reduceMotion ? {} : { scale: 0.97 }}
-                onClick={onClose}
-                disabled={isLoading}
-                className="flex-1 py-3 px-4 rounded-xl font-semibold bg-white/[0.06] hover:bg-white/[0.12] active:bg-white/[0.16] text-slate-300 hover:text-white border border-white/10 transition-all text-xs sm:text-sm cursor-pointer disabled:opacity-50 text-center min-h-[46px] tracking-[-0.01em]"
-              >
+            <div className="mt-6 flex items-center gap-3">
+              <button ref={cancelBtnRef} type="button" onClick={onClose} disabled={isLoading} className="btn-secondary flex-1 min-h-[46px] px-4 rounded-xl text-sm">
                 {cancelText}
-              </motion.button>
-              <motion.button
+              </button>
+              <button
                 ref={confirmBtnRef}
                 type="button"
-                whileHover={reduceMotion ? {} : { scale: 1.02 }}
-                whileTap={reduceMotion ? {} : { scale: 0.97 }}
                 onClick={onConfirm}
                 disabled={isLoading}
-                className={`flex-1 py-3 px-4 rounded-xl font-bold transition-all text-xs sm:text-sm cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2 min-h-[46px] tracking-[-0.01em] ${config.confirmButton}`}
+                className={`flex-1 min-h-[46px] px-4 rounded-xl font-bold text-sm transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2 ${config.confirmButton}`}
               >
                 {isLoading && <Loader2 className="w-4 h-4 animate-spin shrink-0" />}
                 <span>{confirmText}</span>
-              </motion.button>
-            </motion.div>
+              </button>
+            </div>
           </motion.div>
         </div>
       )}

@@ -1,129 +1,68 @@
-import { Target, PiggyBank } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { formatCurrency, getGoalProgress, getGoalsTotals } from '../../utils/finance';
 import CardHeader from '../ui/CardHeader';
 
-export default function SavingsGoalWidget({ goals = [], defaultCurrency }) {
-  const displayGoals = (goals || []).slice(0, 3);
-  const { saved: totalSavings, target: totalTarget, percent: overallPercent } = getGoalsTotals(goals);
+const PRIORITY_LABEL = { high: 'High priority', low: 'Low priority', medium: 'Medium priority' };
 
-  const getPriorityBadge = (priority) => {
-    switch (priority) {
-      case 'high':
-        return 'bg-pink-500/15 text-pink-300 border-pink-500/30';
-      case 'low':
-        return 'bg-teal-500/15 text-teal-300 border-teal-500/30';
-      default:
-        return 'bg-purple-500/15 text-purple-300 border-purple-500/30';
-    }
-  };
+function Bar({ percent, thick = false }) {
+  return (
+    <div className={`${thick ? 'h-2.5' : 'h-2'} rounded-full bg-white/10 overflow-hidden`}>
+      <div className="h-full rounded-full bg-[var(--secondary-container)]" style={{ width: `${percent > 0 ? Math.max(2, Math.min(100, percent)) : 0}%` }} />
+    </div>
+  );
+}
+
+export default function SavingsGoalWidget({ goals = [], defaultCurrency }) {
+  const currency = defaultCurrency || 'NZD';
+  const displayGoals = (goals || []).slice(0, 4);
+  const { saved, target, percent: overallPercent } = getGoalsTotals(goals);
 
   return (
-    <motion.div
-      layout
-      className="glass-card p-4 sm:p-6 flex flex-col justify-start relative overflow-hidden h-full"
-    >
-      <div className="absolute top-0 right-0 w-44 h-44 bg-[var(--primary)] opacity-10 blur-3xl rounded-full pointer-events-none" />
+    <section className="glass-card p-4 sm:p-6 flex flex-col h-full" aria-label="Savings goals">
+      <CardHeader title="Savings goals" linkTo="/savings" linkLabel="View all" />
 
-      <div>
-        <CardHeader title="Savings Goals" eyebrow="Target progress" linkTo="/savings" linkLabel="View All" />
+      {displayGoals.length > 0 ? (
+        <>
+          <div className="pb-4 mb-1 border-b border-[var(--rule)]">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 mb-2.5">
+              <p>
+                <span className="text-2xl font-bold tracking-tight tabular-nums text-[var(--on-surface)]">{formatCurrency(saved, currency)}</span>
+                <span className="text-sm text-[var(--on-surface-variant)]"> of {formatCurrency(target, currency)}</span>
+              </p>
+              <span className="text-sm font-semibold tabular-nums text-[var(--on-surface)] shrink-0">{overallPercent}%</span>
+            </div>
+            <Bar percent={overallPercent} thick />
+          </div>
 
-        {/* Overall progress summary card */}
-        {displayGoals.length > 0 && <div className="p-2.5 sm:p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 mb-2.5 sm:mb-3.5 relative z-10 shadow-sm">
-          <div className="flex items-center justify-between text-xs mb-1 sm:mb-1.5 gap-2">
-            <span className="text-[var(--on-surface-variant)] font-semibold flex items-center gap-1.5">
-              <PiggyBank size={15} className="text-[var(--primary)] shrink-0" /> Total Goal Fund
-            </span>
-            <span className="text-white font-extrabold text-xs sm:text-sm tabular-nums shrink-0">{overallPercent}% achieved</span>
-          </div>
-          <div className="flex items-baseline justify-between mb-1.5 sm:mb-2 gap-2">
-            <span className="text-base sm:text-xl font-black text-white tracking-tight truncate tabular-nums">
-              {formatCurrency(totalSavings, defaultCurrency || 'NZD')}
-            </span>
-            <span className="text-xs text-[var(--outline)] font-bold shrink-0 tabular-nums">
-              of {formatCurrency(totalTarget, defaultCurrency || 'NZD')}
-            </span>
-          </div>
-          {/* Main glowing progress bar */}
-          <div className="h-2 sm:h-2.5 rounded-full bg-white/10 overflow-hidden border border-white/10 relative">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-purple-400 to-purple-300 transition-all duration-700"
-              style={{ width: `${overallPercent > 0 ? Math.max(2, Math.min(100, overallPercent)) : 0}%` }}
-            />
-          </div>
-        </div>}
-
-        {/* List of top active goals */}
-        {displayGoals.length > 0 ? (
-          <div className="space-y-2 sm:space-y-2.5 relative z-10">
+          <ul className="ruled-list">
             {displayGoals.map((goal) => {
+              const goalCurrency = goal.currency || currency;
               const current = Math.max(0, Number(goal.current_amount) || 0);
-              const target = Math.max(0, Number(goal.target_amount) || 0);
-              const { clampedRenderPercent } = getGoalProgress(goal);
-              const percent = Math.round(clampedRenderPercent);
-              const goalCurrency = goal.currency || defaultCurrency || 'NZD';
+              const goalTarget = Math.max(0, Number(goal.target_amount) || 0);
+              const percent = Math.round(getGoalProgress(goal).clampedRenderPercent);
+              const amounts = `${formatCurrency(current, goalCurrency)} of ${formatCurrency(goalTarget, goalCurrency)}`;
 
               return (
-                <div
-                  key={goal.id}
-                  className="p-2.5 sm:p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] hover:bg-white/[0.05] hover:border-white/15 transition-all shadow-sm"
-                >
-                  {/* Condensed row on phones (< sm) */}
-                  <div className="sm:hidden space-y-1.5">
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <Target size={13} className="text-[var(--primary)] shrink-0" />
-                        <span className="text-label-md text-white font-bold truncate">{goal.name}</span>
-                      </div>
-                      <span className="font-extrabold text-white shrink-0 tabular-nums">{percent}%</span>
-                    </div>
-                    <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
-                      <div
-                        className={`h-full rounded-full transition-all duration-500 bg-gradient-to-r from-purple-400 to-purple-300`}
-                        style={{ width: `${percent > 0 ? Math.max(2, percent) : 0}%` }}
-                      />
-                    </div>
-                    <p className="text-[11px] text-slate-300 font-semibold tabular-nums">
-                      {formatCurrency(current, goalCurrency)} / {formatCurrency(target, goalCurrency)}
+                <li key={goal.id} className="py-3 last:pb-0">
+                  <div className="flex items-baseline justify-between gap-3 text-sm mb-1.5">
+                    <span className="min-w-0 break-words font-semibold text-[var(--on-surface)]">{goal.name}</span>
+                    <span className="shrink-0 font-semibold tabular-nums text-[var(--on-surface)]">{percent}%</span>
+                  </div>
+                  <Bar percent={percent} />
+                  <p className="mt-1.5 text-xs text-[var(--on-surface-variant)] tabular-nums sm:hidden">{amounts}</p>
+                  <div className="mt-1.5 hidden sm:block">
+                    <p className="flex justify-between gap-3 text-xs text-[var(--on-surface-variant)] tabular-nums">
+                      <span>{amounts}</span>
+                      <span>{PRIORITY_LABEL[goal.priority] || PRIORITY_LABEL.medium}</span>
                     </p>
                   </div>
-
-                  {/* Detailed card on tablet/desktop (>= sm) */}
-                  <div className="hidden sm:block">
-                    <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <div className="w-6 h-6 rounded-lg bg-[rgba(226,189,107,0.12)] text-[var(--primary)] flex items-center justify-center shrink-0 border border-[rgba(226,189,107,0.2)]">
-                          <Target size={13} />
-                        </div>
-                        <span className="text-label-md text-white font-extrabold truncate">{goal.name}</span>
-                      </div>
-                      <span className={`badge-pill border text-[10px] font-extrabold capitalize shrink-0 ${getPriorityBadge(goal.priority)}`}>
-                        {goal.priority || 'medium'}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-between gap-2 text-xs mb-1.5 text-[var(--on-surface-variant)] tabular-nums">
-                      <span className="font-semibold text-slate-200 truncate">
-                        {formatCurrency(current, goalCurrency)} / {formatCurrency(target, goalCurrency)}
-                      </span>
-                      <span className="font-extrabold text-white shrink-0">{percent}%</span>
-                    </div>
-
-                    <div className="h-2 rounded-full bg-white/10 overflow-hidden border border-white/5">
-                      <div
-                        className={`h-full rounded-full transition-all duration-500 bg-gradient-to-r from-purple-400 to-purple-300`}
-                        style={{ width: `${percent > 0 ? Math.max(2, percent) : 0}%` }}
-                      />
-                    </div>
-                  </div>
-                </div>
+                </li>
               );
             })}
-          </div>
-        ) : (
-          <p className="text-xs text-[var(--outline)] text-center py-4">No active savings goals.</p>
-        )}
-      </div>
-    </motion.div>
+          </ul>
+        </>
+      ) : (
+        <p className="text-sm text-[var(--on-surface-variant)] py-2">No savings goals yet. Add one to start tracking it here.</p>
+      )}
+    </section>
   );
 }

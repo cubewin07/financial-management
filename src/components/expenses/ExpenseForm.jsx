@@ -102,10 +102,10 @@ export default function ExpenseForm({ onSubmit, onCancel, userId = 'local-owner'
     try {
       const result = await onSubmit(payload);
       if (result === false || result?.error) {
-        setFailure(result?.error?.message || 'Could not save. Please try again.');
+        setFailure(result?.error?.message || 'This expense wasn’t saved. Try again.');
       }
     } catch (err) {
-      setFailure(err?.message || 'Could not save. Please try again.');
+      setFailure(err?.message || 'This expense wasn’t saved. Try again.');
     } finally {
       setIsSaving(false);
     }
@@ -316,7 +316,7 @@ export default function ExpenseForm({ onSubmit, onCancel, userId = 'local-owner'
         }
       });
       if (extracted.length === 0) {
-        setScannerError(lastErr || 'Failed to extract data.');
+        setScannerError(lastErr || 'Nothing could be read from this receipt. Try a sharper photo or type it in.');
         setIsProcessing(false);
       } else {
         setScannedItems(extracted);
@@ -345,11 +345,11 @@ export default function ExpenseForm({ onSubmit, onCancel, userId = 'local-owner'
       const rawAmount = Number(item.amount);
       const roundedAmount = Number.isFinite(rawAmount) ? roundCurrency(rawAmount) : 0;
       if (!Number.isFinite(rawAmount) || roundedAmount <= 0) {
-        setBulkError(`Item #${i + 1} needs an amount greater than zero (or remove it).`);
+        setBulkError(`Item ${i + 1} needs an amount above zero, or remove it.`);
         return;
       }
       if (!item.date) {
-        setBulkError(`Item #${i + 1} needs a date.`);
+        setBulkError(`Item ${i + 1} needs a date.`);
         return;
       }
       normalized.push(
@@ -378,7 +378,7 @@ export default function ExpenseForm({ onSubmit, onCancel, userId = 'local-owner'
       }}
       onDrop={handleDropGlobal}
     >
-      {/* Dynamic Drag & Drop Overlay: Expands whole form into huge cyan drop zone */}
+      {/* Dynamic Drag & Drop Overlay: covers the whole form while a file is dragged over it */}
       {dragValidation && (
         <div
           onDragOver={(e) => {
@@ -400,39 +400,39 @@ export default function ExpenseForm({ onSubmit, onCancel, userId = 'local-owner'
           onDrop={handleDropGlobal}
           className={`absolute inset-0 z-50 rounded-2xl backdrop-blur-md flex flex-col items-center justify-center text-center p-6 shadow-2xl transition-all duration-200 ${
             dragValidation === 'valid'
-              ? 'bg-cyan-950/90 border-2 border-dashed border-cyan-400/80 cursor-copy'
+              ? 'bg-slate-950/95 border-2 border-dashed border-purple-400/80 cursor-copy'
               : 'bg-rose-950/90 border-2 border-dashed border-rose-500 cursor-not-allowed'
           }`}
         >
           {dragValidation === 'valid' ? (
             <div className="pointer-events-none flex flex-col items-center">
-              <div className="p-4 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 animate-bounce mb-3">
+              <div className="p-4 rounded-full bg-purple-500/20 text-purple-300 mb-3">
                 <UploadCloud className="w-9 h-9" />
               </div>
-              <p className="text-lg font-bold text-slate-100">Drop receipt(s) anywhere to scan or queue</p>
-              <p className="text-xs text-cyan-300 mt-1">Accepts PNG, JPG, WebP, HEIC, or PDF</p>
+              <p className="text-lg font-bold text-slate-100">Drop the receipt here</p>
+              <p className="text-sm text-slate-300 mt-1">PNG, JPG, WebP, HEIC or PDF</p>
             </div>
           ) : (
             <div className="pointer-events-none flex flex-col items-center">
-              <div className="p-4 rounded-full bg-rose-500/25 text-rose-300 animate-pulse mb-3">
+              <div className="p-4 rounded-full bg-rose-500/25 text-rose-300 mb-3">
                 <AlertCircle className="w-9 h-9" />
               </div>
-              <p className="text-lg font-bold text-rose-100">Incompatible file type</p>
-              <p className="text-xs text-rose-300 mt-1">Please drop receipt image(s) (PNG, JPG, WebP) or PDF only</p>
+              <p className="text-lg font-bold text-rose-100">That file can’t be read</p>
+              <p className="text-xs text-rose-300 mt-1">Use a PNG, JPG, WebP, HEIC or PDF</p>
             </div>
           )}
         </div>
       )}
 
-      {/* Sleek Segmented Mode Bar with Spring Pill Motion */}
+      {/* How to enter the expense */}
       <div
         role="group"
         aria-label="Expense entry mode"
-        className="relative flex items-center p-1 sm:p-1.5 rounded-2xl bg-black/40 border border-white/[0.08] mb-5 sm:mb-6 backdrop-blur-md shadow-inner"
+        className="relative flex items-center p-1 rounded-2xl bg-black/30 border border-white/[0.08] mb-5"
       >
         {[
-          { id: 'manual', label: 'Manual Entry', icon: PenLine },
-          { id: 'scanning', label: 'Drop or Choose Receipt', icon: Receipt },
+          { id: 'manual', label: 'Type it in', icon: PenLine },
+          { id: 'scanning', label: 'Use a receipt', icon: Receipt },
         ].map((tab) => {
           const isActive = mode === tab.id || (mode === 'reviewing' && tab.id === 'scanning');
           const Icon = tab.icon;
@@ -452,11 +452,11 @@ export default function ExpenseForm({ onSubmit, onCancel, userId = 'local-owner'
               {isActive && (
                 <motion.div
                   layoutId={reduceMotion ? undefined : 'activeExpenseModePill'}
-                  className="absolute inset-0 rounded-xl bg-white/[0.12] border border-white/20 shadow-[0_2px_12px_rgba(0,0,0,0.5)] backdrop-blur-xl"
+                  className="absolute inset-0 rounded-xl bg-white/[0.12] border border-white/[0.08]"
                   transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 450, damping: 35 }}
                 />
               )}
-              <Icon className={`w-4 h-4 shrink-0 transition-colors z-10 ${isActive ? 'text-cyan-400' : 'text-slate-400'}`} />
+              <Icon className={`w-4 h-4 shrink-0 transition-colors z-10 ${isActive ? 'text-[var(--primary)]' : 'text-slate-400'}`} />
               <span className="z-10 truncate">{tab.label}</span>
             </button>
           );
@@ -475,7 +475,7 @@ export default function ExpenseForm({ onSubmit, onCancel, userId = 'local-owner'
             onSubmit={handleSubmit}
             className="flex flex-col gap-5 sm:gap-6"
           >
-            <div className="grid gap-4 sm:gap-5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:gap-5 sm:grid-cols-2">
               <CustomNumberInput
                 currency={defaultCurrency}
                 label="Amount"
@@ -522,7 +522,7 @@ export default function ExpenseForm({ onSubmit, onCancel, userId = 'local-owner'
                         key={merchant.label}
                         type="button"
                         onClick={() => applyNote(merchant.label, merchant.category)}
-                        className="min-h-[32px] px-2.5 rounded-full border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-xs font-medium text-[var(--on-surface)] transition-colors"
+                        className="min-h-[44px] sm:min-h-[32px] px-3 sm:px-2.5 rounded-full border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-xs font-medium text-[var(--on-surface)] transition-colors"
                       >
                         {merchant.label}
                       </button>
@@ -563,7 +563,7 @@ export default function ExpenseForm({ onSubmit, onCancel, userId = 'local-owner'
                 className="btn-primary flex-1 min-h-[44px] py-3 px-6 rounded-xl text-sm"
               >
                 <Check className="w-4 h-4 stroke-[2.5]" />
-                <span>{isSaving ? 'Saving...' : 'Save Expense'}</span>
+                <span>{isSaving ? 'Saving…' : 'Save expense'}</span>
               </button>
             </div>
           </motion.form>

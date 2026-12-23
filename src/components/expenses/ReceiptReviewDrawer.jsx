@@ -2,8 +2,8 @@ import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { isValid, parseISO } from 'date-fns';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { X, Check, Trash2, Plus, Store, Calendar, FileText, AlertCircle } from 'lucide-react';
-import { CATEGORIES, formatCurrency, getLocalDateString, getCurrencySymbol, roundCurrency } from '../../utils/finance';
+import { X, Check, Trash2, Plus, Store, FileText, AlertCircle } from 'lucide-react';
+import { CATEGORIES, formatCurrency, formatShortDate, getLocalDateString, getCurrencySymbol, roundCurrency } from '../../utils/finance';
 import { useConfirm } from '../../context/ConfirmationContext';
 import useModalDialog from '../../hooks/useModalDialog';
 import { CustomSelect } from '../ui/forms';
@@ -111,8 +111,8 @@ export default function ReceiptReviewDrawer({
     }
   }, [isOpen, receipts.length]);
 
-  const vendor = currentReceipt?.extracted_data?.vendor || 'Unknown Vendor';
-  const displayReceiptDate = currentReceipt?.extracted_data?.date || 'Today';
+  const knownVendor = currentReceipt?.extracted_data?.vendor || '';
+  const vendor = knownVendor || 'Unnamed shop';
   const isoReceiptDate = normalizeReceiptItemDate(currentReceipt?.extracted_data?.date);
 
   const receiptTotal = roundCurrency(
@@ -139,7 +139,7 @@ export default function ReceiptReviewDrawer({
   const handleAddItem = () => {
     if (actionError) setActionError('');
     customIdRef.current += 1;
-    const defaultNote = vendor !== 'Unknown Vendor' ? vendor : '';
+    const defaultNote = knownVendor;
     setEditingItems((prev) => [
       ...prev,
       {
@@ -180,7 +180,7 @@ export default function ReceiptReviewDrawer({
     try {
       const result = await onApproveReceipt(currentReceipt.id, sanitizedItems);
       if (result === false || result?.error) {
-        setActionError(result?.error?.message || 'Could not approve this receipt. Please try again.');
+        setActionError(result?.error?.message || 'This receipt wasn’t added. Try again.');
         return;
       }
       const remainingReceipts = receipts.filter((r) => String(r.id) !== String(currentReceipt.id));
@@ -190,7 +190,7 @@ export default function ReceiptReviewDrawer({
         onClose();
       }
     } catch (err) {
-      setActionError(err?.message || 'Failed to approve receipt. Please try again.');
+      setActionError(err?.message || 'This receipt wasn’t added. Try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -202,11 +202,11 @@ export default function ReceiptReviewDrawer({
     let confirmed = false;
     try {
       confirmed = await confirm({
-        title: 'Discard Receipt',
-        message: `Are you sure you want to discard the receipt from "${vendor}"?`,
-        description: 'This receipt will be permanently removed from your review queue.',
-        confirmText: 'Discard Receipt',
-        cancelText: 'Keep Receipt',
+        title: 'Discard this receipt?',
+        message: `The receipt from ${vendor} won’t be added to your expenses.`,
+        description: 'This can’t be undone.',
+        confirmText: 'Discard receipt',
+        cancelText: 'Keep it',
         variant: 'danger',
       });
     } finally {
@@ -219,7 +219,7 @@ export default function ReceiptReviewDrawer({
       try {
         const result = await onDismissReceipt(currentReceipt.id);
         if (result === false || result?.error) {
-          setActionError(result?.error?.message || 'Could not discard this receipt. Please try again.');
+          setActionError(result?.error?.message || 'This receipt wasn’t discarded. Try again.');
           return;
         }
         const remainingReceipts = receipts.filter((r) => String(r.id) !== String(currentReceipt.id));
@@ -229,7 +229,7 @@ export default function ReceiptReviewDrawer({
           onClose();
         }
       } catch (err) {
-        setActionError(err?.message || 'Failed to discard receipt. Please try again.');
+        setActionError(err?.message || 'This receipt wasn’t discarded. Try again.');
       } finally {
         setIsSubmitting(false);
       }
@@ -262,7 +262,7 @@ export default function ReceiptReviewDrawer({
             transition={reduceMotion ? { duration: 0.12 } : { type: 'spring', damping: 28, stiffness: 280 }}
             role="dialog"
             aria-modal="true"
-            aria-label="Receipt Review Drawer"
+            aria-label="Check this receipt"
             className="outline-none relative z-10 flex h-full w-full max-w-lg flex-col bg-slate-900 border-l border-white/10 shadow-2xl overflow-hidden"
           >
           {/* Header */}
@@ -270,15 +270,11 @@ export default function ReceiptReviewDrawer({
             <div className="flex items-center gap-2 min-w-0">
               <Store className="w-5 h-5 text-purple-400 flex-shrink-0" />
               <div className="min-w-0">
-                <h3 className="text-base font-bold text-slate-100 truncate">{vendor}</h3>
-                <div className="flex items-center gap-2 text-xs text-slate-400">
-                  <span className="flex items-center gap-1">
-                    <Calendar className="w-3 h-3 text-slate-500" />
-                    {displayReceiptDate}
-                  </span>
-                  <span>•</span>
-                  <span className="tabular-nums">{receipts.length} in queue</span>
-                </div>
+                <h3 className="text-base font-bold text-slate-100 break-words">{vendor}</h3>
+                <p className="text-xs text-slate-400">
+                  {formatShortDate(isoReceiptDate)}
+                  {receipts.length > 1 ? `, ${safeIndex + 1} of ${receipts.length} receipts` : ''}
+                </p>
               </div>
             </div>
 
@@ -310,7 +306,7 @@ export default function ReceiptReviewDrawer({
             <div className="flex items-center gap-2 px-4 sm:px-6 py-2 border-b border-white/5 bg-slate-950/40 overflow-x-auto no-scrollbar">
               {receipts.map((r, idx) => {
                 const isActive = idx === safeIndex;
-                const v = r.extracted_data?.vendor || `Receipt #${idx + 1}`;
+                const v = r.extracted_data?.vendor || `Receipt ${idx + 1}`;
                 return (
                   <button
                     key={r.id}
@@ -334,8 +330,8 @@ export default function ReceiptReviewDrawer({
           {/* Line Items List (High density on mobile) */}
           <div className="flex-1 overflow-y-auto overscroll-contain px-4 sm:px-6 py-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                Extracted Items ({editingItems.length})
+              <span className="text-sm font-semibold text-slate-200">
+                {editingItems.length} item{editingItems.length === 1 ? '' : 's'}
               </span>
               <button
                 type="button"
@@ -343,7 +339,7 @@ export default function ReceiptReviewDrawer({
                 className="min-h-[44px] sm:min-h-[32px] px-2.5 inline-flex items-center gap-1 text-xs font-medium text-purple-400 hover:text-purple-300 transition-colors rounded-lg hover:bg-purple-500/10"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Add Item</span>
+                <span>Add item</span>
               </button>
             </div>
 
@@ -355,7 +351,7 @@ export default function ReceiptReviewDrawer({
                 return (
                   <div
                     key={item.id || idx}
-                    className="rounded-xl border border-white/[0.08] bg-slate-950/40 hover:bg-slate-950/60 p-3 hover:border-purple-500/30 focus-within:border-purple-500/40 focus-within:bg-purple-950/10 transition-all shadow-sm"
+                    className="rounded-xl bg-white/[0.04] p-3"
                   >
                     {/* Main Row: Title on Left, Amount & Delete on Right */}
                     <div className="flex items-center justify-between gap-2">
@@ -366,13 +362,13 @@ export default function ReceiptReviewDrawer({
                           onChange={(e) => handleItemChange(idx, 'item', e.target.value)}
                           placeholder="Item or product name"
                           aria-label={`Item ${idx + 1} name`}
-                          className="w-full bg-transparent text-base sm:text-sm font-semibold text-slate-100 placeholder-slate-500 focus:outline-none focus:text-purple-200 border-b border-transparent focus:border-purple-500/50 pb-0.5 transition-colors"
+                          className="w-full min-h-[44px] sm:min-h-0 bg-transparent text-base sm:text-sm font-semibold text-slate-100 placeholder-slate-500 focus:outline-none focus:text-purple-200 border-b border-transparent focus:border-purple-500/50 pb-0.5 transition-colors"
                         />
                       </div>
 
                       <div className="flex items-center gap-1 sm:gap-1.5 flex-shrink-0">
                         {/* Price Input with tight currency adornment */}
-                        <div className="flex items-center gap-1 bg-slate-900/80 hover:bg-slate-900 focus-within:border-purple-500/50 focus-within:ring-1 focus-within:ring-purple-500/30 rounded-lg px-2 py-1 border border-white/10 transition-all">
+                        <div className="flex items-center gap-1 bg-slate-900/80 hover:bg-slate-900 focus-within:border-purple-500/50 focus-within:ring-1 focus-within:ring-purple-500/30 rounded-lg px-2 sm:py-1 border border-white/10 transition-all">
                           <span className="text-xs font-semibold text-purple-400/80">{getCurrencySymbol(defaultCurrency)}</span>
                           <input
                             type="number"
@@ -384,7 +380,7 @@ export default function ReceiptReviewDrawer({
                             onWheel={(e) => e.currentTarget.blur()}
                             onChange={(e) => handleItemChange(idx, 'amount', e.target.value)}
                             aria-label={`Amount for ${itemLabel}`}
-                            className="w-20 bg-transparent text-right text-base sm:text-xs font-bold font-mono text-slate-100 focus:outline-none tabular-nums"
+                            className="w-20 min-h-[42px] sm:min-h-0 bg-transparent text-right text-base sm:text-xs font-bold text-slate-100 focus:outline-none tabular-nums"
                           />
                         </div>
 
@@ -402,7 +398,7 @@ export default function ReceiptReviewDrawer({
                     </div>
 
                     {/* Secondary Row: Category Select & Note Trigger */}
-                    <div className="flex items-center justify-between gap-2 mt-2 pt-1.5 border-t border-white/[0.04]">
+                    <div className="flex items-center justify-between gap-2 mt-2">
                         <div className="w-40 sm:w-44">
                           <CustomSelect
                             ariaLabel={`Category for ${itemLabel}`}
@@ -439,7 +435,7 @@ export default function ReceiptReviewDrawer({
                             if (!item.isAddingNote) handleItemChange(idx, 'isAddingNote', true);
                             handleItemChange(idx, 'note', e.target.value);
                           }}
-                          placeholder="Add note (e.g. snack for work, doctor advice)..."
+                          placeholder="Add a note"
                           aria-label={`Note for ${itemLabel}`}
                           autoFocus={item.isAddingNote && !item.note}
                           className="w-full bg-transparent text-base sm:text-xs text-slate-200 placeholder-slate-500 focus:outline-none"
@@ -464,7 +460,7 @@ export default function ReceiptReviewDrawer({
 
               {editingItems.length === 0 && (
                 <div className="text-center py-8 text-slate-400 text-xs">
-                  No items on this receipt. Tap &ldquo;Add Item&rdquo; to add manually or discard receipt.
+                  Nothing was read from this receipt. Add an item, or discard it.
                 </div>
               )}
             </div>
@@ -480,8 +476,8 @@ export default function ReceiptReviewDrawer({
             )}
 
             <div className="flex items-center justify-between">
-              <span className="text-xs text-slate-400">Total Extracted:</span>
-              <span className="text-lg font-bold text-slate-100 font-mono tabular-nums">
+              <span className="text-xs text-slate-400">Total</span>
+              <span className="text-lg font-bold text-slate-100 tabular-nums">
                 {formatCurrency(receiptTotal, defaultCurrency)}
               </span>
             </div>
@@ -491,7 +487,7 @@ export default function ReceiptReviewDrawer({
                 type="button"
                 onClick={safeClose}
                 disabled={isSubmitting}
-                className="flex-1 min-h-[44px] py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-slate-100 bg-white/5 hover:bg-white/10 transition-colors disabled:opacity-50"
+                className="btn-secondary flex-1 min-h-[44px] rounded-xl text-sm"
               >
                 Close
               </button>
@@ -500,17 +496,17 @@ export default function ReceiptReviewDrawer({
                 type="button"
                 onClick={handleApproveCurrent}
                 disabled={isSubmitting || editingItems.length === 0}
-                className="flex-[2] min-h-[44px] py-2.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-500 hover:to-purple-600 active:scale-[0.98] text-white transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                className="btn-primary flex-[2] min-h-[44px] rounded-xl text-sm"
               >
                 {isSubmitting ? (
                   <>
-                    <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    <span>Adding to Ledger...</span>
+                    <span className="w-3.5 h-3.5 border-2 border-black/20 border-t-[var(--on-primary)] rounded-full animate-spin" />
+                    <span>Adding…</span>
                   </>
                 ) : (
                   <>
                     <Check className="w-4 h-4" />
-                    <span>Confirm &amp; Add to Ledger</span>
+                    <span>Add to expenses</span>
                   </>
                 )}
               </button>

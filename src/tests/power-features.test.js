@@ -5,6 +5,10 @@ import {
   buildTransactionsCsv,
   escapeCsvCell,
   filterTransactions,
+  getMonthOfDateRange,
+  getTransactionsPath,
+  readTransactionFilters,
+  writeTransactionFilters,
   sortTransactions,
   summarizeTransactions,
 } from '../utils/transactionSearch.js';
@@ -17,8 +21,9 @@ import {
 } from '../utils/finance.js';
 import { getBudgetAlerts } from '../utils/budgetAlerts.js';
 import { getKnownPeople, getOpenSplitIds, getSplitBalances, planSplit } from '../utils/splits.js';
-import { buildMonthReport, formatMonthReportSummary, getReportMonths } from '../utils/monthReport.js';
+import { buildMonthReport, formatMonthReportSummary, getMonthRunningTotals, getMonthlyHistory, getReportMonths, getUsualCategorySpending } from '../utils/monthReport.js';
 import { getNetWorthChange, getNetWorthSeries, shouldRecordNetWorth } from '../utils/netWorth.js';
+import { getAverageLeftover, getGoalPlan } from '../utils/goalPlan.js';
 import { getIncomeForMonth, getIncomeHistory, sortIncomeEntries } from '../utils/incomeLog.js';
 import { describeDue, getPlannedBillsDueThisMonth, sortPlannedBills } from '../utils/plannedBills.js';
 import {
@@ -51,6 +56,72 @@ const sample = [
   assert.deepEqual(sortTransactions(sample, 'oldest').map((e) => e.id), [1, 2, 3, 'sub-exp-4']);
   assert.deepEqual(summarizeTransactions(sample), { count: 4, total: 321.79 });
   console.log('✓ transactions filter by text, category, dates and amounts, and sort');
+}
+
+{
+  const expenses = [
+    { date: '2026-11-05', amount: 1500 },
+    { date: '2026-10-05', amount: 2500 },
+    { date: '2026-09-05', amount: 900 },
+    { date: '2026-12-05', amount: 9999 },
+  ];
+  const incomeEntries = [
+    { received_on: '2026-11-15', amount: 2000 },
+    { received_on: '2026-10-15', amount: 2100 },
+    { received_on: '2026-12-15', amount: 2000 },
+  ];
+  assert.deepEqual(
+    getAverageLeftover({ expenses, incomeEntries, currentMonth: '2026-12' }),
+    { average: 50, months: 2 },
+    'averages finished months with income: 500 kept and 400 short, September and December left out',
+  );
+  assert.equal(getAverageLeftover({ expenses, currentMonth: '2026-12' }), null, 'no income means nothing to compare');
+
+  const now = new Date(2026, 11, 1, 12);
+  const goal = (id, target, saved, deadline) => ({ id, name: `Goal ${id}`, target_amount: target, current_amount: saved, deadline_date: deadline });
+  const plan = getGoalPlan([goal(1, 300, 0, '2027-02-28'), goal(2, 100, 100, '2027-02-28'), goal(3, 600, 0, '2027-05-30'), goal(4, 50, 0, null)], now);
+  assert.deepEqual(plan.series.map((item) => item.label), ['Goal 1', 'Goal 3'], 'reached goals and goals with no deadline need nothing');
+  assert.deepEqual(plan.months.map((row) => row.total), [200, 200, 200, 100, 100, 100], 'the total drops when a goal is done');
+  assert.equal(plan.months[0].month, '2026-12');
+  assert.equal(getGoalPlan([goal(1, 90000, 0, '2040-01-01')], now).months.length, 24, 'long goals stop at two years');
+  assert.deepEqual(getGoalPlan([], now), { series: [], months: [] });
+  const many = getGoalPlan([1, 2, 3, 4, 5, 6].map((id) => goal(id, 300, 0, '2027-02-28')), now);
+  assert.equal(many.series.at(-1).label, 'Other goals');
+  assert.equal(many.months[0].other, 200, 'goals past the fourth share one series');
+  console.log('✓ goal plan steps down as goals finish and compares with what is usually left');
+}
+
+{
+  const expenses = [
+    { date: '2026-12-02', amount: 999, category: 'Food' },
+    { date: '2026-11-02', amount: 100, category: 'Food' },
+    { date: '2026-10-02', amount: 50, category: 'Food' },
+    { date: '2026-10-09', amount: 30, category: 'Health' },
+  ];
+  assert.deepEqual(
+    getUsualCategorySpending({ expenses, currentMonth: '2026-12' }),
+    { Food: 75, Health: 15 },
+    'averages the finished months there are, without the month in progress',
+  );
+  assert.deepEqual(getUsualCategorySpending({ expenses: expenses.slice(0, 1), currentMonth: '2026-12' }), {});
+  console.log('✓ usual spending per category ignores the month in progress');
+}
+
+{
+  const filters = { query: 'desk lamp', category: 'Food & drink', from: '2026-12-01', to: '2026-12-31', min: '5', max: '' };
+  assert.deepEqual(readTransactionFilters(writeTransactionFilters(filters)), filters, 'filters survive a round trip through the address');
+  assert.equal(writeTransactionFilters({ category: 'all', query: '' }).toString(), '', 'unset filters stay out of the address');
+  assert.deepEqual(
+    readTransactionFilters(new URLSearchParams('from=yesterday&to=2026-13-45&min=-5&max=lots')),
+    { query: '', category: 'all', from: '', to: '', min: '', max: '' },
+    'unusable values are ignored',
+  );
+  assert.equal(getTransactionsPath({ category: 'Food', month: '2027-02' }), '/transactions?category=Food&from=2027-02-01&to=2027-02-28');
+  assert.equal(getTransactionsPath(), '/transactions');
+  assert.equal(getMonthOfDateRange('2026-12-01', '2026-12-31'), '2026-12');
+  assert.equal(getMonthOfDateRange('2026-12-01', '2026-12-30'), null, 'part of a month is not a month');
+  assert.equal(getMonthOfDateRange('', '2026-12-31'), null);
+  console.log('✓ transaction filters can be linked to and read back');
 }
 
 {
@@ -230,6 +301,40 @@ const sample = [
   assert.match(summary, /^November 2026 report\nSpent \$825\.00 of \$800\.00, \$25\.00 over budget\./);
   assert.match(summary, /Over limit: Shopping \(\$260\.00 of \$200\.00\)/);
   console.log('✓ month report sums the month against its budget, limits, income and net worth');
+}
+
+{
+  const expenses = [
+    { id: 1, date: '2026-10-05', amount: 30, category: 'Food' },
+    { id: 2, date: '2026-11-10', amount: 100, category: 'Food' },
+    { id: 3, date: '2026-11-28', amount: 400, category: 'Food' },
+    { id: 4, date: '2026-12-09', amount: 120, category: 'Food' },
+  ];
+  const partMonth = buildMonthReport({ month: '2026-12', expenses, budget: 500, asOf: '2026-12-10' });
+  assert.equal(partMonth.previousSpent, 100, 'a month in progress is compared with the same days of the month before');
+  assert.equal(partMonth.categories[0].change, 20);
+  const finished = buildMonthReport({ month: '2026-11', expenses, budget: 500, asOf: '2026-12-10' });
+  assert.equal(finished.previousSpent, 30, 'a finished month is compared with the whole month before');
+  assert.equal(finished.spent, 500);
+
+  const history = getMonthlyHistory({
+    expenses, currentMonth: '2026-12', budget: 600, snapshots: [{ month: '2026-11', budget: 450 }],
+  });
+  assert.deepEqual(
+    history.map((row) => [row.month, row.spent, row.budget]),
+    [['2026-10', 30, 0], ['2026-11', 500, 450], ['2026-12', 120, 600]],
+    'starts at the first month with spending and uses each month\'s own budget',
+  );
+  assert.equal(getMonthlyHistory({ expenses: [], currentMonth: '2026-12' }).length, 1, 'no spending still gives the current month');
+  assert.equal(getMonthlyHistory({ expenses: [{ date: '2024-01-01', amount: 5 }, { date: '2026-12-01', amount: 5 }], currentMonth: '2026-12' }).length, 1);
+
+  const running = getMonthRunningTotals({ expenses, month: '2026-12', asOf: '2026-12-10' });
+  assert.equal(running.length, 31);
+  assert.equal(running[9].actual, 120);
+  assert.equal(running[10].actual, null, 'days to come are left blank');
+  assert.equal(running[29].previous, 500);
+  assert.equal(running[30].previous, null, 'November has no 31st');
+  console.log('✓ months are compared like for like, and history uses each month\'s own budget');
 }
 
 {

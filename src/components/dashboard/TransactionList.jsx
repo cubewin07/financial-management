@@ -4,11 +4,11 @@ import { isValid, parseISO } from 'date-fns';
 import { formatCurrency, formatShortDate } from '../../utils/finance';
 import EmptyState from '../shell/EmptyState';
 import CardHeader from '../ui/CardHeader';
-import CategoryIcon from '../ui/CategoryIcon';
+import { CategoryTile } from '../ui/CategoryIcon';
 
 const safeFormatShortDate = (dateStr) => {
-  if (!dateStr || typeof dateStr !== 'string') return '—';
-  return isValid(parseISO(dateStr)) ? formatShortDate(dateStr) : '—';
+  if (!dateStr || typeof dateStr !== 'string') return 'No date';
+  return isValid(parseISO(dateStr)) ? formatShortDate(dateStr) : 'No date';
 };
 
 export default function TransactionList({ expenses, maxItems = 3, onOpenComments, commentCounts, defaultCurrency }) {
@@ -19,10 +19,10 @@ export default function TransactionList({ expenses, maxItems = 3, onOpenComments
       layout
       className="glass-card p-4 sm:p-6 flex flex-col justify-start relative h-full"
     >
-      <CardHeader title="Recent Transactions" eyebrow="Latest activity" linkTo="/transactions" linkLabel="View All" className="shrink-0" />
+      <CardHeader title="Recent transactions" linkTo="/transactions" linkLabel="View all" className="shrink-0" />
 
       {displayExpenses.length > 0 ? (
-        <div className="space-y-2.5">
+        <div className="ruled-list -mx-2">
           <AnimatePresence mode="popLayout">
             {displayExpenses.map((expense, idx) => {
               const count = commentCounts?.[expense.id] || 0;
@@ -45,26 +45,24 @@ export default function TransactionList({ expenses, maxItems = 3, onOpenComments
                       onOpenComments?.(expense);
                     }
                   }}
-                  className="flex items-center justify-between p-3 sm:p-3.5 rounded-xl transition-all duration-200 bg-white/[0.02] border border-white/[0.06] hover:border-white/15 shadow-sm cursor-pointer hover:bg-white/[0.05] hover:scale-[1.005]"
+                  className="flex flex-wrap items-center justify-between gap-y-1 px-2 py-3 transition-colors cursor-pointer hover:bg-white/[0.04]"
                 >
-                  <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
-                    <div className="w-9 h-9 rounded-xl bg-[rgba(226,189,107,0.12)] text-[var(--primary)] border border-[rgba(226,189,107,0.25)] flex items-center justify-center shrink-0">
-                      <CategoryIcon category={expense.category} />
-                    </div>
+                  <div className="flex flex-[1_1_9.5rem] items-center gap-3 sm:gap-3.5 min-w-0">
+                    <CategoryTile category={expense.category} />
                     <div className="min-w-0 flex flex-col justify-center">
                       <div className="flex items-center gap-2 min-w-0">
-                        <p className="text-label-md text-white truncate font-bold">{title}</p>
+                        <p className="min-w-0 text-label-md text-white break-words line-clamp-2 font-bold">{title}</p>
                         {count > 0 && (
                           <span className="badge-pill bg-[color-mix(in_srgb,var(--info)_20%,transparent)] text-[var(--info)] border border-[color-mix(in_srgb,var(--info)_30%,transparent)] shrink-0">
                             <MessageCircle size={10} /> {count}
                           </span>
                         )}
                       </div>
-                      <p className="text-label-sm text-[var(--on-surface-variant)] truncate">{expense.category}</p>
+                      <p className="text-label-sm text-[var(--on-surface-variant)]">{expense.category}</p>
                     </div>
                   </div>
-                  <div className="text-right shrink-0 ml-3 sm:ml-4">
-                    <span className="text-label-md text-[var(--on-surface)] font-extrabold inline-block tabular-nums">
+                  <div className="text-right shrink-0 ml-auto pl-3 sm:pl-4">
+                    <span className="text-label-md text-[var(--on-surface)] font-bold inline-block tabular-nums">
                       {formattedAmount}
                     </span>
                     <p className="text-[11px] text-[var(--outline)] mt-0.5 font-medium">{safeFormatShortDate(expense.date)}</p>

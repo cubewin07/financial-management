@@ -19,6 +19,11 @@ const coral = {
   50: '#fdf1ed', 100: '#fadcd2', 200: '#f5bba9', 300: '#ef977c', 400: '#e5775a', 500: '#d65d40',
   600: '#b84a31', 700: '#933b29', 800: '#6f2f23', 900: '#4e231b', 950: '#2c120c',
 };
+// Warnings. Orange enough to stay apart from brass (brand) and yellow enough to stay apart from coral (over).
+const ochre = {
+  50: '#fdf4ea', 100: '#fae4cb', 200: '#f5cb9c', 300: '#efab66', 400: '#e2924a', 500: '#cb7831',
+  600: '#a86027', 700: '#844b21', 800: '#61381b', 900: '#422716', 950: '#26160b',
+};
 const steel = {
   50: '#f1f4fa', 100: '#dde4f2', 200: '#bccbe6', 300: '#96acd5', 400: '#7a92c3', 500: '#6178ad',
   600: '#4e6190', 700: '#404f74', 800: '#343f5c', 900: '#282f44', 950: '#161a27',
@@ -31,12 +36,15 @@ const spruce = {
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
+    // In rem, so someone who enlarges their browser's text gets the roomier small-screen layout.
+    screens: { sm: '40rem', md: '48rem', lg: '64rem', xl: '80rem', '2xl': '96rem' },
     extend: {
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       colors: {
         purple: brass,
+        amber: ochre,
         indigo: steel,
         pink: coral,
         rose: coral,
@@ -49,5 +57,8 @@ export default {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // A phone held sideways: wide enough for one row, too short to spend height on bars.
+    ({ addVariant }) => addVariant('sideways', '@media (max-height: 28rem) and (min-width: 30rem)'),
+  ],
 };

@@ -9,7 +9,6 @@ import {
   computeSkipPayload,
 } from '../../utils/subscriptions';
 import { differenceInCalendarDays, startOfDay } from 'date-fns';
-import { Calendar, FastForward, Power } from 'lucide-react';
 
 export default function SubscriptionCard({ subscription, onClick, onToggle, onUpdate, defaultCurrency }) {
   const [imgError, setImgError] = useState(false);
@@ -24,7 +23,7 @@ export default function SubscriptionCard({ subscription, onClick, onToggle, onUp
   const budgetCurrency = defaultCurrency || 'NZD';
   const subCurrency = subscription.currency || budgetCurrency;
   const billedInOtherCurrency = Boolean(subscription.currency) && subscription.currency !== budgetCurrency;
-  const billedText = `${formatCurrency(subscription.amount, subCurrency)}/${frequency === 'weekly' ? 'wk' : 'mo'}`;
+  const billedText = `${formatCurrency(subscription.amount, subCurrency)} a ${frequency === 'weekly' ? 'week' : 'month'}`;
   const nextBillingDate = getNextBillingDate({
     startDate: start_date,
     initialStartDate: subscription.initial_start_date,
@@ -43,11 +42,11 @@ export default function SubscriptionCard({ subscription, onClick, onToggle, onUp
     daysUntil === null
       ? ''
       : daysUntil <= 0
-        ? 'Due today'
+        ? 'today'
         : daysUntil === 1
-          ? 'Due tomorrow'
-          : `Due in ${daysUntil} days`;
-  const formattedDate = active ? formatNextBilling(nextBillingDate) : '—';
+          ? 'tomorrow'
+          : `in ${daysUntil} days`;
+  const formattedDate = active ? formatNextBilling(nextBillingDate) : 'Paused';
 
   const [isPending, setIsPending] = useState(false);
 
@@ -80,19 +79,11 @@ export default function SubscriptionCard({ subscription, onClick, onToggle, onUp
   };
 
   return (
-    <div className={`glass-card relative overflow-hidden group transition-all duration-300 rounded-2xl sm:rounded-3xl ${
+    <div className={`glass-card relative overflow-hidden group transition-colors ${
       active 
-        ? 'hover:border-[color-mix(in_srgb,var(--primary)_40%,transparent)] bg-gradient-to-br from-white/[0.03] to-transparent' 
-        : 'opacity-60 border-white/5 bg-slate-950/40'
+        ? 'hover:border-[color-mix(in_srgb,var(--primary)_40%,transparent)]' 
+        : 'opacity-90'
     }`}>
-      {/* Background ambient glow (desktop only) */}
-      <div 
-        className={`hidden sm:block absolute top-0 right-0 w-32 h-32 blur-3xl rounded-full pointer-events-none transition-opacity duration-300 ${
-          active ? 'opacity-15 group-hover:opacity-25' : 'opacity-0'
-        }`}
-        style={{ backgroundColor: displayColor }}
-      />
-
       <button
         type="button"
         onClick={() => onClick(subscription)}
@@ -100,9 +91,7 @@ export default function SubscriptionCard({ subscription, onClick, onToggle, onUp
         aria-label={`View and edit details for ${name}`}
       />
 
-      {/* ========================================================
-          MOBILE COMPACT VIEW (< sm) — Optimized for iPhone / Mobile
-          ======================================================== */}
+      {/* Phones */}
       <div className="sm:hidden px-3.5 py-2.5 relative z-10 pointer-events-none">
         <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
@@ -124,20 +113,13 @@ export default function SubscriptionCard({ subscription, onClick, onToggle, onUp
           )}
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 min-w-0">
-              <h3 className="text-xs font-bold text-slate-100 min-w-0 break-words line-clamp-2">{name}</h3>
-              {!active && (
-                <span className="text-[9px] uppercase font-bold text-slate-400 bg-slate-800 px-1.5 py-px rounded border border-white/10 shrink-0">
-                  Off
-                </span>
-              )}
-              {isAlert && active && alertText && (
-                <span className="text-[9px] uppercase font-bold text-rose-300 bg-rose-500/15 px-1.5 py-px rounded border border-rose-500/30 shrink-0">
-                  {daysUntil <= 0 ? 'Today' : `${daysUntil}d`}
-                </span>
-              )}
+              <h3 className="text-sm font-semibold text-[var(--on-surface)] min-w-0 break-words line-clamp-3">{name}</h3>
             </div>
-            <div className="text-[11px] mt-0.5">
-              <span className="font-extrabold text-[var(--secondary)] shrink-0">{formattedDate}</span>
+            <div className="text-xs mt-0.5">
+              <span className="text-[var(--on-surface-variant)]">
+                {formattedDate}
+                {isAlert && active && alertText ? <span className="font-semibold text-amber-300"> {alertText}</span> : null}
+              </span>
             </div>
           </div>
         </div>
@@ -151,11 +133,11 @@ export default function SubscriptionCard({ subscription, onClick, onToggle, onUp
             disabled={isPending}
             onClick={handleToggleClick}
             className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400/60 disabled:opacity-50"
-            aria-label={`Toggle active status for ${name}`}
+            aria-label={`${name} is running`}
           >
             <span
               className={`relative inline-flex items-center h-[22px] rounded-full w-10 shrink-0 transition-colors ${
-                active ? 'bg-purple-600' : 'bg-slate-700/80 border border-white/10'
+                active ? 'bg-[var(--secondary-container)]' : 'bg-slate-700/80 border border-white/10'
               }`}
             >
               <span
@@ -170,34 +152,31 @@ export default function SubscriptionCard({ subscription, onClick, onToggle, onUp
 
         {/* Second line: full cost + Skip, indented to line up with the name */}
         <div className="flex flex-wrap items-center justify-between gap-x-2 pl-[46px] -mb-1.5">
-          <span className="text-[11px] text-slate-400 font-semibold">
-            {subscription.conversion_missing ? `${billedText} (No FX)` : `${formatCurrency(monthlyCost, budgetCurrency)}/m`}
+          <span className="text-sm text-[var(--on-surface)] font-semibold tabular-nums">
+            {subscription.conversion_missing ? `${billedText}, no exchange rate` : `${formatCurrency(monthlyCost, budgetCurrency)}/m`}
           </span>
           {active && onUpdate && (
             <button
               type="button"
               onClick={handleSkipNext}
               disabled={isPending}
-              className="pointer-events-auto ml-auto -mr-1.5 min-h-[44px] min-w-[44px] px-2.5 rounded-xl text-[10px] uppercase font-bold tracking-wider text-purple-300 hover:bg-purple-500/15 transition-all flex items-center justify-center gap-1 active:scale-95 cursor-pointer disabled:opacity-50"
+              className="pointer-events-auto ml-auto -mr-1.5 min-h-[44px] min-w-[44px] px-2.5 rounded-xl text-[11px]  font-bold text-purple-300 hover:bg-purple-500/15 transition-all flex items-center justify-center gap-1 active:scale-95 cursor-pointer disabled:opacity-50"
               title={`Skip next ${frequency === 'weekly' ? 'week' : 'cycle'}`}
-              aria-label={`Skip next billing cycle for ${name}`}
+              aria-label={`Skip the next charge for ${name}`}
             >
-              <span className="px-2 py-1 rounded-md bg-purple-500/20 border border-purple-400/30 flex items-center gap-1">
-                <FastForward className="w-2.5 h-2.5" />
-                Skip
-              </span>
+              Skip next
             </button>
           )}
         </div>
       </div>
 
       {/* ========================================================
-          DESKTOP DETAILED VIEW (>= sm) — Full Luminous Velocity Card
+          Desktop view (>= sm)
           ======================================================== */}
-      <div className="hidden sm:flex p-5 flex-col justify-between h-full min-h-[225px] relative z-10 pointer-events-none">
+      <div className="hidden sm:flex p-5 flex-col justify-between h-full gap-5 relative z-10 pointer-events-none">
         {/* Top Section */}
         <div>
-          <div className="flex items-start justify-between gap-3 mb-3">
+          <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               {logoUrl && !imgError ? (
                 <img
@@ -205,20 +184,20 @@ export default function SubscriptionCard({ subscription, onClick, onToggle, onUp
                   alt={`${name} logo`}
                   referrerPolicy="no-referrer"
                   onError={() => setImgError(true)}
-                  className="w-11 h-11 rounded-2xl object-cover shadow-md border border-white/15 bg-slate-900 shrink-0"
+                  className="w-11 h-11 rounded-2xl object-cover  border border-white/15 bg-slate-900 shrink-0"
                 />
               ) : (
                 <div
-                  className="w-11 h-11 rounded-2xl flex items-center justify-center text-base font-bold text-slate-950 shadow-md border border-white/20 shrink-0"
+                  className="w-11 h-11 rounded-2xl flex items-center justify-center text-base font-bold text-slate-950  border border-white/20 shrink-0"
                   style={{ backgroundColor: displayColor }}
                 >
                   {displayInitials}
                 </div>
               )}
               <div className="min-w-0">
-                <h3 className="text-base font-bold text-slate-100 tracking-tight truncate group-hover:text-[var(--primary)] transition-colors">{name}</h3>
+                <h3 className="text-base font-bold text-slate-100 tracking-tight break-words line-clamp-3">{name}</h3>
                 <p className="text-xs text-slate-400 font-medium leading-tight mt-0.5 capitalize">
-                  {plan_tier || `${frequency} plan`}
+                  {plan_tier || frequency}
                 </p>
               </div>
             </div>
@@ -231,10 +210,10 @@ export default function SubscriptionCard({ subscription, onClick, onToggle, onUp
                 disabled={isPending}
                 onClick={handleToggleClick}
                 className={`relative inline-flex items-center h-6 rounded-full w-11 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400/60 cursor-pointer disabled:opacity-50 ${
-                  active ? 'bg-purple-600' : 'bg-slate-700/80 border border-white/10'
+                  active ? 'bg-[var(--secondary-container)]' : 'bg-slate-700/80 border border-white/10'
                 }`}
-                title={active ? 'Click to stop / disable subscription' : 'Click to activate subscription'}
-                aria-label={`Toggle active status for ${name}`}
+                title={active ? 'Pause this subscription' : 'Turn this subscription back on'}
+                aria-label={`${name} is running`}
               >
                 <span
                   className={`inline-block w-4 h-4 transform bg-white rounded-full transition-transform ${
@@ -244,74 +223,43 @@ export default function SubscriptionCard({ subscription, onClick, onToggle, onUp
               </button>
             </div>
           </div>
-
-          {/* Badges & Actions Row */}
-          <div className="flex items-center justify-between gap-2 min-h-[26px]">
-            <div className="flex items-center gap-2 flex-wrap">
-              {active ? (
-                <span className="text-[10px] uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-[color-mix(in_srgb,var(--primary)_15%,transparent)] text-[var(--primary)] font-extrabold border border-[color-mix(in_srgb,var(--primary)_30%,transparent)] flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary)]" />
-                  Active
-                </span>
-              ) : (
-                <span className="text-[10px] uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 font-bold border border-white/10 flex items-center gap-1">
-                  <Power className="w-2.5 h-2.5" />
-                  Disabled
-                </span>
-              )}
-
-              {isAlert && active && alertText && (
-                <span className="text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/30 font-bold">
-                  {alertText}
-                </span>
-              )}
-            </div>
-
-            {active && onUpdate && (
-              <button
-                type="button"
-                onClick={handleSkipNext}
-                disabled={isPending}
-                className="pointer-events-auto text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-lg bg-purple-500/15 hover:bg-purple-500/30 text-purple-300 border border-purple-400/25 transition-all flex items-center gap-1 cursor-pointer shrink-0 shadow-sm disabled:opacity-50"
-                title={`Skip next ${frequency === 'weekly' ? 'week (uni off)' : 'billing cycle'}`}
-              >
-                <FastForward className="w-2.5 h-2.5" />
-                Skip {frequency === 'weekly' ? 'Week' : 'Next'}
-              </button>
-            )}
-          </div>
         </div>
 
-        {/* Footer Grid */}
-        <div className="pt-3 border-t border-white/10 mt-4">
-          <div className="grid grid-cols-2 gap-3 items-end">
-            <div>
-              <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">
-                {subscription.conversion_missing ? 'Billed' : 'Cost / mo'}
-              </p>
-              <p className="text-xl font-black text-slate-100 tabular-nums tracking-tight">
-                {subscription.conversion_missing ? billedText : formatCurrency(monthlyCost, budgetCurrency)}
-              </p>
-              {subscription.conversion_missing ? (
-                <p className="text-[10px] text-amber-300 mt-0.5">FX rate unavailable</p>
-              ) : (
-                billedInOtherCurrency && (
-                  <p className="text-[10px] text-slate-400 mt-0.5">Billed {billedText}</p>
-                )
-              )}
-            </div>
-            <div>
-              <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Next Billing</p>
-              <div className="flex items-center gap-1.5 text-sm font-extrabold text-[var(--secondary)]">
-                <Calendar className="w-3.5 h-3.5 shrink-0 opacity-80" />
-                <span className="truncate">{formattedDate}</span>
-              </div>
-            </div>
+        <div className="flex items-end justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-2xl font-bold text-[var(--on-surface)] tabular-nums tracking-tight">
+              {subscription.conversion_missing ? billedText : formatCurrency(monthlyCost, budgetCurrency)}
+              {subscription.conversion_missing ? null : <span className="text-xs font-normal tracking-normal text-[var(--outline)]"> a month</span>}
+            </p>
+            <p className="text-xs text-[var(--on-surface-variant)] mt-1">
+              {active ? 'Next on ' : ''}
+              {formattedDate}
+              {active && alertText ? (
+                <span className={isAlert ? 'font-semibold text-amber-300' : ''}>, {alertText}</span>
+              ) : null}
+            </p>
+            {subscription.conversion_missing ? (
+              <p className="text-xs text-amber-300 mt-0.5">No exchange rate yet</p>
+            ) : (
+              (billedInOtherCurrency || frequency === 'weekly') && (
+                <p className="text-xs text-[var(--outline)] mt-0.5">Billed {billedText}</p>
+              )
+            )}
           </div>
+          {active && onUpdate && (
+            <button
+              type="button"
+              onClick={handleSkipNext}
+              disabled={isPending}
+              className="btn-secondary pointer-events-auto min-h-[36px] px-3 rounded-lg text-xs shrink-0"
+              title={`Skip the next ${frequency === 'weekly' ? 'week' : 'month'}`}
+              aria-label={`Skip the next charge for ${name}`}
+            >
+              Skip next
+            </button>
+          )}
         </div>
       </div>
     </div>
   );
 }
-
-

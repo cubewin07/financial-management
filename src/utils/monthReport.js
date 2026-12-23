@@ -1,4 +1,4 @@
-import { format, parseISO, subMonths } from 'date-fns';
+import { endOfMonth, format, parseISO, subMonths } from 'date-fns';
 import { formatCurrency, formatMonthLabel, isRecurringExpense, roundCurrency } from './finance.js';
 import { getIncomeForMonth } from './incomeLog.js';
 
@@ -16,7 +16,7 @@ export function getReportMonths(expenses = [], currentMonth) {
 
 /**
  * Everything the month report shows for one month ('yyyy-MM'). Category limits are matched
- * case-insensitively; categories are listed by spend, largest first.
+ * case-insensitively; categories are listed by spend, largest first. `asOf` ('yyyy-MM-dd') is today.
  */
 export function buildMonthReport({
   month,
@@ -26,10 +26,15 @@ export function buildMonthReport({
   incomeEntries = [],
   expectedIncome = 0,
   netWorthSnapshots = [],
+  asOf = null,
 }) {
   const inMonth = (expenses || []).filter((expense) => monthOf(expense?.date) === month);
   const prevKey = previousMonthKey(month);
-  const inPrevious = (expenses || []).filter((expense) => monthOf(expense?.date) === prevKey);
+  // A month still in progress is set against the same number of days of the month before.
+  const throughDay = asOf && monthOf(asOf) === month ? Number(asOf.slice(8, 10)) : null;
+  const inPrevious = (expenses || []).filter(
+    (expense) => monthOf(expense?.date) === prevKey && (throughDay === null || Number(String(expense.date).slice(8, 10)) <= throughDay),
+  );
   const spent = sum(inMonth);
   const limits = Object.fromEntries(
     Object.entries(categoryLimits || {}).map(([name, value]) => [name.trim().toLowerCase(), Number(value) || 0]),
@@ -89,6 +94,75 @@ export function buildMonthReport({
         }
       : null,
   };
+}
+
+/**
+ * Spending per month, oldest first, for the last `count` months from the first one with spending.
+ * Each month is set against its own saved budget where there is one.
+ */
+export function getMonthlyHistory({ expenses = [], snapshots = [], currentMonth, budget = 0, count = 12 }) {
+  const spentBy = {};
+  for (const expense of expenses || []) {
+    const key = monthOf(expense?.date);
+    spentBy[key] = (spentBy[key] || 0) + (Number(expense?.amount) || 0);
+  }
+  const months = [];
+  for (let key = currentMonth; months.length < count; key = previousMonthKey(key)) months.unshift(key);
+  const first = months.findIndex((key) => spentBy[key] > 0);
+  return months.slice(first === -1 ? -1 : first).map((key) => ({
+    month: key,
+    label: format(parseISO(`${key}-01`), 'MMM'),
+    spent: roundCurrency(spentBy[key] || 0),
+    budget: key === currentMonth ? roundCurrency(budget) : roundCurrency(Number((snapshots || []).find((s) => s.month === key)?.budget) || 0),
+    isCurrent: key === currentMonth,
+  }));
+}
+
+/**
+ * What each category usually costs a month: the average over the last `count` finished months,
+ * starting no earlier than the first month with spending. Empty without a finished month.
+ */
+export function getUsualCategorySpending({ expenses = [], currentMonth, count = 3 }) {
+  const first = (expenses || []).map((expense) => monthOf(expense?.date)).filter(Boolean).sort()[0];
+  const months = [];
+  for (let key = previousMonthKey(currentMonth); months.length < count && first && key >= first; key = previousMonthKey(key)) months.push(key);
+  const totals = {};
+  for (const expense of expenses || []) {
+    if (!months.includes(monthOf(expense?.date))) continue;
+    const name = expense.category || 'Other';
+    totals[name] = (totals[name] || 0) + (Number(expense.amount) || 0);
+  }
+  return Object.fromEntries(Object.entries(totals).map(([name, total]) => [name, roundCurrency(total / months.length)]));
+}
+
+/** Running totals for a month beside the month before it, by day of the month. */
+export function getMonthRunningTotals({ expenses = [], month, asOf = null }) {
+  const dailyTotals = (key) => {
+    const days = {};
+    for (const expense of expenses || []) {
+      if (monthOf(expense?.date) !== key) continue;
+      const day = Number(String(expense.date).slice(8, 10));
+      days[day] = (days[day] || 0) + (Number(expense.amount) || 0);
+    }
+    return days;
+  };
+  const daysIn = (key) => Number(format(endOfMonth(parseISO(`${key}-01`)), 'd'));
+  const prevKey = previousMonthKey(month);
+  const [now, before] = [dailyTotals(month), dailyTotals(prevKey)];
+  const through = asOf && monthOf(asOf) === month ? Number(asOf.slice(8, 10)) : daysIn(month);
+  const hasBefore = Object.keys(before).length > 0;
+  let running = 0;
+  let runningBefore = 0;
+  return Array.from({ length: daysIn(month) }, (_, index) => {
+    const day = index + 1;
+    running += now[day] || 0;
+    runningBefore += before[day] || 0;
+    return {
+      date: format(parseISO(`${month}-${String(day).padStart(2, '0')}`), 'MMM d'),
+      actual: day <= through ? roundCurrency(running) : null,
+      previous: hasBefore && day <= daysIn(prevKey) ? roundCurrency(runningBefore) : null,
+    };
+  });
 }
 
 /** Plain-text recap for sharing with reviewers. */

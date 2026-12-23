@@ -1,8 +1,11 @@
 import { useState } from 'react';
-import { Banknote, Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
+import CardHeader from '../ui/CardHeader';
+import { getNiceTicks } from '../../utils/chartScale';
 import { CustomDatePicker, CustomInput, CustomNumberInput } from '../ui/forms';
 import { formatCurrency, formatMonthLabel, formatShortDate, getLocalDateString } from '../../utils/finance';
 import { getIncomeHistory, sortIncomeEntries } from '../../utils/incomeLog';
+import FitAmount from '../ui/FitAmount';
 
 const SHOWN_ENTRIES = 8;
 
@@ -15,8 +18,9 @@ export default function IncomeLogSection({ entries = [], expected = 0, onAdd, on
 
   const history = getIncomeHistory(entries, expected);
   const thisMonth = history[history.length - 1];
-  const earlierMonths = history.slice(0, -1).filter((month) => month.received > 0).reverse();
-  const share = expected > 0 ? Math.min(100, Math.round((thisMonth.received / expected) * 100)) : 0;
+  const firstLogged = history.findIndex((month) => month.received > 0);
+  const shownMonths = firstLogged === -1 ? [] : history.slice(firstLogged);
+  const scale = getNiceTicks(Math.max(expected, ...history.map((month) => month.received))).at(-1);
   const recent = sortIncomeEntries(entries).slice(0, SHOWN_ENTRIES);
 
   const handleAdd = async (event) => {
@@ -32,63 +36,57 @@ export default function IncomeLogSection({ entries = [], expected = 0, onAdd, on
   };
 
   const differenceLabel = (difference) =>
-    difference === 0 ? 'as expected' : difference > 0 ? `${money(difference)} above` : `${money(-difference)} short`;
+    difference === 0 ? 'Exactly' : difference > 0 ? `${money(difference)} more than` : `${money(-difference)} less than`;
 
   return (
     <section
       aria-label="Income received"
-      className="p-4 sm:p-7 rounded-2xl sm:rounded-3xl border border-white/10 bg-slate-900/70 backdrop-blur-xl space-y-4 sm:space-y-5 shadow-xl"
+      className="glass-card p-4 sm:p-6"
     >
-      <div className="flex items-center gap-2.5 pb-3 border-b border-white/10">
-        <Banknote className="text-teal-400 shrink-0" size={20} />
-        <div>
-          <h3 className="text-base sm:text-lg font-bold text-slate-100">Income received</h3>
-          <p className="text-xs text-slate-400">Log pay as it lands to check it against the income your budget assumes.</p>
-        </div>
-      </div>
+      <CardHeader title="Income received" eyebrow="Log pay as it lands to check it against the income your budget assumes" />
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_1.4fr]">
-        <div className="space-y-3">
-          <div>
-            <p className="card-eyebrow">{formatMonthLabel(thisMonth.month)}</p>
-            <p className="mt-1 text-2xl sm:text-3xl font-black tabular-nums text-slate-100">{money(thisMonth.received)}</p>
-            {expected > 0 ? (
-              <p className="text-xs text-slate-400 mt-0.5 tabular-nums">
-                of {money(expected)} expected · {thisMonth.received > 0 ? differenceLabel(thisMonth.difference) : 'nothing logged yet'}
-              </p>
-            ) : (
-              <p className="text-xs text-slate-400 mt-0.5">Set your income streams above to compare.</p>
-            )}
-          </div>
-          {expected > 0 && (
-            <div
-              className="h-2 rounded-full bg-white/[0.06] overflow-hidden"
-              role="meter"
-              aria-label="Share of expected income received this month"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={share}
-            >
-              <div className="h-full rounded-full bg-teal-400 transition-[width] duration-500" style={{ width: `${share}%` }} />
+      <div className="grid grid-cols-1 gap-6 xl:gap-8 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div>
+          <p className="stat-label">{formatMonthLabel(thisMonth.month)}</p>
+          <p className="mt-0.5 text-3xl font-bold tracking-tight tabular-nums text-[var(--on-surface)]"><FitAmount>{money(thisMonth.received)}</FitAmount></p>
+          <p className="text-sm text-[var(--on-surface-variant)] mt-0.5">
+            {expected > 0
+              ? thisMonth.received > 0
+                ? `${differenceLabel(thisMonth.difference)} the ${money(expected)} expected`
+                : `Nothing logged yet of the ${money(expected)} expected`
+              : 'Set your income above to compare.'}
+          </p>
+
+          {shownMonths.length > 0 && (
+            <div className="mt-5">
+              <ul className="grid grid-cols-[auto_minmax(2rem,1fr)_auto] items-center gap-3 text-sm" aria-label="Income by month">
+                {shownMonths.map((month) => (
+                  <li key={month.month} className="contents">
+                    <span className="text-[var(--on-surface-variant)]">{formatMonthLabel(month.month).slice(0, 3)}</span>
+                    <span
+                      className="relative h-2.5"
+                      title={expected > 0 ? `${formatMonthLabel(month.month)}: ${differenceLabel(month.difference)} the ${money(expected)} expected` : undefined}
+                    >
+                      <span className="block h-full rounded-r bg-[var(--secondary-container)]" style={{ width: `${(month.received / scale) * 100}%` }} />
+                      {expected > 0 && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute -top-1 -bottom-1 w-0.5 rounded-full bg-[var(--on-surface)] ring-2 ring-[var(--surface-container)]"
+                          style={{ left: `calc(${(expected / scale) * 100}% - 1px)` }}
+                        />
+                      )}
+                    </span>
+                    <span className="text-right font-semibold tabular-nums text-[var(--on-surface)]">{money(month.received)}</span>
+                  </li>
+                ))}
+              </ul>
+              {expected > 0 && <p className="mt-3 text-xs text-[var(--outline)]">The white line is the income you expect each month.</p>}
             </div>
           )}
-          {earlierMonths.length > 0 && (
-            <ul className="pt-1 space-y-1 text-xs" aria-label="Earlier months">
-              {earlierMonths.map((month) => (
-                <li key={month.month} className="flex items-center justify-between gap-3 tabular-nums">
-                  <span className="text-slate-400">{formatMonthLabel(month.month)}</span>
-                  <span className="text-slate-200 font-semibold">
-                    {money(month.received)}
-                    {expected > 0 && <span className="text-slate-400 font-normal"> · {differenceLabel(month.difference)}</span>}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
         </div>
 
         <div className="space-y-3">
-          <form onSubmit={handleAdd} className="grid gap-3 sm:grid-cols-[1.4fr_1fr_1fr_auto] sm:items-end">
+          <form onSubmit={handleAdd} className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:items-end">
             <CustomInput
               label="From"
               placeholder="Salary"
@@ -115,12 +113,12 @@ export default function IncomeLogSection({ entries = [], expected = 0, onAdd, on
           {(formError || error) && <p className="text-xs text-rose-300" role="alert">{formError || error}</p>}
 
           {recent.length > 0 ? (
-            <ul className="space-y-1.5">
+            <ul className="ruled-list">
               {recent.map((entry) => (
-                <li key={entry.id} className="card-row px-3 py-2 flex items-center gap-3 min-h-[48px]">
+                <li key={entry.id} className="py-2 flex items-center gap-3 min-h-[48px]">
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-slate-100 truncate">{entry.source}</p>
-                    <p className="text-[11px] text-slate-400">{formatShortDate(entry.received_on)}</p>
+                    <p className="text-sm font-semibold text-slate-100 break-words">{entry.source}</p>
+                    <p className="text-xs text-[var(--on-surface-variant)]">{formatShortDate(entry.received_on)}</p>
                   </div>
                   <span className="text-sm font-bold tabular-nums text-slate-100">{money(entry.amount)}</span>
                   <button
@@ -131,7 +129,7 @@ export default function IncomeLogSection({ entries = [], expected = 0, onAdd, on
                       await onRemove(entry.id);
                       setBusyId(null);
                     }}
-                    className="btn-ghost h-9 w-9 p-0 justify-center rounded-lg shrink-0"
+                    className="w-11 h-11 -mr-2 flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 disabled:opacity-40 transition-colors shrink-0 cursor-pointer"
                     aria-label={`Delete ${entry.source} on ${formatShortDate(entry.received_on)}`}
                   >
                     <Trash2 size={14} />

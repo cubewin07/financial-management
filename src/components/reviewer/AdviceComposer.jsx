@@ -7,7 +7,7 @@ import { CARD, FOCUS } from './styles';
 
 const QUICK_PROMPTS = [
   { label: 'Pacing well', text: 'Great pacing this month, keep it up!' },
-  { label: 'High discretionary', text: 'Discretionary spend looks high this week — check dining out.' },
+  { label: 'High on extras', text: 'Spending on extras looks high this week. Dining out is a good place to start.' },
   { label: 'Goal progress', text: 'Solid progress towards your monthly savings goal!' },
 ];
 
@@ -62,45 +62,35 @@ export default function AdviceComposer({
       if (successTimerRef.current) clearTimeout(successTimerRef.current);
       successTimerRef.current = setTimeout(() => setSuccessMessage(''), 4000);
     } catch (err) {
-      setErrorMessage(err?.message || 'Failed to post advice note.');
+      setErrorMessage(err?.message || 'Your advice wasn’t posted. Try again.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const Container = embedded ? 'div' : 'section';
-  const containerClass = embedded ? 'space-y-4 pb-2' : `${CARD} p-5 sm:p-6 space-y-4`;
+  const containerClass = embedded ? 'space-y-4 pb-2' : `${CARD} p-4 sm:p-6 space-y-4`;
   const targetMonthLabel = formatTargetMonth(monthKey);
 
   return (
-    <Container className={containerClass} aria-label={embedded ? undefined : 'Leave Monthly Advice'}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <Container className={containerClass} aria-label={embedded ? undefined : 'Leave monthly advice'}>
+      <div>
         {!embedded && (
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Leave Monthly Advice
-            </h3>
-            {targetMonthLabel && (
-              <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-500/10 text-cyan-300 border border-cyan-400/25">
-                {targetMonthLabel}
-              </span>
-            )}
-          </div>
+          <h3 className="card-title">Leave advice</h3>
         )}
-        <span className="text-[11px] text-slate-400">
-          {embedded && targetMonthLabel ? `For ${targetMonthLabel} · ` : ''}
-          Shown on {name ? `${name}'s` : "the owner's"} dashboard.
-        </span>
+        <p className="card-eyebrow mt-0.5">
+          {targetMonthLabel ? `For ${targetMonthLabel}, shown` : 'Shown'} on {name ? `${name}'s` : "the owner's"} dashboard
+        </p>
       </div>
 
       {/* Quick Prompts */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-none">
+      <div className="flex flex-wrap items-center gap-1.5">
         {QUICK_PROMPTS.map((prompt) => (
           <button
             key={prompt.label}
             type="button"
             onClick={() => handleApplyPrompt(prompt.text)}
-            className={`min-h-[44px] sm:min-h-0 px-3 sm:px-2.5 py-2 sm:py-1 rounded-full text-xs font-medium bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 hover:text-white border border-white/[0.06] shrink-0 transition-colors cursor-pointer ${FOCUS}`}
+            className={`min-h-[44px] sm:min-h-[32px] px-3 sm:px-2.5 py-2 sm:py-1 rounded-full text-xs font-medium bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 hover:text-white border border-white/[0.06] shrink-0 transition-colors cursor-pointer ${FOCUS}`}
           >
             {prompt.label}
           </button>
@@ -116,7 +106,7 @@ export default function AdviceComposer({
             if (errorMessage) setErrorMessage('');
           }}
           rows={3}
-          placeholder="Share constructive guidance, observations, or encouragement for this month..."
+          placeholder="What went well, and what to watch next"
           disabled={disabled || isSubmitting}
         />
 
@@ -136,16 +126,16 @@ export default function AdviceComposer({
         )}
 
         {/* Action Buttons */}
-        <div className="flex items-center justify-between gap-3 pt-1">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
           {suggestedNote ? (
             <button
               type="button"
               onClick={handleApplySuggested}
               disabled={disabled || isSubmitting}
-              className={`inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-0 px-3 py-2 rounded-xl text-xs font-semibold text-purple-300 hover:text-purple-200 hover:bg-purple-500/10 transition-colors cursor-pointer ${FOCUS}`}
+              className={`inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3 py-2 rounded-xl text-xs font-semibold text-purple-300 hover:text-purple-200 hover:bg-purple-500/10 transition-colors cursor-pointer ${FOCUS}`}
             >
               <Sparkles size={14} className="text-purple-400" />
-              <span>Suggested note</span>
+              <span>Use suggestion</span>
             </button>
           ) : (
             <div />
@@ -154,10 +144,10 @@ export default function AdviceComposer({
           <button
             type="submit"
             disabled={!draft.trim() || disabled || isSubmitting}
-            className={`inline-flex items-center justify-center gap-2 min-h-[44px] sm:min-h-0 px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-500 hover:to-purple-600 active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed shadow-[0_4px_18px_rgba(0,0,0,0.45)] transition-all cursor-pointer ${FOCUS}`}
+            className={`btn-primary min-h-[44px] px-5 rounded-xl text-sm`}
           >
             <Send size={14} />
-            <span>{isSubmitting ? 'Posting...' : 'Post advice'}</span>
+            <span>{isSubmitting ? 'Posting…' : 'Post advice'}</span>
           </button>
         </div>
       </form>

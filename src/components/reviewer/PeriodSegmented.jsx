@@ -5,7 +5,7 @@ import { FOCUS } from './styles';
 
 const PERIOD_LABELS = {
   'current-month': 'Month',
-  'last-90-days': '90d',
+  'last-90-days': '90 days',
   'this-year': 'Year',
   'all-time': 'All',
 };
@@ -36,7 +36,7 @@ export default function PeriodSegmented({ value, onChange, layoutId = 'reviewPer
     <div
       role="radiogroup"
       aria-label="Filter period"
-      className="inline-flex items-center w-full sm:w-auto min-h-[44px] h-11 sm:h-10 p-1 rounded-2xl bg-[#0e1311]/80 border border-white/[0.06] backdrop-blur-md"
+      className="inline-flex items-center w-full sm:w-auto h-[52px] sm:h-11 p-1 rounded-2xl bg-[#0e1311]/80 border border-white/[0.06] backdrop-blur-md"
     >
       {REVIEWER_PERIOD_OPTIONS.map((option, index) => {
         const isSelected = value === option.value;
@@ -55,7 +55,7 @@ export default function PeriodSegmented({ value, onChange, layoutId = 'reviewPer
             title={option.label}
             onClick={() => onChange(option.value)}
             onKeyDown={(e) => handleKeyDown(e, index)}
-            className={`relative flex-1 sm:flex-initial sm:px-3.5 h-full rounded-xl text-xs font-semibold transition-colors duration-150 flex items-center justify-center cursor-pointer ${FOCUS} ${
+            className={`relative flex-1 sm:flex-initial sm:px-3 h-full rounded-xl text-xs font-semibold transition-colors duration-150 flex items-center justify-center cursor-pointer ${FOCUS} ${
               isSelected ? 'text-white' : 'text-slate-400 hover:text-slate-200'
             }`}
           >
@@ -67,7 +67,7 @@ export default function PeriodSegmented({ value, onChange, layoutId = 'reviewPer
                     ? { duration: 0 }
                     : { type: 'spring', stiffness: 450, damping: 35 }
                 }
-                className="absolute inset-0 rounded-xl bg-white/[0.12] border border-white/[0.08] shadow-[0_2px_10px_rgba(0,0,0,0.3)]"
+                className="absolute inset-0 rounded-xl bg-white/[0.12] border border-white/[0.08]"
               />
             )}
             <span className="relative z-10">{shortLabel}</span>

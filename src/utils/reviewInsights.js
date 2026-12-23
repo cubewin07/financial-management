@@ -245,7 +245,7 @@ export function groupByDay(expenses = [], now = new Date()) {
       label = 'Yesterday';
     } else {
       const parsed = parseISO(String(date).slice(0, 10));
-      label = Number.isNaN(parsed.getTime()) ? String(date) : format(parsed, 'EEE d MMM');
+      label = Number.isNaN(parsed.getTime()) ? String(date) : format(parsed, 'EEE, MMM d');
     }
 
     const items = groupsMap.get(date);
@@ -308,10 +308,10 @@ export function getSuggestedNote({
     const remaining = Number(pace.remaining ?? (budget - Number(pace.monthSpent ?? 0)));
     const days = pace.daysRemaining || 0;
     if ((Number(pace.currentDay) > 0 && Number(pace.currentDay) < MIN_PROJECTION_DAY) || projectedEnd > budget) {
-      return `Early in the month with ${fmt(Math.max(0, remaining))} left for the next ${days} ${days === 1 ? 'day' : 'days'} — keep an eye on your pace.`;
+      return `Early in the month with ${fmt(Math.max(0, remaining))} left for the next ${days} ${days === 1 ? 'day' : 'days'}. Keep an eye on your pace.`;
     }
     const underAmt = Math.max(0, roundCurrency(budget - projectedEnd));
-    return `You're ${fmt(underAmt)} under target with ${days} ${days === 1 ? 'day' : 'days'} to go — keep it up!`;
+    return `You're ${fmt(underAmt)} under target with ${days} ${days === 1 ? 'day' : 'days'} to go. Keep it up!`;
   }
 
   if (status === 'none') {

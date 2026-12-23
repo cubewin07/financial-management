@@ -39,7 +39,7 @@ for (const file of ['AddSubscriptionModal.jsx', 'SubscriptionDetailModal.jsx']) 
     .split('<CustomNumberInput')
     .slice(1)
     .map((chunk) => chunk.slice(0, chunk.indexOf('/>')))
-    .find((props) => props.includes('Reminder days prior'));
+    .find((props) => props.includes('Days before the charge'));
   assert.ok(reminder, `${file} should render the reminder-days input`);
   assert.match(reminder, /showStepper=\{false\}/, `${file} reminder input is too narrow for steppers`);
   console.log(`✓ ${file} hides the steppers on the narrow reminder input`);

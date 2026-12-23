@@ -49,6 +49,8 @@ import useMembership from './hooks/useMembership';
 import useReceiptQueue from './hooks/useReceiptQueue';
 import useUserRows from './hooks/useUserRows';
 import { countUnreadFeedback } from './utils/reviewInsights';
+import { getAverageLeftover } from './utils/goalPlan';
+import { getUsualCategorySpending } from './utils/monthReport';
 
 function App() {
   const navigate = useNavigate();
@@ -252,6 +254,11 @@ function App() {
 
   const plannedBills = useUserRows('planned_bills', authUserId, { orderBy: 'due_date', ascending: true });
   const incomeLog = useUserRows('income_entries', authUserId, { orderBy: 'received_on' });
+  const averageLeftover = useMemo(
+    () => getAverageLeftover({ expenses, incomeEntries: incomeLog.rows, currentMonth }),
+    [expenses, incomeLog.rows, currentMonth],
+  );
+  const usualSpending = useMemo(() => getUsualCategorySpending({ expenses, currentMonth }), [expenses, currentMonth]);
   const expenseSplits = useUserRows('expense_splits', authUserId, { orderBy: 'date' });
   const plannedBillsDue = useMemo(() => getPlannedBillsDueThisMonth(plannedBills.rows).total, [plannedBills.rows]);
 
@@ -434,14 +441,14 @@ function App() {
           >
             <div className="flex items-center gap-3 text-sm text-[var(--on-surface-variant)]">
               <div className="w-4 h-4 rounded-full border-2 border-[rgba(226,189,107,0.2)] border-t-[var(--primary)] animate-spin" />
-              <span>Syncing shared expenses...</span>
+              <span>Loading shared expenses…</span>
             </div>
           </motion.div>
         ) : null}
       </AnimatePresence>
 
       {/* Routes setup with route-level lazy loading and Suspense boundary */}
-      <Suspense fallback={<LoadingState message="Loading view..." />}>
+      <Suspense fallback={<LoadingState message="Loading…" />}>
         {/* Keyed by the first path segment so each route plays the same short entrance, while
             /review-hub and /review-hub/:candidateId stay one mounted page */}
         <div key={location.pathname.split('/')[1] || 'home'} className="page-enter">
@@ -549,8 +556,10 @@ function App() {
               snapshots={snapshots}
               categoryLimits={currentCategoryLimits}
               subscriptions={subscriptions}
+              plannedBillsDue={plannedBillsDue}
+              monthBudget={effectiveBudget}
+              currentMonth={currentMonth}
               isLoading={expensesLoading}
-              onBack={() => navigate('/')}
               onPeriodChange={setSelectedPeriod}
               onCustomRangeChange={setCustomRange}
               onOpenComments={(expense) => setSelectedExpense(expense)}
@@ -571,6 +580,7 @@ function App() {
               previousCarryOver={previousCarryOver}
               defaultCurrency={userSettings?.default_currency}
               exchangeRates={exchangeRates}
+              leftover={averageLeftover}
               loading={savingsGoalsLoading}
               error={savingsGoalsLoadError}
             />
@@ -586,6 +596,7 @@ function App() {
               onSaveCategoryLimits={updateCategoryLimits}
               defaultCurrency={userSettings?.default_currency}
               incomeLog={incomeLog}
+              usualSpending={usualSpending}
             />
           } />
           <Route path="/review-hub" element={reviewerHubPage} />

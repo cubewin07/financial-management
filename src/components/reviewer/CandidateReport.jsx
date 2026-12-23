@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { format } from 'date-fns';
+import { format, subMonths } from 'date-fns';
 import { ArrowLeft, MessageSquarePlus } from 'lucide-react';
 import useCandidateReport from '../../hooks/useCandidateReport';
 import useComments from '../../hooks/useComments';
@@ -8,6 +8,7 @@ import useMediaQuery from '../../hooks/useMediaQuery';
 import CommentDrawer from '../comments/CommentDrawer';
 import ErrorState from '../shell/ErrorState';
 import {
+  formatCurrency,
   getMonthPace,
   isRecurringExpense,
 } from '../../utils/finance';
@@ -37,6 +38,10 @@ import AdviceSheet from './AdviceSheet';
 import AdviceHistory from './AdviceHistory';
 import ReviewQueueCard from './ReviewQueueCard';
 import StatusChip from './StatusChip';
+import CumulativeChart from '../charts/CumulativeChart';
+import { SeriesKey } from '../charts/ChartTooltip';
+import { CHART } from '../charts/chartTheme';
+import { getMonthRunningTotals } from '../../utils/monthReport';
 import { CARD, ROW, FOCUS } from './styles';
 
 const INITIAL_FILTER = { filterType: 'all', categoryFilter: 'all', searchQuery: '' };
@@ -49,7 +54,7 @@ export default function CandidateReport({
   currentUserId = null,
 }) {
   const [searchParams, setSearchParams] = useSearchParams();
-  const isDesktop = useMediaQuery('(min-width: 1024px)');
+  const isDesktop = useMediaQuery('(min-width: 64rem)');
 
   const rawPeriod = searchParams.get('period');
   const period = ALLOWED_PERIODS.includes(rawPeriod) ? rawPeriod : 'current-month';
@@ -191,6 +196,12 @@ export default function CandidateReport({
     () => classifyPace({ monthlyBudget, monthSpent: currentMonthSpent, now, ...recurring }),
     [monthlyBudget, currentMonthSpent, now, recurring],
   );
+  const runningTotals = useMemo(
+    () => getMonthRunningTotals({ expenses: allExpenses, month: currentMonthKey, asOf: format(now, 'yyyy-MM-dd') }),
+    [allExpenses, currentMonthKey, now],
+  );
+  const hasLastMonth = runningTotals[0]?.previous !== null;
+  const lastMonthName = format(subMonths(now, 1), 'MMMM');
   const outliers = useMemo(
     () => findOutliers(allExpenses, { monthlyBudget, now }),
     [allExpenses, monthlyBudget, now],
@@ -274,8 +285,8 @@ export default function CandidateReport({
     <div className="space-y-5 max-w-6xl mx-auto pb-16 lg:pb-0">
       {/* Sleek, Compact Header Row */}
       <header className="space-y-3">
-        <div className="flex items-center justify-between gap-3 min-h-[56px]">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-3 min-h-[56px]">
+          <div className="flex flex-[1_1_15rem] items-center gap-3 min-w-0">
             <Link
               to="/review-hub?view=reviewing"
               aria-label="Back to reviewing budgets"
@@ -285,16 +296,16 @@ export default function CandidateReport({
             </Link>
 
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg sm:text-xl font-black text-white tracking-tight truncate">
+              <div className="flex items-center flex-wrap gap-x-3 gap-y-1">
+                <h2 className="page-title break-words">
                   {candidateName}
                 </h2>
                 <StatusChip status={paceStatus} />
                 {reportLoading && !isFirstReportLoad && (
-                  <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse shrink-0" title="Refreshing report…" />
+                  <span className="w-2 h-2 rounded-full bg-purple-400 animate-pulse shrink-0" title="Refreshing report…" />
                 )}
               </div>
-              <p className="text-[11px] text-slate-400 truncate">
+              <p className="text-sm text-[var(--on-surface-variant)] [overflow-wrap:anywhere]">
                 {candidate.owner_email || 'Shared budget'}
               </p>
             </div>
@@ -304,10 +315,10 @@ export default function CandidateReport({
           <button
             type="button"
             onClick={() => setAdviceSheetOpen(true)}
-            className={`lg:hidden inline-flex items-center gap-2 min-h-[44px] h-11 px-4 rounded-xl font-bold text-xs bg-cyan-400 text-slate-950 hover:bg-cyan-300 active:scale-95 shadow-[0_4px_16px_rgba(95,174,140,0.25)] transition-all cursor-pointer shrink-0 ${FOCUS}`}
+            className={`lg:hidden btn-secondary min-h-[44px] px-4 rounded-xl text-xs shrink-0`}
           >
             <MessageSquarePlus size={15} />
-            <span>Advise</span>
+            <span>Leave advice</span>
           </button>
         </div>
 
@@ -344,7 +355,34 @@ export default function CandidateReport({
             pace={monthPace}
             status={paceStatus}
             currency={defaultCurrency}
-          />
+          >
+            {currentMonthSpent > 0 && (
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-[var(--on-surface-variant)] mb-1">
+                  <span className="font-semibold text-[var(--on-surface)]">Running total</span>
+                  {hasLastMonth && (
+                    <span className="flex items-center gap-4">
+                      <span className="inline-flex items-center gap-1.5"><SeriesKey color={CHART.spend} /> {monthName}</span>
+                      <span className="inline-flex items-center gap-1.5"><SeriesKey color={CHART.compare} /> {lastMonthName}</span>
+                    </span>
+                  )}
+                </div>
+                <div className="h-44 sm:h-52">
+                  <CumulativeChart
+                    data={runningTotals}
+                    currency={defaultCurrency}
+                    limit={monthlyBudget}
+                    isMonth
+                    series={[
+                      ...(hasLastMonth ? [{ key: 'previous', label: `by this day in ${lastMonthName}`, color: CHART.compare }] : []),
+                      { key: 'actual', label: 'spent', color: CHART.spend, area: true },
+                    ]}
+                    summary={`Running total for ${monthName}, reaching ${formatCurrency(currentMonthSpent, defaultCurrency)}.`}
+                  />
+                </div>
+              </div>
+            )}
+          </PaceHeroCard>
 
           {/* Sticky Tab Bar (Single sticky bar) */}
           <ReportTabs
@@ -354,7 +392,7 @@ export default function CandidateReport({
             needsReviewCount={needsReviewCount}
           />
 
-          <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-6 lg:items-start">
+          <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_360px] lg:gap-6 lg:items-start">
             <div
               id={`panel-${activeTab}`}
               role="tabpanel"
@@ -375,15 +413,12 @@ export default function CandidateReport({
                     currency={defaultCurrency}
                     onOpenExpense={setSelectedExpense}
                     onOpenCategory={filterByCategory}
-                    variant="strip"
                   />
 
                   {/* Category Spending with Period Filter Right Above */}
                   <div className="space-y-3 pt-1">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                      <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
-                        Spending Breakdown
-                      </span>
+                      <span className="text-sm font-semibold text-[var(--on-surface)]">Show</span>
                       <PeriodSegmented value={period} onChange={handlePeriodChange} layoutId="mainPeriodPill" />
                     </div>
 
@@ -401,9 +436,7 @@ export default function CandidateReport({
                 <div className="space-y-4">
                   {/* Period control right above transaction filter (mobile/tablet; desktop uses right rail) */}
                   <div className="flex lg:hidden flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-1">
-                    <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                      Window
-                    </span>
+                    <span className="text-sm font-semibold text-[var(--on-surface)]">Show</span>
                     <PeriodSegmented value={period} onChange={handlePeriodChange} layoutId="mainPeriodPill" />
                   </div>
 
@@ -459,11 +492,9 @@ export default function CandidateReport({
                 onStartReview={handleStartReview}
               />
 
-              <div className="space-y-2">
+              <div className="space-y-5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                    Window
-                  </span>
+                  <span className="text-sm font-semibold text-[var(--on-surface)]">Show</span>
                   <PeriodSegmented value={period} onChange={handlePeriodChange} layoutId="railPeriodPill" />
                 </div>
                 <WorthALookStrip
@@ -471,7 +502,6 @@ export default function CandidateReport({
                   currency={defaultCurrency}
                   onOpenExpense={setSelectedExpense}
                   onOpenCategory={filterByCategory}
-                  variant="list"
                 />
               </div>
 

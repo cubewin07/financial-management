@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarClock, Check, Plus, Trash2 } from 'lucide-react';
+import { Check, Plus, Trash2 } from 'lucide-react';
 import CardHeader from '../ui/CardHeader';
 import { CustomDatePicker, CustomInput, CustomNumberInput, CustomSelect } from '../ui/forms';
 import { CATEGORIES, formatCurrency, formatShortDate, getLocalDateString } from '../../utils/finance';
@@ -46,14 +46,13 @@ export default function PlannedBillsSection({ bills = [], onAdd, onPay, onRemove
             ? `${formatCurrency(dueThisMonth.total, defaultCurrency)} still due this month`
             : 'Rego, insurance, appointments'
         }
-        aside={<CalendarClock size={18} className="text-[var(--secondary)] shrink-0" aria-hidden="true" />}
         className="!mb-0"
       />
       <p className="text-xs text-[var(--on-surface-variant)]">
         Bills you know are coming. Ones due this month are counted in your forecast until you mark them paid.
       </p>
 
-      <form onSubmit={handleAdd} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_auto] lg:items-end">
+      <form onSubmit={handleAdd} className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[2fr_1fr_1fr_1fr_auto] sm:items-end">
         <CustomInput
           label="Bill"
           placeholder="Car registration"
@@ -87,30 +86,30 @@ export default function PlannedBillsSection({ bills = [], onAdd, onPay, onRemove
       {(formError || error) && <p className="text-xs text-rose-300" role="alert">{formError || error}</p>}
 
       {sorted.length > 0 ? (
-        <ul className="space-y-2">
+        <ul className="ruled-list">
           {sorted.map((bill) => {
             const overdue = bill.daysUntil < 0;
             const soon = bill.daysUntil >= 0 && bill.daysUntil <= 7;
             return (
-              <li key={bill.id} className="card-row px-3.5 sm:px-4 py-2.5 flex items-center gap-3 min-h-[60px]">
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-bold text-[var(--on-surface)] truncate">{bill.name}</p>
+              <li key={bill.id} className="py-2.5 flex flex-wrap items-center justify-end gap-x-3 gap-y-1 min-h-[60px]">
+                <div className="min-w-0 basis-full sm:basis-0 grow">
+                  <p className="text-sm font-bold text-[var(--on-surface)] break-words">{bill.name}</p>
                   <p className="mt-0.5 text-xs text-[var(--on-surface-variant)] flex flex-wrap items-center gap-x-2">
                     <span>{formatShortDate(bill.due_date)}</span>
                     <span className={overdue ? 'text-rose-300 font-semibold' : soon ? 'text-amber-300 font-semibold' : ''}>
                       {describeDue(bill.daysUntil)}
                     </span>
-                    <span>· {bill.category}</span>
+                    <span>{bill.category}</span>
                   </p>
                 </div>
-                <span className="text-sm sm:text-base font-extrabold tabular-nums text-[var(--on-surface)]">
+                <span className="mr-auto sm:mr-0 text-base font-bold tabular-nums text-[var(--on-surface)]">
                   {formatCurrency(bill.amount, defaultCurrency)}
                 </span>
                 <button
                   type="button"
                   disabled={busyId === bill.id}
                   onClick={() => run(bill.id, () => onPay(bill))}
-                  className="btn-secondary h-9 w-9 sm:w-auto p-0 sm:px-3 justify-center rounded-lg text-xs shrink-0"
+                  className="btn-secondary h-11 w-11 sm:h-9 sm:w-auto p-0 sm:px-3 justify-center rounded-lg text-xs shrink-0"
                   aria-label={`Mark ${bill.name} paid`}
                   title={`Record ${bill.name} as an expense dated ${formatShortDate(getLocalDateString())}`}
                 >
@@ -120,7 +119,7 @@ export default function PlannedBillsSection({ bills = [], onAdd, onPay, onRemove
                   type="button"
                   disabled={busyId === bill.id}
                   onClick={() => run(bill.id, () => onRemove(bill.id))}
-                  className="btn-ghost h-9 w-9 p-0 justify-center rounded-lg shrink-0"
+                  className="w-11 h-11 -mr-2 flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 disabled:opacity-40 transition-colors shrink-0 cursor-pointer"
                   aria-label={`Delete ${bill.name}`}
                 >
                   <Trash2 size={14} />

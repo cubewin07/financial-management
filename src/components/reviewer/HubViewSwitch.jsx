@@ -23,7 +23,7 @@ export default function HubViewSwitch({
     },
     {
       id: 'mine',
-      label: 'My Reviewers',
+      label: 'My reviewers',
       icon: ShieldCheck,
       count: myReviewersCount,
       showDot: hasUnreadFeedback,
@@ -52,7 +52,7 @@ export default function HubViewSwitch({
     <div
       role="tablist"
       aria-label="Review Hub views"
-      className="inline-flex items-center w-full sm:w-auto h-12 p-1 rounded-2xl bg-[#0e1311]/80 border border-white/[0.06] backdrop-blur-md"
+      className="inline-flex items-center w-full sm:w-auto h-[52px] sm:h-12 p-1 rounded-2xl bg-[#0e1311]/80 border border-white/[0.06] backdrop-blur-md"
     >
       {options.map((opt, index) => {
         const isSelected = activeView === opt.id;
@@ -82,21 +82,21 @@ export default function HubViewSwitch({
                     ? { duration: 0 }
                     : { type: 'spring', stiffness: 450, damping: 35 }
                 }
-                className="absolute inset-0 rounded-xl bg-white/[0.12] border border-white/[0.08] shadow-[0_2px_10px_rgba(0,0,0,0.3)]"
+                className="absolute inset-0 rounded-xl bg-white/[0.12] border border-white/[0.08]"
               />
             )}
-            <Icon size={16} className="relative z-10" />
+            <Icon size={16} className="relative z-10 shrink-0 hidden min-[22.5rem]:block" />
             <span className="relative z-10">{opt.label}</span>
 
             {opt.count > 0 && (
-              <span className="relative z-10 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-slate-300 tabular-nums">
+              <span className="relative z-10 px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-white/10 text-slate-300 tabular-nums">
                 {opt.count}
               </span>
             )}
 
             {opt.showDot && (
               <span
-                className="relative z-10 w-2 h-2 rounded-full bg-amber-400 ring-2 ring-[#0e1311] animate-pulse"
+                className="relative z-10 w-2 h-2 rounded-full bg-amber-400 ring-2 ring-[#0e1311]"
                 title="New feedback from reviewers"
               />
             )}

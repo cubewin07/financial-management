@@ -7,18 +7,7 @@ import {
   Bell,
   Calendar,
   ChevronRight,
-  Compass,
-  LayoutDashboard,
-  PieChart,
-  PiggyBank,
-  Repeat,
-  Settings,
-  TrendingUp,
-  Users,
-  ListFilter,
   AlertTriangle,
-  FileText,
-  HandCoins,
 } from 'lucide-react';
 import { getBillingAmount, getUpcomingBillingAlerts, formatNextBilling } from '../../utils/subscriptions';
 import { formatCurrency, formatMonthLabel } from '../../utils/finance';
@@ -26,12 +15,6 @@ import { formatCurrency, formatMonthLabel } from '../../utils/finance';
 /* ------------------------------------------------------------------ *
  *  Helpers
  * ------------------------------------------------------------------ */
-function greeting(hour) {
-  if (hour < 12) return 'Good morning';
-  if (hour < 18) return 'Good afternoon';
-  return 'Good evening';
-}
-
 // Parse "YYYY-MM-DD" as a LOCAL date (new Date('2026-10-25') would be UTC)
 function parseLocalDate(value) {
   if (!value) return null;
@@ -63,6 +46,20 @@ function dueTone(d) {
   if (d <= 3) return 'text-amber-300 bg-amber-400/10 border-amber-400/25';
   return 'text-teal-300 bg-teal-400/10 border-teal-400/25';
 }
+
+const PAGE_TITLES = {
+  '/': 'Dashboard',
+  '/subscriptions': 'Subscriptions',
+  '/transactions': 'Transactions',
+  '/breakdown': 'Spending breakdown',
+  '/report': 'Month report',
+  '/splits': 'Split expenses',
+  '/investments': 'Investments',
+  '/savings': 'Savings goals',
+  '/settings': 'Budget settings',
+  '/notifications': 'Notifications',
+  '/review-hub': 'Review hub',
+};
 
 /* ------------------------------------------------------------------ *
  *  Component
@@ -100,33 +97,18 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, bu
     `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
   );
 
-  const PAGES = {
-    '/': {
-      title: 'Dashboard',
-      icon: LayoutDashboard,
-      subtitle: `${greeting(now.getHours())}, here's your financial snapshot`,
-    },
-    '/subscriptions': { title: 'Subscriptions', icon: Repeat, subtitle: 'Recurring payments at a glance' },
-    '/transactions': { title: 'Transactions', icon: ListFilter, subtitle: 'Search and export your history' },
-    '/breakdown': { title: 'Spending Breakdown', icon: PieChart, subtitle: 'Where your money is going' },
-    '/report': { title: 'Month Report', icon: FileText, subtitle: 'Close out the month' },
-    '/splits': { title: 'Split Expenses', icon: HandCoins, subtitle: 'Shared costs and who owes what' },
-    '/investments': { title: 'Investments', icon: TrendingUp, subtitle: 'Track how your portfolio is growing' },
-    '/savings': { title: 'Savings Goals', icon: PiggyBank, subtitle: 'Progress toward what matters' },
-    '/settings': { title: 'Budget Settings', icon: Settings, subtitle: 'Budgets and preferences' },
-    '/notifications': { title: 'Notifications', icon: Bell, subtitle: 'Upcoming bills and alerts' },
-    '/review-hub': { title: 'Review Hub', icon: Users, subtitle: 'Give and get feedback on budgets' },
-  };
-  const page =
-    PAGES[location.pathname] ||
-    (location.pathname.startsWith('/review-hub/')
-      ? PAGES['/review-hub']
-      : {
-          title: 'Page Not Found',
-          icon: Compass,
-          subtitle: 'This route is off the map',
-        });
-  const PageIcon = page.icon;
+  const pageTitle =
+    PAGE_TITLES[location.pathname] ||
+    (location.pathname.startsWith('/review-hub/') ? PAGE_TITLES['/review-hub'] : 'Page not found');
+
+  // Names the browser tab and history entry, and tells screen readers which page opened.
+  useEffect(() => {
+    const siteTitle = document.title;
+    document.title = `${pageTitle} | Luminous`;
+    return () => {
+      document.title = siteTitle;
+    };
+  }, [pageTitle]);
 
   useLayoutEffect(() => {
     if (!isOpen || typeof window === 'undefined') return undefined;
@@ -182,8 +164,8 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, bu
   }, [location.pathname]);
 
   return (
-    <header className="h-16 flex items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 glass-card border-x-0 border-t-0 rounded-none z-30 relative">
-      {/* ---------- Left: menu + animated page title ---------- */}
+    <header className="h-16 sideways:h-12 flex items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 bg-[var(--background)] border-b border-[var(--rule)] z-30 relative">
+      {/* ---------- Left: menu, page name (phones), month progress ---------- */}
       <div className="flex items-center gap-3 min-w-0">
         <button
           type="button"
@@ -194,52 +176,28 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, bu
           <Menu size={22} />
         </button>
 
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={location.pathname}
-            initial={reduce ? false : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -10 }}
-            transition={{ duration: 0.18 }}
-            className="flex items-center gap-3 min-w-0"
-          >
-            <span className="hidden sm:flex w-9 h-9 shrink-0 rounded-xl items-center justify-center bg-gradient-to-tr from-[color-mix(in_srgb,var(--primary)_25%,transparent)] to-[color-mix(in_srgb,var(--tertiary)_10%,transparent)] border border-[color-mix(in_srgb,var(--primary)_30%,transparent)] text-[var(--primary)]">
-              <PageIcon size={18} />
-            </span>
-            <div className="min-w-0">
-              <h1 className="text-headline-md max-[359px]:!text-xl text-[var(--on-surface)] font-extrabold tracking-tight leading-tight truncate">
-                {page.title}
-              </h1>
-              <p className="hidden sm:block text-label-sm text-[var(--on-surface-variant)] truncate leading-tight">
-                {page.subtitle}
-              </p>
-            </div>
-          </motion.div>
-        </AnimatePresence>
-      </div>
+        {/* Phones scroll the page headline away, so the bar names the page there. Wider screens have the sidebar. */}
+        <h1 className="sm:sr-only text-lg max-[22.4375rem]:text-base font-bold tracking-tight text-[var(--on-surface)] truncate">
+          {pageTitle}
+        </h1>
 
-      {/* ---------- Right: month progress, next bill, bell ---------- */}
-      <div className="flex items-center gap-2.5 sm:gap-3 relative shrink-0" ref={dropdownRef}>
-        {/* Month progress pill */}
-        <div
-          className="hidden sm:flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-white/[0.03] border border-white/10 text-xs text-slate-300"
-          title={`${monthPct}% of ${currentMonthName} has passed`}
-        >
-          <span className="w-2 h-2 rounded-full bg-teal-400" />
-          <span className="font-semibold">{currentMonthName}</span>
-          <span className="hidden md:block lg:hidden xl:block w-14 h-1 rounded-full bg-white/10 overflow-hidden">
-            <motion.span
-              className="block h-full rounded-full bg-gradient-to-r from-teal-400 to-[var(--primary)]"
-              initial={{ width: 0 }}
-              animate={{ width: `${monthPct}%` }}
-              transition={{ duration: 1, ease: 'easeOut' }}
-            />
+        <div className="hidden sm:flex items-center gap-3 text-sm text-[var(--on-surface-variant)]">
+          <span className="font-semibold text-[var(--on-surface)]">{currentMonthName}</span>
+          <span
+            className="w-20 h-1 rounded-full bg-white/10 overflow-hidden"
+            role="img"
+            aria-label={`${monthPct}% of the month has passed`}
+          >
+            <span className="block h-full rounded-full bg-[var(--on-surface-variant)]" style={{ width: `${monthPct}%` }} />
           </span>
-          <span className="text-[10px] text-slate-400 font-medium tabular-nums">
-            Day {day}/{daysInMonth}
+          <span className="tabular-nums">
+            Day {day} of {daysInMonth}
           </span>
         </div>
+      </div>
 
+      {/* ---------- Right: next bill, bell ---------- */}
+      <div className="flex items-center gap-2.5 sm:gap-3 relative shrink-0" ref={dropdownRef}>
         {/* Next bill chip */}
         {nextBill && (
           <Link
@@ -275,8 +233,8 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, bu
             </motion.span>
 
             {hasAlerts && (
-              <span className="absolute -top-0.5 -right-0.5 flex">
-                <span className="relative min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--secondary-container)] text-slate-900 text-[10px] font-bold flex items-center justify-center">
+              <span className="absolute top-0.5 right-0.5 flex">
+                <span className="relative min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--primary)] text-[var(--on-primary)] text-[11px] font-bold flex items-center justify-center">
                   {notificationCount > 9 ? '9+' : notificationCount}
                 </span>
               </span>
@@ -301,8 +259,9 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, bu
                       transformOrigin: 'top right',
                       top: `${panelPos.top}px`,
                       right: `${panelPos.right}px`,
+                      maxHeight: `calc(100dvh - ${panelPos.top + 12}px)`,
                     }}
-                    className="fixed w-[min(calc(100vw-2rem),24rem)] glass-card p-4 rounded-2xl shadow-2xl border border-[var(--outline-variant)] bg-[var(--surface-container-high)] z-[120] overscroll-contain"
+                    className="fixed w-[min(calc(100vw-2rem),24rem)] flex flex-col glass-card p-4 rounded-2xl shadow-2xl border border-[var(--outline-variant)] bg-[var(--surface-container-high)] z-[120] overscroll-contain"
                   >
                     <div className="flex items-center justify-between mb-3 pb-2 border-b border-[var(--outline-variant)]">
                       <div>
@@ -320,13 +279,13 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, bu
                       </div>
                       {hasAlerts && (
                         <span className="text-label-sm px-2 py-0.5 rounded-full bg-[color-mix(in_srgb,var(--info)_20%,transparent)] text-[var(--info)] font-bold">
-                          {notificationCount} new
+                          {notificationCount}
                         </span>
                       )}
                     </div>
 
                     {hasAlerts ? (
-                      <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                      <div className="space-y-2 min-h-0 max-h-64 overflow-y-auto pr-1">
                         {budgetAlerts.slice(0, 2).map((alert) => (
                           <Link
                             key={alert.id}
@@ -356,7 +315,7 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, bu
                               className="p-2.5 rounded-xl bg-[var(--surface-container-low)] border border-white/5 hover:border-white/15 transition-colors flex items-center justify-between gap-3"
                             >
                               <div className="min-w-0">
-                                <p className="text-label-md font-semibold text-[var(--on-surface)] truncate">{sub.label}</p>
+                                <p className="text-label-md font-semibold text-[var(--on-surface)] break-words">{sub.label}</p>
                                 <p className="text-label-sm text-[var(--secondary)] flex items-center gap-1">
                                   <Calendar size={10} /> {formatNextBilling(sub.nextBilling)}
                                 </p>
@@ -367,7 +326,7 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, bu
                                     <span className="text-label-md font-bold text-amber-300">
                                       {formatCurrency(sub.amount, sub.currency || currency)}
                                     </span>
-                                    <span className="text-[10px] font-medium text-amber-300/80">
+                                    <span className="text-[11px] font-medium text-amber-300/80">
                                       FX pending
                                     </span>
                                   </>
@@ -377,7 +336,7 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, bu
                                   </span>
                                 )}
                                 {d !== null && (
-                                  <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full border ${dueTone(d)}`}>
+                                  <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded-full border ${dueTone(d)}`}>
                                     {dueLabel(d)}
                                   </span>
                                 )}
@@ -388,11 +347,11 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, bu
                       </div>
                     ) : (
                       <p className="text-body-md text-[var(--on-surface-variant)] text-center py-6">
-                        No pending notifications
+                        Nothing due and no budget alerts.
                       </p>
                     )}
 
-                    <div className="mt-3 pt-2 border-t border-[var(--outline-variant)] text-center">
+                    <div className="shrink-0 mt-3 pt-2 border-t border-[var(--outline-variant)] text-center">
                       <Link
                         to="/notifications"
                         onClick={() => setIsOpen(false)}
@@ -407,18 +366,6 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, bu
               document.body
             )}
         </div>
-      </div>
-
-      {/* ---------- Month progress line along the bottom edge ---------- */}
-      <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-white/[0.04] pointer-events-none" aria-hidden="true">
-        <motion.div
-          className="relative h-full bg-[var(--primary)]"
-          initial={{ width: 0 }}
-          animate={{ width: `${monthPct}%` }}
-          transition={{ duration: 1.2, ease: 'easeOut' }}
-        >
-          <span className="absolute right-0 top-1/2 -translate-y-1/2 w-10 h-[4px] rounded-full bg-white/70 blur-[3px]" />
-        </motion.div>
       </div>
     </header>
   );

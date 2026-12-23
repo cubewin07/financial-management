@@ -1,5 +1,4 @@
 import { CARD, STATUS } from './styles';
-import StatusChip from './StatusChip';
 import { formatCurrency } from '../../utils/finance';
 
 export default function PaceHeroCard({
@@ -8,7 +7,7 @@ export default function PaceHeroCard({
   pace = {},
   status = 'on-track',
   currency = 'NZD',
-  periodLine = null,
+  children = null,
 }) {
   const budget = Number(pace?.monthlyBudget ?? pace?.budget ?? 0);
   const remaining = Number(pace?.remaining ?? 0);
@@ -22,142 +21,75 @@ export default function PaceHeroCard({
   const elapsedPct = pace?.monthElapsedPercent ?? 0;
 
   const statusMeta = STATUS[status] || STATUS.none;
+  const hasBudget = status !== 'none';
+  const money = (value) => formatCurrency(value, currency);
 
-  // Build verdict headline
-  let verdictPrefix = '';
-  let verdictSuffix = '';
-  let subtext = null;
-
+  let verdict = 'No monthly budget set';
   if (status === 'on-track') {
-    verdictPrefix = 'On track';
-    if ((Number(pace?.currentDay) > 0 && Number(pace?.currentDay) < 7) || projectedEnd > budget) {
-      verdictSuffix = ` — ${formatCurrency(Math.max(0, remaining), currency)} left this month`;
-    } else {
-      const under = Math.max(0, budget - projectedEnd);
-      verdictSuffix = ` — ${formatCurrency(under, currency)} under target`;
-    }
-  } else if (status === 'watch') {
-    const over = Math.max(0, projectedEnd - budget);
-    verdictPrefix = 'Watch';
-    verdictSuffix = ` — projected ${formatCurrency(over, currency)} over target`;
+    const isEarly = Number(pace?.currentDay) > 0 && Number(pace?.currentDay) < 7;
+    verdict = isEarly || projectedEnd > budget
+      ? `${money(Math.max(0, remaining))} left this month`
+      : `Heading for ${money(Math.max(0, budget - projectedEnd))} under budget`;
+  } else if (status === 'watch' || (status === 'over' && remaining >= 0)) {
+    verdict = `Heading for ${money(Math.max(0, projectedEnd - budget))} over budget`;
   } else if (status === 'over') {
-    if (remaining < 0) {
-      verdictPrefix = 'Over budget';
-      verdictSuffix = ` — ${formatCurrency(Math.abs(remaining), currency)} past the limit`;
-    } else {
-      const over = Math.max(0, projectedEnd - budget);
-      verdictPrefix = 'Over pace';
-      verdictSuffix = ` — projected ${formatCurrency(over, currency)} over target`;
-    }
-  } else {
-    verdictPrefix = 'No monthly budget set';
-    verdictSuffix = '';
-    subtext = 'Showing spending only.';
+    verdict = `${money(Math.abs(remaining))} over budget`;
   }
 
   const safeSpentPct = Math.min(100, Math.max(0, spentPct ?? 0));
   const safeElapsedPct = Math.min(100, Math.max(0, elapsedPct));
 
+  const figures = [
+    { label: 'Spent', value: money(spent), note: hasBudget ? `of ${money(budget)}` : null },
+    ...(hasBudget ? [{ label: 'Left', value: money(remaining), tone: remaining < 0 ? 'text-rose-300' : '' }] : []),
+    { label: 'Spent a day', value: money(pace?.dailyAvg ?? 0), note: 'on average' },
+    ...(hasBudget ? [{ label: 'Can spend a day', value: money(pace?.safeDailyAllowance ?? 0), note: 'to stay in budget' }] : []),
+  ];
+
   return (
-    <section className={`${CARD} p-5 sm:p-6 space-y-4`} aria-label="Monthly Pace Summary">
-      {/* Header Label + Status Chip */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="text-[11px] font-bold tracking-widest uppercase text-slate-400 truncate">
-          {name ? `${name.toUpperCase()} · ` : ''}
-          {monthLabel.toUpperCase()}
+    <section className={`${CARD} p-4 sm:p-7 pb-1 sm:pb-3`} aria-label={`${name ? `${name}'s ` : ''}${monthLabel} so far`}>
+      <div className={children ? 'grid gap-6 lg:gap-8 lg:grid-cols-[4fr_7fr] lg:items-center' : ''}>
+        <div>
+          <p className="stat-label">{monthLabel} so far</p>
+          <h2 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-[var(--on-surface)] text-balance">{verdict}</h2>
+
+          {hasBudget && (
+            <>
+              <div
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={safeSpentPct}
+                aria-label={`${Math.round(spentPct ?? 0)}% of budget spent, ${safeElapsedPct}% of the month elapsed`}
+                className="relative mt-5 h-2.5 rounded-full bg-white/10"
+              >
+                <div className={`h-full rounded-full ${statusMeta.bar}`} style={{ width: `${safeSpentPct}%` }} />
+                <div
+                  aria-hidden="true"
+                  className="absolute -top-1 -bottom-1 w-0.5 rounded-full bg-[var(--on-surface)] ring-2 ring-[var(--surface-container)] pointer-events-none"
+                  style={{ left: `clamp(0px, calc(${safeElapsedPct}% - 1px), calc(100% - 2px))` }}
+                />
+              </div>
+              <p className="mt-2.5 text-xs text-[var(--on-surface-variant)]">
+                {Math.round(spentPct ?? 0)}% spent, {Math.round(safeElapsedPct)}% of the month gone (the white line)
+              </p>
+            </>
+          )}
         </div>
-        <StatusChip status={status} />
+        {children}
       </div>
 
-      {/* Verdict text */}
-      <div>
-        <h2 className="text-lg sm:text-xl font-bold tracking-tight text-white">
-          <span className={statusMeta.text}>{verdictPrefix}</span>
-          <span>{verdictSuffix}</span>
-        </h2>
-        {subtext && <p className="text-xs text-slate-400 mt-1">{subtext}</p>}
-      </div>
-
-      {/* Progress bar with month-elapsed tick */}
-      {status !== 'none' && (
-        <div className="py-1">
-          <div
-            role="progressbar"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={safeSpentPct}
-            aria-label={`${Math.round(spentPct ?? 0)}% of budget spent, ${safeElapsedPct}% of the month elapsed`}
-            className="relative w-full h-2 rounded-full bg-white/[0.08] overflow-hidden"
-          >
-            {/* Filled budget bar */}
-            <div
-              className={`h-full rounded-full transition-all duration-300 ${statusMeta.bar}`}
-              style={{ width: `${safeSpentPct}%` }}
-            />
-            {/* Month-elapsed tick mark */}
-            <div
-              aria-hidden="true"
-              className="absolute top-0 bottom-0 w-0.5 bg-white/70 pointer-events-none"
-              style={{ left: `clamp(0px, calc(${safeElapsedPct}% - 1px), calc(100% - 2px))` }}
-              title={`Day ${pace?.currentDay || ''} (${safeElapsedPct}% of month)`}
-            />
+      <div className={`ledger-row mt-5 sm:mt-6 grid grid-cols-1 ${hasBudget ? 'sm:grid-cols-4' : 'sm:grid-cols-2'}`}>
+        {figures.map((figure) => (
+          <div key={figure.label} className="min-w-0 py-3 sm:py-4 sm:px-5 sm:first:pl-0 sm:last:pr-0 flex sm:block items-baseline justify-between gap-x-3">
+            <p className="stat-label">{figure.label}</p>
+            <div className="text-right sm:text-left">
+              <p className={`whitespace-nowrap text-base md:text-lg xl:text-xl font-bold tabular-nums sm:mt-0.5 ${figure.tone || 'text-[var(--on-surface)]'}`}>{figure.value}</p>
+              {figure.note && <p className="text-xs text-[var(--outline)]">{figure.note}</p>}
+            </div>
           </div>
-        </div>
-      )}
-
-      {/* Stats row: 2x2 grid on mobile, 4 columns on desktop */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
-        <div className="space-y-0.5">
-          <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
-            Spent
-          </span>
-          <span className="block text-lg sm:text-xl font-black tabular-nums text-slate-100">
-            {formatCurrency(spent, currency)}
-          </span>
-        </div>
-
-        <div className="space-y-0.5">
-          <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
-            Left
-          </span>
-          <span
-            className={`block text-lg sm:text-xl font-black tabular-nums ${
-              status === 'none'
-                ? 'text-slate-400'
-                : remaining < 0
-                  ? 'text-rose-400'
-                  : 'text-slate-100'
-            }`}
-          >
-            {status === 'none' ? '—' : formatCurrency(remaining, currency)}
-          </span>
-        </div>
-
-        <div className="space-y-0.5">
-          <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
-            Per day
-          </span>
-          <span className="block text-lg sm:text-xl font-black tabular-nums text-slate-100">
-            {formatCurrency(pace?.dailyAvg ?? 0, currency)}
-          </span>
-        </div>
-
-        <div className="space-y-0.5">
-          <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
-            Safe / day
-          </span>
-          <span className="block text-lg sm:text-xl font-black tabular-nums text-slate-100">
-            {status === 'none' ? '—' : formatCurrency(pace?.safeDailyAllowance ?? 0, currency)}
-          </span>
-        </div>
+        ))}
       </div>
-
-      {/* Optional period line */}
-      {periodLine && (
-        <div className="pt-3 border-t border-white/[0.04] text-xs text-slate-400">
-          {periodLine}
-        </div>
-      )}
     </section>
   );
 }

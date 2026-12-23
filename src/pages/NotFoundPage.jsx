@@ -8,26 +8,27 @@ import {
   useSpring,
   useTransform,
 } from 'framer-motion';
-import { ArrowLeft, Home, Radar } from 'lucide-react';
+import { ArrowLeft, Home } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 /* ------------------------------------------------------------------ *
  *  CONFIG
  *  Real application routes for fuzzy-match signal suggestions.
  * ------------------------------------------------------------------ */
-const KNOWN_ROUTES = [
-  '/',
-  '/subscriptions',
-  '/breakdown',
-  '/savings',
-  '/settings',
-  '/investments',
-  '/notifications',
-  '/review-hub',
-];
+const ROUTE_NAMES = {
+  '/transactions': 'Transactions',
+  '/breakdown': 'Spending breakdown',
+  '/report': 'Month report',
+  '/subscriptions': 'Subscriptions',
+  '/savings': 'Savings goals',
+  '/investments': 'Investments',
+  '/settings': 'Budget settings',
+  '/splits': 'Split expenses',
+  '/review-hub': 'Review hub',
+  '/notifications': 'Notifications',
+};
 
 const CLICKS_TO_WARP = 5;
-const GLYPHS = '!<>-_\\/[]{}=+*^?#01';
 
 /* ------------------------------------------------------------------ *
  *  Helpers
@@ -51,40 +52,6 @@ function similarity(a, b) {
     }
   }
   return 1 - dp[m][n] / Math.max(m, n);
-}
-
-/** Decodes `text` from random glyphs. Bump `trigger` to replay. */
-function useScramble(text, { duration = 900, trigger = 0 } = {}) {
-  const reduce = useReducedMotion();
-  const [out, setOut] = useState(text);
-
-  useEffect(() => {
-    if (reduce) {
-      setOut(text);
-      return undefined;
-    }
-    let raf;
-    const start = performance.now();
-    const tick = (now) => {
-      const p = Math.min((now - start) / duration, 1);
-      const revealed = Math.floor(p * text.length);
-      setOut(
-        text
-          .split('')
-          .map((ch, i) =>
-            ch === '/' || ch === ' ' || i < revealed
-              ? ch
-              : GLYPHS[Math.floor(Math.random() * GLYPHS.length)]
-          )
-          .join('')
-      );
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [text, duration, trigger, reduce]);
-
-  return out;
 }
 
 /* ------------------------------------------------------------------ *
@@ -353,9 +320,9 @@ function GlitchDigit({ children, delay = 0, reduce }) {
       initial={reduce ? false : { opacity: 0, y: 40, scale: 0.6, rotateX: -60 }}
       animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
       transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 160, damping: 14, delay }}
-      className="relative inline-block text-7xl sm:text-8xl font-black font-mono leading-none"
+      className="relative inline-block text-7xl sm:text-8xl font-bold leading-none"
     >
-      <span className="bg-gradient-to-b from-[var(--primary)] to-purple-400 bg-clip-text text-transparent">
+      <span className="text-[var(--primary)]">
         {children}
       </span>
       {!reduce && (
@@ -401,7 +368,6 @@ export default function NotFoundPage() {
   const [found, setFound] = useState(false);
   const [clicks, setClicks] = useState(0);
   const [warping, setWarping] = useState(false);
-  const [scrambleKey, setScrambleKey] = useState(0);
   const [showHint, setShowHint] = useState(false);
 
   const controls = useAnimationControls();
@@ -419,11 +385,10 @@ export default function NotFoundPage() {
   const rotateX = useTransform(smy, [-0.5, 0.5], [6, -6]);
 
   const path = location.pathname || '/';
-  const scrambledPath = useScramble(path, { trigger: scrambleKey });
 
   const suggestions = useMemo(
     () =>
-      KNOWN_ROUTES.filter((r) => r !== '/')
+      Object.keys(ROUTE_NAMES)
         .map((route) => ({ route, score: similarity(path, route) }))
         .filter((s) => s.score > 0.35)
         .sort((a, b) => b.score - a.score)
@@ -501,19 +466,6 @@ export default function NotFoundPage() {
     }
   };
 
-  const lines = [
-    { text: 'scanning route table…', tone: 'dim', delay: 0.9 },
-    { text: `0 matches for ${path}`, tone: 'warn', delay: 1.7 },
-    suggestions[0]
-      ? { text: `nearest signal: ${suggestions[0].route}`, tone: 'ok', delay: 2.5 }
-      : { text: 'no known signal nearby', tone: 'dim', delay: 2.5 },
-  ];
-  const toneClass = {
-    dim: 'text-slate-400',
-    warn: 'text-[var(--secondary)]',
-    ok: 'text-[var(--secondary)]',
-  };
-
   const handleGoBack = () => {
     const hasHistory = typeof window !== 'undefined' && (window.history.state?.idx ?? 0) > 0;
     if (hasHistory) {
@@ -568,22 +520,13 @@ export default function NotFoundPage() {
           <GlitchDigit delay={0.3} reduce={reduce}>4</GlitchDigit>
         </div>
 
-        <motion.span
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5 }}
-          className="text-xs uppercase font-mono tracking-widest px-3 py-1 rounded-full bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-[var(--primary)] border border-[color-mix(in_srgb,var(--primary)_20%,transparent)] font-bold mb-3"
-        >
-          {found ? 'Signal found' : 'Signal lost'}
-        </motion.span>
-
         <motion.h2
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.6 }}
-          className="text-headline-md font-bold text-[var(--on-surface)] mb-2"
+          className="page-title mb-2"
         >
-          Page Not Found
+          Page not found
         </motion.h2>
 
         <motion.p
@@ -592,66 +535,15 @@ export default function NotFoundPage() {
           transition={{ delay: 0.7 }}
           className="text-body-md text-[var(--on-surface-variant)] mb-4 max-w-xs"
         >
-          This route drifted out of orbit. The compass is as confused as you are.
+          Nothing lives at this address. The link may be old or mistyped.
         </motion.p>
-
-        {/* click to re-scramble the broken path */}
-        <motion.button
-          type="button"
-          onClick={() => setScrambleKey((k) => k + 1)}
-          title="Click to re-decode"
-          aria-label={`Re-scramble broken route ${path}`}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.8 }}
-          className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-lg bg-black/30 border border-white/10 text-xs font-mono text-slate-300 mb-4 max-w-full truncate cursor-pointer hover:border-[color-mix(in_srgb,var(--primary)_40%,transparent)] transition-colors"
-        >
-          {scrambledPath}
-        </motion.button>
-
-        {/* terminal readout */}
-        <div className="w-full text-left rounded-xl bg-black/30 border border-white/10 px-4 py-3 mb-5 font-mono text-xs">
-          <ul className="space-y-1">
-            {lines.map((l, i) => (
-              <motion.li
-                key={i}
-                initial={reduce ? false : { opacity: 0, x: -8 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={reduce ? { duration: 0 } : { delay: l.delay, duration: 0.3 }}
-                className={`flex items-center gap-2 ${toneClass[l.tone]}`}
-              >
-                {i === 0 ? (
-                  <motion.span
-                    animate={reduce ? undefined : { rotate: 360 }}
-                    transition={reduce ? undefined : { duration: 1.6, repeat: Infinity, ease: 'linear' }}
-                    className="inline-flex"
-                  >
-                    <Radar size={12} />
-                  </motion.span>
-                ) : (
-                  <span aria-hidden="true">&gt;</span>
-                )}
-                <span className="truncate">{l.text}</span>
-              </motion.li>
-            ))}
-            <motion.li
-              initial={reduce ? false : { opacity: 0 }}
-              animate={reduce ? { opacity: 1 } : { opacity: [0, 1, 0] }}
-              transition={reduce ? { duration: 0 } : { delay: 3, duration: 1, repeat: Infinity }}
-              className="text-[var(--primary)]"
-              aria-hidden="true"
-            >
-              &gt; _
-            </motion.li>
-          </ul>
-        </div>
 
         {/* did you mean */}
         {suggestions.length > 0 && (
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 2.7 }}
+            transition={{ delay: 0.8 }}
             className="flex flex-wrap items-center justify-center gap-2 mb-5"
           >
             <span className="text-xs text-[var(--on-surface-variant)]">Did you mean</span>
@@ -659,9 +551,9 @@ export default function NotFoundPage() {
               <Link
                 key={s.route}
                 to={s.route}
-                className="min-h-[44px] sm:min-h-[36px] inline-flex items-center text-xs font-mono px-3 py-1.5 rounded-full border border-[color-mix(in_srgb,var(--secondary)_40%,transparent)] text-[var(--secondary)] bg-[color-mix(in_srgb,var(--secondary)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--secondary)_20%,transparent)] transition-colors"
+                className="min-h-[44px] sm:min-h-[36px] inline-flex items-center text-sm font-medium px-3 py-1.5 rounded-full border border-[color-mix(in_srgb,var(--secondary)_40%,transparent)] text-[var(--secondary)] bg-[color-mix(in_srgb,var(--secondary)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--secondary)_20%,transparent)] transition-colors"
               >
-                {s.route} · {Math.round(s.score * 100)}%
+                {ROUTE_NAMES[s.route]}
               </Link>
             ))}
           </motion.div>
@@ -675,7 +567,7 @@ export default function NotFoundPage() {
             onPointerLeave={() => setFound(false)}
             onFocus={lockOnHome}
             onBlur={() => setFound(false)}
-            className="flex-1 min-h-[44px] py-3 px-4 rounded-xl bg-gradient-to-r from-[var(--primary)] to-purple-400 text-[var(--on-primary)] text-label-md font-semibold flex items-center justify-center gap-2 hover:opacity-95 transition-opacity"
+            className="btn-primary flex-1 min-h-[44px] px-4 rounded-xl text-sm"
           >
             <Home size={18} />
             <span>Dashboard</span>
@@ -683,10 +575,10 @@ export default function NotFoundPage() {
           <button
             type="button"
             onClick={handleGoBack}
-            className="min-h-[44px] py-3 px-4 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-[var(--on-surface)] text-label-md font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            className="btn-secondary min-h-[44px] px-4 rounded-xl text-sm"
           >
             <ArrowLeft size={18} />
-            <span>Go Back</span>
+            <span>Go back</span>
           </button>
         </div>
 
@@ -698,9 +590,9 @@ export default function NotFoundPage() {
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 0.7, y: 0 }}
                 exit={{ opacity: 0 }}
-                className="text-[11px] font-mono text-[var(--on-surface-variant)]"
+                className="text-xs text-[var(--on-surface-variant)]"
               >
-                psst… the compass is clickable.
+                You can spin the compass.
               </motion.p>
             )}
           </AnimatePresence>

@@ -122,12 +122,12 @@ export default function SubscriptionDetailModal({
     try {
       const result = await onToggle?.(id);
       if (result === false || result?.error) {
-        setError(result?.error?.message || 'Unable to update subscription status.');
+        setError(result?.error?.message || 'This subscription wasn’t updated. Try again.');
         return;
       }
       onClose();
     } catch (err) {
-      setError(err?.message || 'Unable to update subscription status.');
+      setError(err?.message || 'This subscription wasn’t updated. Try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -136,10 +136,10 @@ export default function SubscriptionDetailModal({
   const handleRemove = async () => {
     if (!onRemove || isSubmitting) return;
     const isConfirmed = await confirm({
-      title: 'Remove Subscription',
-      message: `Are you sure you want to remove "${label}" (${formatCurrency(amount, currency || defaultCurrency || 'NZD')} / ${frequency})?`,
+      title: 'Remove this subscription?',
+      message: `${label}, ${formatCurrency(amount, currency || defaultCurrency || 'NZD')} ${frequency}`,
       description: 'It will stop being tracked. Charges from the last 90 days stay in your spending history.',
-      confirmText: 'Remove Subscription',
+      confirmText: 'Remove',
       cancelText: 'Cancel',
       variant: 'danger',
     });
@@ -151,12 +151,12 @@ export default function SubscriptionDetailModal({
     try {
       const result = await onRemove(id);
       if (result === false || result?.error) {
-        setError(result?.error?.message || 'Unable to remove subscription.');
+        setError(result?.error?.message || 'This subscription wasn’t removed. Try again.');
         return;
       }
       onClose();
     } catch (err) {
-      setError(err?.message || 'Unable to remove subscription.');
+      setError(err?.message || 'This subscription wasn’t removed. Try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -176,10 +176,10 @@ export default function SubscriptionDetailModal({
         skipped_dates: skipPayload.skipped_dates,
       });
       if (result === false || result?.error) {
-        setError(result?.error?.message || 'Unable to skip the next billing cycle.');
+        setError(result?.error?.message || 'The charge wasn’t skipped. Try again.');
       }
     } catch (err) {
-      setError(err?.message || 'Unable to skip the next billing cycle.');
+      setError(err?.message || 'The charge wasn’t skipped. Try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -191,19 +191,19 @@ export default function SubscriptionDetailModal({
 
     const trimmedLabel = editLabel.trim();
     if (!trimmedLabel) {
-      setError('Please enter a service name.');
+      setError('Enter a name.');
       return;
     }
 
     const parsedAmount = Number(editAmount);
     const roundedAmount = Math.round(parsedAmount * 100) / 100;
     if (!Number.isFinite(parsedAmount) || roundedAmount <= 0) {
-      setError('Please enter an amount greater than 0.');
+      setError('Enter an amount above zero.');
       return;
     }
 
     if (!editStartDate) {
-      setError('Please select a billing start date.');
+      setError('Pick the date of the first charge.');
       return;
     }
 
@@ -249,13 +249,13 @@ export default function SubscriptionDetailModal({
     try {
       const result = await onUpdate?.(id, updates);
       if (result === false || result?.error) {
-        setError(result?.error?.message || 'Unable to save subscription changes.');
+        setError(result?.error?.message || 'Your changes weren’t saved. Try again.');
         return;
       }
       setIsEditing(false);
       onClose();
     } catch (err) {
-      setError(err?.message || 'Unable to save subscription changes.');
+      setError(err?.message || 'Your changes weren’t saved. Try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -300,8 +300,8 @@ export default function SubscriptionDetailModal({
               )}
               <div className="min-w-0">
                 <h2 id="subscription-detail-title" className="text-lg sm:text-xl font-bold text-slate-100 truncate">{label}</h2>
-                <p className="text-xs text-slate-400 capitalize mt-0.5 truncate">
-                  {plan_tier ? `${plan_tier} (${frequency})` : `${frequency} Plan`}
+                <p className="text-sm text-slate-400 mt-0.5 truncate">
+                  {plan_tier ? `${plan_tier}, charged ${frequency}` : `Charged ${frequency}`}
                 </p>
               </div>
             </div>
@@ -311,9 +311,9 @@ export default function SubscriptionDetailModal({
                 type="button"
                 onClick={handleToggleEdit}
                 disabled={isSubmitting}
-                className="min-h-[44px] text-xs px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-purple-300 font-semibold transition-colors border border-purple-400/20 cursor-pointer disabled:opacity-50"
+                className="btn-secondary min-h-[44px] text-xs px-3.5 rounded-xl"
               >
-                {isEditing ? 'Cancel Edit' : 'Edit Plan'}
+                {isEditing ? 'Stop editing' : 'Edit'}
               </button>
               <button
                 type="button"
@@ -330,7 +330,7 @@ export default function SubscriptionDetailModal({
           {isEditing ? (
             <form onSubmit={handleSaveUpdate} noValidate className="flex flex-col gap-4">
               <CustomInput
-                label="Service Name"
+                label="Name"
                 value={editLabel}
                 onChange={(e) => {
                   setEditLabel(e.target.value);
@@ -364,14 +364,14 @@ export default function SubscriptionDetailModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <CustomInput
-                  label="Domain"
-                  placeholder="domain.com"
+                  label="Website (for the logo)"
+                  placeholder="netflix.com"
                   value={editDomain}
                   onChange={(e) => setEditDomain(e.target.value)}
                 />
                 <CustomInput
-                  label="Plan Tier"
-                  placeholder="Tier"
+                  label="Plan"
+                  placeholder="Premium"
                   value={editPlanTier}
                   onChange={(e) => setEditPlanTier(e.target.value)}
                 />
@@ -379,13 +379,13 @@ export default function SubscriptionDetailModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <CustomSelect
-                  label="Frequency"
+                  label="Charged"
                   options={frequencyOptions}
                   value={editFrequency}
                   onChange={setEditFrequency}
                 />
                 <CustomDatePicker
-                  label="Start / Billing Anchor"
+                  label="First charge"
                   value={editStartDate}
                   onChange={(val) => {
                     setEditStartDate(val);
@@ -395,9 +395,9 @@ export default function SubscriptionDetailModal({
                 />
               </div>
 
-              <div className="flex flex-col gap-3 p-4 bg-slate-800/40 rounded-2xl border border-white/10">
+              <div className="flex flex-col gap-3 p-4 bg-white/[0.04] rounded-2xl">
                 <CustomCheckbox
-                  label="Remind me before billing"
+                  label="Remind me before it is charged"
                   checked={editRemindEnabled}
                   onChange={(checked) => {
                     setEditRemindEnabled(checked);
@@ -412,7 +412,7 @@ export default function SubscriptionDetailModal({
                     <div className="w-20">
                       <CustomNumberInput
                         prefix=""
-                        aria-label="Reminder days prior"
+                        aria-label="Days before the charge"
                         value={editRemindDays}
                         onChange={(e) => {
                           setEditRemindDays(e.target.value);
@@ -426,7 +426,7 @@ export default function SubscriptionDetailModal({
                     </div>
                     <span>days before</span>
                   </div>
-                  <p className="pl-1 sm:pl-7 -mt-1 text-[11px] text-slate-400">0 sends it on the billing day.</p>
+                  <p className="pl-1 sm:pl-7 -mt-1 text-[11px] text-slate-400">Use 0 to be reminded on the day.</p>
                   </>
                 )}
               </div>
@@ -454,56 +454,56 @@ export default function SubscriptionDetailModal({
                   disabled={isSubmitting}
                   className="btn-primary flex-1 min-h-[44px] py-3 rounded-xl text-sm"
                 >
-                  {isSubmitting ? 'Saving...' : 'Save Changes'}
+                  {isSubmitting ? 'Saving…' : 'Save changes'}
                 </button>
               </div>
             </form>
           ) : (
             <>
-              <div className="grid grid-cols-2 gap-4 bg-slate-800/40 rounded-2xl p-4 border border-white/10">
+              <div className="grid grid-cols-2 gap-x-4 gap-y-5">
                 <div className="min-w-0">
-                  <p className="text-xs text-slate-400 mb-1">Billing Amount</p>
+                  <p className="stat-label mb-0.5">Each charge</p>
                   <p className="text-lg sm:text-xl font-semibold text-slate-100 tabular-nums">{formatCurrency(amount, currency || resolvedCurrency)}</p>
                   {billedInOtherCurrency && (
-                    <p className="text-xs text-slate-400 mt-0.5">≈ {formatCurrency(billingAmount, resolvedCurrency)}</p>
+                    <p className="text-xs text-slate-400 mt-0.5">About {formatCurrency(billingAmount, resolvedCurrency)}</p>
                   )}
                   {subscription.conversion_missing && (
-                    <p className="text-[11px] text-amber-300 mt-0.5">FX rate unavailable</p>
+                    <p className="text-[11px] text-amber-300 mt-0.5">No exchange rate yet</p>
                   )}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs text-slate-400 mb-1">Next Billing</p>
-                  <p className="text-lg sm:text-xl font-semibold text-purple-300">{active ? formatNextBilling(nextBillingDate) : 'Inactive'}</p>
+                  <p className="stat-label mb-0.5">Next charge</p>
+                  <p className="text-lg sm:text-xl font-semibold text-slate-100">{active ? formatNextBilling(nextBillingDate) : 'Paused'}</p>
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs text-slate-400 mb-1">Annual Total</p>
+                  <p className="stat-label mb-0.5">A year</p>
                   <p className="text-base sm:text-lg font-medium text-slate-200 tabular-nums">
                     {formatCurrency(annualTotal, subscription.conversion_missing ? (currency || resolvedCurrency) : resolvedCurrency)}
                   </p>
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs text-slate-400 mb-1">Budget Impact</p>
-                  <p className="text-base sm:text-lg font-medium text-amber-300 tabular-nums">
-                    {budgetShare !== null ? `${budgetShare.toFixed(1)}%` : '—'}
+                  <p className="stat-label mb-0.5">Share of your budget</p>
+                  <p className="text-base sm:text-lg font-medium text-slate-200 tabular-nums">
+                    {budgetShare !== null ? `${budgetShare.toFixed(1)}%` : 'Not known'}
                   </p>
                   {subscription.conversion_missing ? (
-                    <p className="text-[11px] text-slate-400 mt-0.5">Needs FX rate</p>
+                    <p className="text-[11px] text-slate-400 mt-0.5">Needs an exchange rate</p>
                   ) : !hasBudget && (
                     <p className="text-[11px] text-slate-400 mt-0.5">No budget set</p>
                   )}
                 </div>
                 {brandDomain && (
                   <div className="min-w-0">
-                    <p className="text-xs text-slate-400 mb-1">Domain</p>
+                    <p className="stat-label mb-0.5">Website</p>
                     <p className="text-sm font-medium text-slate-200 truncate">{brandDomain}</p>
                   </div>
                 )}
                 {remind_days_before != null && (
                   <div className="min-w-0">
-                    <p className="text-xs text-slate-400 mb-1">Reminder</p>
+                    <p className="stat-label mb-0.5">Reminder</p>
                     <p className="text-sm font-medium text-slate-200">
                       {remind_days_before === 0
-                        ? 'Same day'
+                        ? 'On the day'
                         : `${remind_days_before} day${remind_days_before === 1 ? '' : 's'} before`}
                     </p>
                   </div>
@@ -525,34 +525,26 @@ export default function SubscriptionDetailModal({
                     type="button"
                     onClick={handleSkipCycle}
                     disabled={isSubmitting}
-                    className="w-full min-h-[44px] py-2.5 px-3 rounded-xl font-bold bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-400/25 transition-all text-xs flex items-center justify-center gap-2 shadow-sm cursor-pointer disabled:opacity-50"
+                    className="btn-secondary w-full min-h-[44px] rounded-xl text-sm"
                   >
                     <FastForward className="w-3.5 h-3.5" />
-                    Skip {frequency === 'weekly' ? 'Next Week (Uni Break)' : 'Next Billing Period'}
+                    Skip {frequency === 'weekly' ? 'next week' : 'the next charge'}
                   </button>
                 )}
-                <button
-                  type="button"
-                  onClick={safeClose}
-                  disabled={isSubmitting}
-                  className="btn-secondary w-full min-h-[44px] py-3 rounded-xl"
-                >
-                  Close
-                </button>
                 <div className="flex gap-3">
                   <button
                     type="button"
                     onClick={handleToggleActive}
                     disabled={isSubmitting}
-                    className="flex-1 min-h-[44px] py-3 px-2 rounded-xl font-semibold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 transition-colors text-sm cursor-pointer disabled:opacity-50"
+                    className="btn-secondary flex-1 min-h-[44px] rounded-xl text-sm"
                   >
-                    {active ? 'Disable Subscription' : 'Enable Subscription'}
+                    {active ? 'Pause' : 'Start again'}
                   </button>
                   <button
                     type="button"
                     onClick={handleRemove}
                     disabled={isSubmitting}
-                    className="flex-1 min-h-[44px] py-3 px-2 rounded-xl font-semibold bg-red-500/20 text-red-300 hover:bg-red-500 hover:text-white border border-red-500/30 transition-all text-sm cursor-pointer disabled:opacity-50"
+                    className="flex-1 min-h-[44px] py-3 px-2 rounded-xl font-semibold bg-red-500/15 text-red-300 hover:bg-red-500/25 transition-colors text-sm cursor-pointer disabled:opacity-50"
                   >
                     Remove
                   </button>

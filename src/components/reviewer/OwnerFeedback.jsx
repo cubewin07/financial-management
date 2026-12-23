@@ -1,15 +1,14 @@
 import { useState, useMemo } from 'react';
 import { format, parseISO, formatDistanceToNow, isValid, addMonths, subMonths } from 'date-fns';
 import {
-  MessageSquareQuote,
   ChevronLeft,
   ChevronRight,
   MessageCircle,
-  Tag,
   ArrowRight,
 } from 'lucide-react';
-import { formatCurrency, getCategoryColor } from '../../utils/finance';
+import { formatCurrency, formatShortDate } from '../../utils/finance';
 import { getReviewerFeedback, resolveAuthorName } from '../../utils/reviewInsights';
+import { CategoryTile } from '../ui/CategoryIcon';
 import { CARD, ROW, FOCUS } from './styles';
 
 export default function OwnerFeedback({
@@ -67,20 +66,8 @@ export default function OwnerFeedback({
     <div className="space-y-6">
       {/* Monthly Advice Card */}
       <section className={`${CARD} p-5 sm:p-6 space-y-4`} aria-label="Monthly advice from reviewers">
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-white/[0.04]">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-purple-500/20 text-purple-300 border border-purple-500/30 flex items-center justify-center shrink-0">
-              <MessageSquareQuote size={16} />
-            </div>
-            <div className="min-w-0">
-              <h3 className="text-sm sm:text-base font-bold text-white truncate">
-                Monthly Advice & Guidance
-              </h3>
-              <p className="text-[11px] text-slate-400 truncate">
-                Feedback shared on your monthly spending pace
-              </p>
-            </div>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h3 className="card-title">Advice from your reviewers</h3>
 
           {/* Month Switcher */}
           <div className="flex items-center gap-1 bg-[#0e1311]/80 rounded-xl p-0.5 border border-white/[0.05] shrink-0">
@@ -93,7 +80,7 @@ export default function OwnerFeedback({
             >
               <ChevronLeft size={15} />
             </button>
-            <span className="text-[11px] font-bold text-slate-200 px-1.5 select-none">
+            <span className="text-sm font-semibold text-slate-200 px-1.5 select-none">
               {monthTitle}
             </span>
             <button
@@ -127,15 +114,15 @@ export default function OwnerFeedback({
               return (
                 <div
                   key={note.id}
-                  className="p-4 rounded-2xl bg-[#b8893a]/10 border border-[#b8893a]/25 space-y-2"
+                  className="p-4 rounded-2xl bg-[#b8893a]/10 space-y-1.5"
                 >
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-bold text-purple-300">
-                      From {reviewerTitle}
+                      {reviewerTitle}
                     </span>
                     <span className="text-[11px] text-slate-400">{timeAgo}</span>
                   </div>
-                  <p className="text-xs sm:text-sm text-slate-100 whitespace-pre-wrap break-words leading-relaxed">
+                  <p className="text-sm text-slate-100 whitespace-pre-wrap break-words leading-relaxed">
                     {note.body}
                   </p>
                 </div>
@@ -146,32 +133,24 @@ export default function OwnerFeedback({
           <div className={`${ROW} p-5 text-center text-xs text-slate-400 space-y-1`}>
             <p>No reviewer notes for {monthTitle}.</p>
             <p className="text-[11px] text-slate-400">
-              When your reviewers leave monthly pacing advice, it appears here.
+              What they write about your month shows up here.
             </p>
           </div>
         )}
       </section>
 
       {/* Expenses with Comments Section */}
-      <section className="space-y-3" aria-label="Reviewer comments on individual transactions">
-        <div className="flex items-center justify-between px-1">
+      <section className={`${CARD} p-4 sm:p-6 space-y-2`} aria-label="Reviewer comments on individual transactions">
+        <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-300">
-              Comments on Your Expenses
-            </h3>
-            <p className="text-[11px] text-slate-400">
-              Transactions your reviewers have flagged or asked about
-            </p>
+            <h3 className="card-title">Comments on your expenses</h3>
+            <p className="card-eyebrow mt-0.5">Select one to reply</p>
           </div>
-          <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white/5 border border-white/5 text-slate-300">
-            {feedbackExpenses.length}
-          </span>
         </div>
 
         {feedbackExpenses.length > 0 ? (
-          <div className="space-y-2">
+          <div className="ruled-list">
             {feedbackExpenses.map(({ expense, latestComment, reviewerName, commentCount }) => {
-              const catColor = getCategoryColor(expense.category || 'Other');
               let timeAgo = '';
               if (latestComment.created_at) {
                 const parsed = new Date(latestComment.created_at);
@@ -189,31 +168,26 @@ export default function OwnerFeedback({
                   key={expense.id}
                   type="button"
                   onClick={() => onOpenExpenseComments && onOpenExpenseComments(expense)}
-                  className={`w-full text-left ${ROW} p-3 sm:p-4 block hover:border-cyan-400/30 transition-all cursor-pointer group ${FOCUS}`}
+                  className={`w-full text-left py-3 sm:py-4 block hover:bg-white/[0.03] cursor-pointer group ${FOCUS}`}
                 >
                   <div className="flex items-center justify-between gap-3 mb-2">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div
-                        className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
-                        style={{ backgroundColor: `${catColor}20`, color: catColor }}
-                      >
-                        <Tag size={15} />
-                      </div>
+                      <CategoryTile category={expense.category} />
                       <div className="min-w-0">
-                        <span className="block text-xs sm:text-sm font-bold text-white truncate">
+                        <span className="block text-sm font-semibold text-white truncate">
                           {expense.item || expense.note || 'Expense'}
                         </span>
-                        <span className="block text-[11px] text-slate-400 truncate">
-                          {expense.category || 'General'} · {expense.date}
+                        <span className="block text-xs text-slate-400 truncate">
+                          {expense.category || 'Other'}, {formatShortDate(expense.date)}
                         </span>
                       </div>
                     </div>
 
                     <div className="text-right shrink-0">
-                      <span className="block text-xs sm:text-sm font-bold text-white tabular-nums">
+                      <span className="block text-sm font-bold text-white tabular-nums">
                         {formatCurrency(expense.amount, defaultCurrency)}
                       </span>
-                      <span className="inline-flex items-center gap-1 text-[11px] text-cyan-300 font-medium">
+                      <span className="inline-flex items-center gap-1 text-[11px] text-purple-300 font-medium">
                         <MessageCircle size={12} />
                         <span>{commentCount}</span>
                       </span>
@@ -221,16 +195,16 @@ export default function OwnerFeedback({
                   </div>
 
                   {/* Reviewer Comment Bubble Preview */}
-                  <div className="p-2.5 rounded-xl bg-black/40 border border-white/[0.04] flex items-center justify-between gap-2">
+                  <div className="p-2.5 rounded-xl bg-white/[0.04] flex items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <span className="text-[10px] font-bold text-purple-300 block truncate">
-                        {reviewerName} · {timeAgo}
+                      <span className="text-[11px] font-bold text-purple-300 block truncate">
+                        {reviewerName}{timeAgo ? `, ${timeAgo}` : ''}
                       </span>
-                      <p className="text-xs text-slate-200 truncate mt-0.5">
-                        "{latestComment.body}"
+                      <p className="text-sm text-slate-200 line-clamp-2 mt-0.5">
+                        {latestComment.body}
                       </p>
                     </div>
-                    <ArrowRight size={14} className="text-slate-400 group-hover:text-cyan-300 transition-colors shrink-0" />
+                    <ArrowRight size={14} className="text-slate-400 group-hover:text-purple-300 transition-colors shrink-0" />
                   </div>
                 </button>
               );
@@ -240,7 +214,7 @@ export default function OwnerFeedback({
           <div className={`${ROW} p-6 text-center text-xs text-slate-400 space-y-1`}>
             <p>No reviewer comments on your transactions yet.</p>
             <p className="text-[11px] text-slate-400">
-              When reviewers leave feedback or questions on specific purchases, they'll show up here.
+              Questions about a purchase show up here.
             </p>
           </div>
         )}

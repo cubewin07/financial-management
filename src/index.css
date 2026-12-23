@@ -36,9 +36,7 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  background:
-    radial-gradient(ellipse at top right, rgba(226, 189, 107, 0.05), transparent 55%),
-    linear-gradient(180deg, #111614 0%, #0b0f0d 100%);
+  background: var(--background);
   color: var(--text-primary);
   letter-spacing: -0.01em;
   line-height: 1.5;
@@ -84,10 +82,6 @@ body {
     animation: none;
   }
 
-  .card-interactive:hover,
-  .btn-primary:hover:not(:disabled) {
-    transform: none;
-  }
 }
 
 * {
@@ -139,7 +133,7 @@ textarea {
 }
 
 /* iOS Safari zooms the page when a focused field is under 16px on phone screens. */
-@media (max-width: 639px) {
+@media (max-width: 39.9375rem) {
   @supports (-webkit-touch-callout: none) {
     input,
     select,
@@ -204,21 +198,43 @@ textarea {
   font: inherit;
 }
 
+/* Figures line up in columns. Large ones stand alone, where fixed-width digits look gappy. */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-.recharts-default-tooltip {
-  border: none !important;
-  border-radius: 20px !important;
-  background: rgba(19, 19, 26, 0.96) !important;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28) !important;
-  padding: 8px 10px !important;
+.tabular-nums:is(
+    [class*='text-lg'],
+    [class*='text-xl'],
+    [class*='text-2xl'],
+    [class*='text-3xl'],
+    [class*='text-4xl'],
+    [class*='text-5xl'],
+    [class*='text-display']
+  ) {
+  font-variant-numeric: proportional-nums;
 }
 
-.recharts-tooltip-label,
-.recharts-tooltip-item {
-  color: var(--text-primary) !important;
+/* See FitAmount. 0.58em is the average width of a bold digit, separators included. */
+.fit-amount-box {
+  display: block;
+  container-type: inline-size;
+}
+
+.fit-amount {
+  display: block;
+  white-space: nowrap;
+}
+
+@supports (width: 1cqi) {
+  .fit-amount {
+    font-size: min(1em, calc(100cqi / (var(--chars) * 0.58)));
+  }
+}
+
+/* Charts: arrow keys move through the points, so the plot shows a focus ring only for keyboard users. */
+.recharts-surface:focus:not(:focus-visible) {
+  outline: none;
 }
 
 @keyframes status-spin {
@@ -272,17 +288,17 @@ textarea {
 }
 
 .status-spinner-blue {
-  border-color: rgba(96, 165, 250, 0.32);
+  border-color: rgba(95, 174, 140, 0.32);
   border-top-color: var(--accent-blue);
 }
 
 .status-spinner-teal {
-  border-color: rgba(45, 212, 191, 0.28);
+  border-color: rgba(169, 220, 195, 0.28);
   border-top-color: var(--accent-teal);
 }
 
 .status-spinner-amber {
-  border-color: rgba(251, 191, 36, 0.3);
+  border-color: rgba(184, 137, 58, 0.3);
   border-top-color: var(--accent-amber);
 }
 
@@ -339,13 +355,13 @@ textarea {
   align-items: center;
   justify-content: space-between;
   padding: 2px 4px 8px 4px;
-  color: #f1f5f9;
+  color: var(--on-surface);
 }
 
 .finance-range-picker .rdp-caption_label {
   font-size: 0.85rem;
   font-weight: 700;
-  color: #f8fafc;
+  color: var(--on-surface);
 }
 
 .finance-range-picker .rdp-nav {
@@ -381,7 +397,7 @@ textarea {
 }
 
 .finance-range-picker .rdp-head_cell {
-  color: #94a3b8;
+  color: var(--outline);
   font-size: 0.65rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -401,7 +417,7 @@ textarea {
   border-radius: 8px;
   font-size: 0.75rem;
   font-weight: 600;
-  color: #e2e8f0;
+  color: var(--on-surface);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -419,7 +435,6 @@ textarea {
   background: #b8893a !important;
   color: #ffffff !important;
   font-weight: 800 !important;
-  box-shadow: 0 0 10px rgba(214, 166, 71, 0.5) !important;
   border-radius: 8px !important;
 }
 
@@ -430,6 +445,6 @@ textarea {
 }
 
 .finance-range-picker .rdp-day_outside {
-  color: #475569;
+  color: var(--outline);
   opacity: 0.35;
 }

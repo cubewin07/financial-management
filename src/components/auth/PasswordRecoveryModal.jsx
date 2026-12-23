@@ -105,7 +105,7 @@ export default function PasswordRecoveryModal() {
       setPassword('');
       setConfirmPassword('');
     } catch (err) {
-      setError(err?.message || 'Could not update password. Please try again.');
+      setError(err?.message || 'Your password wasn’t updated. Try again.');
     } finally {
       setSaving(false);
     }
@@ -123,7 +123,7 @@ export default function PasswordRecoveryModal() {
         onSubmit={handleSubmit}
         className="w-full max-w-md glass-card rounded-2xl p-6 space-y-4 max-h-[90dvh] overflow-y-auto overscroll-contain focus:outline-none"
       >
-        <h2 id="password-recovery-title" className="text-lg font-bold text-white">
+        <h2 id="password-recovery-title" className="card-title">
           Set a new password
         </h2>
         <CustomInput

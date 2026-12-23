@@ -56,7 +56,7 @@ export default function LoginPage({ onDatabaseError }) {
 
     const cleanEmail = email.trim();
     if (!cleanEmail) {
-      setError('Please enter your email address.');
+      setError('Enter your email address.');
       setLoading(false);
       return;
     }
@@ -67,18 +67,18 @@ export default function LoginPage({ onDatabaseError }) {
           redirectTo: `${window.location.origin}${import.meta.env.BASE_URL}`,
         });
         if (error) throw error;
-        setMessage('Password reset instructions have been sent to your email.');
+        setMessage('Check your email for a link to set a new password.');
         return;
       }
 
       if (authMode === 'signup') {
         if (password.length < 6) {
-          setError('Password must be at least 6 characters.');
+          setError('Use at least 6 characters for the password.');
           return;
         }
 
         if (password !== confirmPassword) {
-          setError('Passwords do not match. Please verify.');
+          setError('The two passwords don’t match.');
           return;
         }
 
@@ -97,13 +97,13 @@ export default function LoginPage({ onDatabaseError }) {
           setConfirmPassword('');
         } else if (data?.user && !data?.session) {
           setMessage(
-            'Account registered! Check your inbox to verify your email, or sign in directly if verification is disabled.'
+            'Your account is ready. If you were sent a confirmation email, open its link before signing in.'
           );
           setAuthMode('signin');
           setPassword('');
           setConfirmPassword('');
         } else if (data?.session) {
-          setMessage('Account created! Entering your portal...');
+          setMessage('Account created. Opening your budget…');
         }
         return;
       }
@@ -123,9 +123,9 @@ export default function LoginPage({ onDatabaseError }) {
       if (isOutage && onDatabaseError) {
         onDatabaseError(err);
       } else if (statusCode === 429) {
-        setError('Too many requests. Please wait a moment before trying again.');
+        setError('Too many attempts. Wait a minute, then try again.');
       } else {
-        setError(err?.message || 'Authentication failed. Please verify credentials.');
+        setError(err?.message || 'Sign in didn’t work. Check your email and password.');
       }
     } finally {
       setLoading(false);
@@ -133,10 +133,7 @@ export default function LoginPage({ onDatabaseError }) {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-slate-950 flex items-center justify-center p-4 relative overflow-x-hidden">
-      {/* Faint brass wash, same as the app background */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-96 h-96 bg-purple-300/[0.06] rounded-full blur-[140px] pointer-events-none" />
-
+    <div className="min-h-[100dvh] bg-[var(--background)] flex items-center justify-center p-4 overflow-x-hidden">
       <motion.div
         layout={!reduceMotion}
         initial={{ opacity: 0, y: 16 }}
@@ -146,11 +143,11 @@ export default function LoginPage({ onDatabaseError }) {
           opacity: { duration: 0.3, ease: 'easeOut' },
           y: { duration: 0.3, ease: 'easeOut' },
         }}
-        className="w-full max-w-md p-6 sm:p-8 rounded-3xl border border-white/10 bg-slate-900/90 backdrop-blur-2xl shadow-2xl relative z-10"
+        className="glass-card w-full max-w-md p-6 sm:p-8"
       >
         {/* Brand Header */}
         <div className="text-center mb-6">
-          <div className="mx-auto mb-3 w-11 h-11 rounded-xl bg-gradient-to-b from-[var(--primary)] to-purple-400 flex items-center justify-center">
+          <div className="mx-auto mb-3 w-11 h-11 rounded-xl bg-[var(--primary)] flex items-center justify-center">
             <Wallet size={22} className="text-[var(--on-primary)]" aria-hidden="true" />
           </div>
           <h1 className="page-title text-[2rem] sm:text-[2.375rem]">
@@ -164,19 +161,19 @@ export default function LoginPage({ onDatabaseError }) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 4 }}
                 transition={{ duration: 0.16 }}
-                className="text-xs sm:text-sm text-slate-400"
+                className="text-sm text-[var(--on-surface-variant)]"
               >
                 {authMode === 'signup'
                   ? 'Create an account to track and share your budget'
                   : authMode === 'reset'
-                  ? 'Reset your account password'
+                  ? 'We’ll email you a link to set a new password'
                   : 'Sign in to see where this month stands'}
               </motion.p>
             </AnimatePresence>
           </div>
         </div>
 
-        {/* Enhanced Segmented Mode Switcher Tabs with Sliding Pill Animation */}
+        {/* Sign in or create an account */}
         <AnimatePresence initial={false}>
           {authMode !== 'reset' && (
             <motion.div
@@ -187,7 +184,7 @@ export default function LoginPage({ onDatabaseError }) {
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
               className="overflow-hidden"
             >
-              <div role="tablist" aria-label="Authentication mode" className="relative grid grid-cols-2 p-1 rounded-2xl bg-slate-950/80 border border-white/10">
+              <div role="tablist" aria-label="Sign in or create an account" className="relative grid grid-cols-2 p-1 rounded-2xl bg-black/30 border border-white/[0.08]">
                 <button
                   ref={signInTabRef}
                   type="button"
@@ -196,12 +193,12 @@ export default function LoginPage({ onDatabaseError }) {
                   tabIndex={authMode === 'signin' ? 0 : -1}
                   onClick={() => switchMode('signin')}
                   onKeyDown={(e) => handleAuthTabKeyDown(e, 'signin')}
-                  className="relative min-h-[44px] py-2.5 text-xs sm:text-sm font-semibold rounded-xl flex items-center justify-center gap-1.5 cursor-pointer select-none transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70 focus-visible:ring-inset"
+                  className="relative min-h-[44px] py-2.5 text-sm font-semibold rounded-xl flex items-center justify-center gap-1.5 cursor-pointer select-none transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400/70 focus-visible:ring-inset"
                 >
                   {authMode === 'signin' && (
                     <motion.div
                       layoutId="activeAuthTabPill"
-                      className="absolute inset-0 bg-slate-800 rounded-xl shadow-sm border border-white/10"
+                      className="absolute inset-0 bg-white/[0.12] rounded-xl border border-white/[0.08]"
                       transition={
                         reduceMotion
                           ? { duration: 0 }
@@ -217,7 +214,7 @@ export default function LoginPage({ onDatabaseError }) {
                     }`}
                   >
                     <LogIn size={15} />
-                    <span>Sign In</span>
+                    <span>Sign in</span>
                   </span>
                 </button>
 
@@ -229,12 +226,12 @@ export default function LoginPage({ onDatabaseError }) {
                   tabIndex={authMode === 'signup' ? 0 : -1}
                   onClick={() => switchMode('signup')}
                   onKeyDown={(e) => handleAuthTabKeyDown(e, 'signup')}
-                  className="relative min-h-[44px] py-2.5 text-xs sm:text-sm font-semibold rounded-xl flex items-center justify-center gap-1.5 cursor-pointer select-none transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70 focus-visible:ring-inset"
+                  className="relative min-h-[44px] py-2.5 text-sm font-semibold rounded-xl flex items-center justify-center gap-1.5 cursor-pointer select-none transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400/70 focus-visible:ring-inset"
                 >
                   {authMode === 'signup' && (
                     <motion.div
                       layoutId="activeAuthTabPill"
-                      className="absolute inset-0 bg-slate-800 rounded-xl shadow-sm border border-white/10"
+                      className="absolute inset-0 bg-white/[0.12] rounded-xl border border-white/[0.08]"
                       transition={
                         reduceMotion
                           ? { duration: 0 }
@@ -250,7 +247,7 @@ export default function LoginPage({ onDatabaseError }) {
                     }`}
                   >
                     <UserPlus size={15} />
-                    <span>Register</span>
+                    <span>Create account</span>
                   </span>
                 </button>
               </div>
@@ -269,7 +266,7 @@ export default function LoginPage({ onDatabaseError }) {
               transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
               className="overflow-hidden mb-4"
             >
-              <div role="alert" className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-start gap-2.5 text-xs sm:text-sm font-medium text-rose-300">
+              <div role="alert" className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-start gap-2.5 text-sm text-rose-200">
                 <AlertCircle size={17} className="shrink-0 text-rose-400 mt-0.5" />
                 <span>{error}</span>
               </div>
@@ -285,7 +282,7 @@ export default function LoginPage({ onDatabaseError }) {
               transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
               className="overflow-hidden mb-4"
             >
-              <div role="status" className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-start gap-2.5 text-xs sm:text-sm font-medium text-emerald-300">
+              <div role="status" className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-start gap-2.5 text-sm text-emerald-200">
                 <CheckCircle2 size={17} className="shrink-0 text-emerald-400 mt-0.5" />
                 <span>{message}</span>
               </div>
@@ -296,7 +293,7 @@ export default function LoginPage({ onDatabaseError }) {
         {/* Form Fields with Smooth Expansion/Collapsing */}
         <form noValidate onSubmit={handleSubmit} className="space-y-4">
           <CustomInput
-            label="Email Address"
+            label="Email"
             type="email"
             icon={Mail}
             placeholder="you@example.com"
@@ -308,7 +305,6 @@ export default function LoginPage({ onDatabaseError }) {
             enterKeyHint={authMode === 'reset' ? 'send' : 'next'}
             required
           />
-
 
           <AnimatePresence initial={false}>
             {authMode !== 'reset' && (
@@ -325,7 +321,7 @@ export default function LoginPage({ onDatabaseError }) {
                     label="Password"
                     type="password"
                     icon={Lock}
-                    placeholder={authMode === 'signup' ? 'At least 6 characters' : '••••••••'}
+                    placeholder={authMode === 'signup' ? 'At least 6 characters' : 'Your password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'}
@@ -349,10 +345,10 @@ export default function LoginPage({ onDatabaseError }) {
               >
                 <div className="pt-0.5">
                   <CustomInput
-                    label="Confirm Password"
+                    label="Repeat the password"
                     type="password"
                     icon={Lock}
-                    placeholder="Re-enter password"
+                    placeholder="Same password again"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     autoComplete="new-password"
@@ -367,7 +363,7 @@ export default function LoginPage({ onDatabaseError }) {
             whileTap={reduceMotion ? undefined : { scale: 0.985 }}
             type="submit"
             disabled={loading}
-            className="btn-primary w-full min-h-[44px] py-3 mt-3 rounded-xl text-xs sm:text-sm"
+            className="btn-primary w-full min-h-[44px] mt-3 rounded-xl text-sm"
           >
             <AnimatePresence mode="wait" initial={false}>
               <motion.span
@@ -380,23 +376,23 @@ export default function LoginPage({ onDatabaseError }) {
               >
                 {loading ? (
                   <>
-                    <span className="w-4 h-4 rounded-full border-2 border-slate-300 border-t-slate-900 animate-spin" />
-                    <span>Processing...</span>
+                    <span className="w-4 h-4 rounded-full border-2 border-black/20 border-t-[var(--on-primary)] animate-spin" />
+                    <span>{authMode === 'signup' ? 'Creating account…' : authMode === 'reset' ? 'Sending…' : 'Signing in…'}</span>
                   </>
                 ) : authMode === 'signup' ? (
                   <>
                     <UserPlus size={16} />
-                    <span>Create Account</span>
+                    <span>Create account</span>
                   </>
                 ) : authMode === 'reset' ? (
                   <>
                     <KeyRound size={16} />
-                    <span>Send Reset Link</span>
+                    <span>Send reset link</span>
                   </>
                 ) : (
                   <>
                     <LogIn size={16} />
-                    <span>Sign In</span>
+                    <span>Sign in</span>
                   </>
                 )}
               </motion.span>
@@ -418,12 +414,12 @@ export default function LoginPage({ onDatabaseError }) {
                 <button
                   type="button"
                   onClick={() => switchMode('signin')}
-                  className="min-h-[44px] px-2 -mx-2 inline-flex items-center text-xs font-semibold text-slate-400 hover:text-white transition-colors cursor-pointer"
+                  className="min-h-[44px] px-2 -mx-2 inline-flex items-center text-sm font-semibold text-slate-400 hover:text-white transition-colors cursor-pointer"
                 >
-                  ← Back to Sign In
+                  Back to sign in
                 </button>
               ) : authMode === 'signin' ? (
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                   <button
                     type="button"
                     onClick={() => switchMode('reset')}
@@ -436,18 +432,18 @@ export default function LoginPage({ onDatabaseError }) {
                     onClick={() => switchMode('signup')}
                     className="min-h-[44px] px-2 -mx-2 inline-flex items-center font-semibold text-slate-300 hover:text-white transition-colors cursor-pointer"
                   >
-                    Don&apos;t have an account? <span className="underline ml-1">Register</span>
+                    Create an account
                   </button>
                 </div>
               ) : (
-                <p className="text-xs text-slate-400">
+                <p className="text-sm text-slate-400">
                   Already have an account?{' '}
                   <button
                     type="button"
                     onClick={() => switchMode('signin')}
                     className="min-h-[44px] px-2 inline-flex items-center font-semibold text-slate-200 hover:text-white underline transition-colors cursor-pointer"
                   >
-                    Sign In
+                    Sign in
                   </button>
                 </p>
               )}

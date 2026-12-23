@@ -28,7 +28,7 @@ export default function HubHome({
 }) {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const isDesktop = useMediaQuery('(min-width: 640px)');
+  const isDesktop = useMediaQuery('(min-width: 40rem)');
 
   // Determine active view: 'reviewing' vs 'mine'
   const requestedView = searchParams.get('view');
@@ -104,12 +104,6 @@ export default function HubHome({
       {/* View 1: Reviewing Candidates */}
       {activeView === 'reviewing' && (
         <div className="space-y-4 animate-in fade-in duration-300">
-          <div className="flex items-center justify-between px-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Budgets Shared With You ({revieweeCandidates.length})
-            </span>
-          </div>
-
           {sortedCandidates.length === 0 ? (
             <div className={`${CARD} p-8 text-center space-y-3`}>
               <Users size={32} className="mx-auto text-slate-500 opacity-60" />
@@ -122,7 +116,7 @@ export default function HubHome({
             <div
               className={isDesktop
                 ? 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4'
-                : 'rounded-3xl overflow-hidden border border-white/[0.04] bg-black/40'}
+                : 'glass-card ruled-list overflow-hidden'}
             >
               {sortedCandidates.map((c) => (
                 <CandidateRow

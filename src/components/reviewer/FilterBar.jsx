@@ -37,10 +37,10 @@ export default function FilterBar({
   };
 
   return (
-    <div className="py-2.5 bg-[#0b0f0d]/90 backdrop-blur-xl border-b border-white/[0.04]">
+    <div className="py-1">
       {/* Mobile expanded search */}
       {mobileSearchOpen && (
-        <div className="flex lg:hidden items-center gap-2 px-1">
+        <div className="flex xl:hidden items-center gap-2 px-1">
           <div className="relative flex-1">
             <Search
               size={15}
@@ -50,7 +50,7 @@ export default function FilterBar({
               type="text"
               aria-label="Search transactions"
               autoFocus
-              placeholder="Search notes, categories..."
+              placeholder="Search notes or categories"
               value={searchQuery}
               onChange={(e) => handleSearchChange(e.target.value)}
               onKeyDown={(e) => {
@@ -82,15 +82,15 @@ export default function FilterBar({
         </div>
       )}
 
-      <div className={mobileSearchOpen ? 'hidden lg:flex items-center justify-between gap-3' : 'flex items-center justify-between gap-3'}>
+      <div className={mobileSearchOpen ? 'hidden xl:flex items-center justify-between gap-3' : 'flex items-center justify-between gap-3'}>
           {/* Left search toggle button for mobile (44x44px touch target) */}
           <button
             type="button"
             onClick={() => setMobileSearchOpen(true)}
             aria-label={hasActiveSearch ? `Open search (active: ${searchQuery.trim()})` : 'Open search'}
-            className={`relative lg:hidden flex items-center justify-center w-11 h-11 rounded-full border shrink-0 transition-colors ${FOCUS} ${
+            className={`relative xl:hidden flex items-center justify-center w-11 h-11 rounded-full border shrink-0 transition-colors ${FOCUS} ${
               hasActiveSearch
-                ? 'bg-cyan-500/20 border-cyan-400/70 text-cyan-300'
+                ? 'bg-purple-500/20 border-purple-400/70 text-purple-300'
                 : 'bg-white/[0.06] border-white/[0.08] text-slate-300 hover:text-white'
             }`}
           >
@@ -98,13 +98,13 @@ export default function FilterBar({
             {hasActiveSearch && (
               <span
                 aria-hidden="true"
-                className="absolute top-2 right-2 w-2 h-2 rounded-full bg-cyan-400"
+                className="absolute top-2 right-2 w-2 h-2 rounded-full bg-purple-400"
               />
             )}
           </button>
 
           {/* Horizontal chip scroller */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 snap-x scrollbar-none flex-1 -mx-1 px-1">
+          <div className="flex items-center gap-1.5 overflow-x-auto py-1 snap-x scrollbar-none flex-1 min-w-0 -mx-1 px-1">
             {/* Status filters */}
             <button
               type="button"
@@ -112,7 +112,7 @@ export default function FilterBar({
               onClick={() => handleFilterTypeClick('all')}
               className={`snap-start min-h-[44px] sm:min-h-0 h-11 sm:h-9 px-3.5 rounded-full text-xs font-semibold shrink-0 transition-all cursor-pointer ${FOCUS} ${
                 filterType === 'all'
-                  ? 'bg-cyan-500/20 text-cyan-300 ring-1 ring-cyan-400/70'
+                  ? 'bg-purple-500/20 text-purple-300 ring-1 ring-purple-400/70'
                   : 'bg-white/[0.04] text-slate-400 hover:text-slate-200 border border-white/[0.05]'
               }`}
             >
@@ -125,13 +125,13 @@ export default function FilterBar({
               onClick={() => handleFilterTypeClick('needs-review')}
               className={`snap-start min-h-[44px] sm:min-h-0 h-11 sm:h-9 px-3.5 rounded-full text-xs font-semibold shrink-0 transition-all flex items-center gap-1.5 cursor-pointer ${FOCUS} ${
                 filterType === 'needs-review'
-                  ? 'bg-cyan-500/20 text-cyan-300 ring-1 ring-cyan-400/70'
+                  ? 'bg-purple-500/20 text-purple-300 ring-1 ring-purple-400/70'
                   : 'bg-white/[0.04] text-slate-400 hover:text-slate-200 border border-white/[0.05]'
               }`}
             >
               <span>Needs review</span>
               {needsReviewCount > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-300">
+                <span className="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-400/20 text-amber-300">
                   {needsReviewCount}
                 </span>
               )}
@@ -143,7 +143,7 @@ export default function FilterBar({
               onClick={() => handleFilterTypeClick('has-comments')}
               className={`snap-start min-h-[44px] sm:min-h-0 h-11 sm:h-9 px-3.5 rounded-full text-xs font-semibold shrink-0 transition-all cursor-pointer ${FOCUS} ${
                 filterType === 'has-comments'
-                  ? 'bg-cyan-500/20 text-cyan-300 ring-1 ring-cyan-400/70'
+                  ? 'bg-purple-500/20 text-purple-300 ring-1 ring-purple-400/70'
                   : 'bg-white/[0.04] text-slate-400 hover:text-slate-200 border border-white/[0.05]'
               }`}
             >
@@ -167,7 +167,7 @@ export default function FilterBar({
                   onClick={() => handleCategoryClick(cat)}
                   className={`snap-start min-h-[44px] sm:min-h-0 h-11 sm:h-9 px-3 rounded-full text-xs font-semibold shrink-0 transition-all cursor-pointer ${FOCUS} ${
                     isSelected
-                      ? 'bg-cyan-500/20 text-cyan-300 ring-1 ring-cyan-400/70'
+                      ? 'bg-purple-500/20 text-purple-300 ring-1 ring-purple-400/70'
                       : 'bg-white/[0.03] text-slate-400 hover:text-slate-200 border border-white/[0.04]'
                   }`}
                 >
@@ -178,7 +178,7 @@ export default function FilterBar({
           </div>
 
           {/* Desktop persistent search input */}
-          <div className="hidden lg:block relative w-[220px] shrink-0">
+          <div className="hidden xl:block relative w-[220px] shrink-0">
             <Search
               size={14}
               className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
@@ -186,7 +186,7 @@ export default function FilterBar({
             <input
               type="text"
               aria-label="Search transactions"
-              placeholder="Search transactions..."
+              placeholder="Search"
               value={searchQuery}
               onChange={(e) => handleSearchChange(e.target.value)}
               className={`w-full h-9 pl-8 pr-7 rounded-full bg-white/[0.06] border border-white/10 text-xs text-white placeholder-slate-400 ${FOCUS}`}

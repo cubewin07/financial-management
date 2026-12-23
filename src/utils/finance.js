@@ -52,25 +52,22 @@ export const CATEGORIES = [
   'Other',
 ];
 
-export const CATEGORY_COLOR_PALETTE = [
-  '#e2bd6b',
-  '#7fc4a4',
-  '#e9826a',
-  '#8fa9d6',
-  '#c58fb0',
-  '#a8b45c',
-];
-
-export const CHART_COLOR_PALETTE = ['#e2bd6b', '#7fc4a4', '#e9826a', '#8fa9d6', '#c58fb0', '#a8b45c'];
-
-const CATEGORY_COLOR_OVERRIDES = {
-  food: '#7fc4a4',
-  transport: '#8fa9d6',
-  health: '#e9826a',
-  entertainment: '#c58fb0',
-  groceries: '#a8b45c',
-  bills: '#e2bd6b',
+// One hue per category, so a category keeps its colour on every page. The eight hues were checked as a
+// set on the card surface (#1a211e): any two stay apart for readers with colour-blindness and each has
+// at least 3:1 contrast. Change them together, not one at a time.
+const CATEGORY_COLORS = {
+  food: '#21876a',
+  groceries: '#83ac6a',
+  transport: '#387ff4',
+  entertainment: '#985dc2',
+  shopping: '#ee790a',
+  bills: '#9c6d2a',
+  health: '#df4b88',
+  education: '#1fafd1',
+  other: '#8b9991',
 };
+
+export const CATEGORY_COLOR_PALETTE = Object.values(CATEGORY_COLORS).slice(0, 8);
 
 export function roundCurrency(value) {
   const num = toFiniteAmount(value);
@@ -89,8 +86,8 @@ export function hashCode(value = '') {
 export function getCategoryColor(categoryName) {
   const normalizedName = String(categoryName || '').trim().toLowerCase();
 
-  if (CATEGORY_COLOR_OVERRIDES[normalizedName]) {
-    return CATEGORY_COLOR_OVERRIDES[normalizedName];
+  if (CATEGORY_COLORS[normalizedName]) {
+    return CATEGORY_COLORS[normalizedName];
   }
 
   const index = hashCode(normalizedName) % CATEGORY_COLOR_PALETTE.length;
@@ -101,12 +98,14 @@ export function getCategoryBadgeStyle(categoryName) {
   const color = getCategoryColor(categoryName);
 
   return {
-    backgroundColor: `${color}1f`,
-    borderColor: `${color}40`,
-    color,
+    backgroundColor: `${color}26`,
+    borderColor: `${color}66`,
+    // The tint carries the category; the words stay in a text colour so they are readable on any hue.
+    color: 'var(--on-surface)',
   };
 }
 
+/** Uses the currency's own decimals: cents for dollars, none for đồng. */
 export function formatCurrency(value, currency = 'NZD', locale = 'en-NZ') {
   const numericValue = toFiniteAmount(value);
 
@@ -114,8 +113,6 @@ export function formatCurrency(value, currency = 'NZD', locale = 'en-NZ') {
     return new Intl.NumberFormat(locale || 'en-NZ', {
       style: 'currency',
       currency: currency || 'NZD',
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
     }).format(numericValue);
   } catch {
     return `NZ$${numericValue.toFixed(2)}`;
@@ -318,10 +315,15 @@ export function normalizeCustomRange(customRange, expenses = [], now = new Date(
     end = rawEnd;
   }
 
+  const diffDays = Math.max(1, differenceInCalendarDays(end, start) + 1);
+  // Whole calendar months count exactly; anything else is measured in 30-day months.
+  const isWholeMonths = start.getDate() === 1 && addDays(end, 1).getDate() === 1;
+  const wholeMonths = (end.getFullYear() - start.getFullYear()) * 12 + end.getMonth() - start.getMonth() + 1;
   return {
     start,
     end,
-    diffDays: Math.max(1, differenceInCalendarDays(end, start) + 1),
+    diffDays,
+    months: isWholeMonths ? wholeMonths : Math.max(1, diffDays / 30),
   };
 }
 
@@ -357,7 +359,7 @@ export function computePeriodBudget({
   if (period === 'custom') {
     const normalized = normalizeCustomRange(customRange, expenses, refNow);
     if (normalized) {
-      return roundCurrency(baseMonthly * Math.max(1, normalized.diffDays / 30));
+      return roundCurrency(baseMonthly * normalized.months);
     }
     return roundCurrency(baseMonthly);
   }
@@ -446,7 +448,7 @@ export function getDailyTrend(expenses = [], period = 'current-month', customRan
     curr = addDays(curr, 1);
   }
 
-  // Compute ghost trend (previous month cumulative pace up to day N)
+  // Compute ghost trend (the whole of last month, day by day)
   let previousMonthTrend = [];
   if (period === 'current-month') {
     const prevMonthDate = subDays(startOfMonth(now), 1);
@@ -454,7 +456,6 @@ export function getDailyTrend(expenses = [], period = 'current-month', customRan
     const prevMonthPrefix = format(prevMonthStart, 'yyyy-MM');
     const daysInPrevMonth = new Date(prevMonthDate.getFullYear(), prevMonthDate.getMonth() + 1, 0).getDate();
     const daysInCurrentMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-    const currentDayNum = now.getDate();
 
     const pool = (allExpenses && allExpenses.length > 0) ? allExpenses : (expenses || []);
     const prevSpendingByDay = pool.reduce((acc, exp) => {
@@ -468,7 +469,7 @@ export function getDailyTrend(expenses = [], period = 'current-month', customRan
     }, {});
 
     let runningPrevTotal = 0;
-    const maxDays = Math.min(currentDayNum + 5, daysInPrevMonth, daysInCurrentMonth);
+    const maxDays = Math.min(daysInPrevMonth, daysInCurrentMonth);
     for (let day = 1; day <= maxDays; day++) {
       const dayStr = String(day).padStart(2, '0');
       const isoDate = `${prevMonthPrefix}-${dayStr}`;
@@ -804,6 +805,41 @@ export function getGoalProgress(goal) {
   return { rawValue, clampedRenderPercent };
 }
 
+/** How long a goal has left and what it takes each month to get there. Null without a deadline. */
+export function getGoalPace(goal, now = new Date()) {
+  const deadline = parseExpenseDate(goal?.deadline_date);
+  if (!deadline) return null;
+  const target = Number(goal.target_amount) || 0;
+  const remaining = roundCurrency(Math.max(0, target - (Number(goal.current_amount) || 0)));
+  const daysLeft = differenceInCalendarDays(deadline, startOfDay(now));
+  const monthsLeft = Math.max(1, Math.ceil(Math.max(1, daysLeft) / 30));
+  return {
+    deadline,
+    daysLeft,
+    monthsLeft,
+    monthlyNeeded: remaining > 0 && daysLeft > 0 ? Math.max(0.01, Math.ceil((remaining / monthsLeft) * 100) / 100) : 0,
+  };
+}
+
+/** What all goals with a deadline need each month together, in the budget currency. */
+export function getMonthlySavingsNeeded(goals = [], now = new Date()) {
+  return roundCurrency(
+    (goals || [])
+      .filter((goal) => !goal?.conversion_missing)
+      .reduce((sum, goal) => {
+        const pace = getGoalPace(
+          {
+            deadline_date: goal.deadline_date,
+            target_amount: goal.base_target_amount ?? goal.target_amount,
+            current_amount: goal.base_current_amount ?? goal.current_amount,
+          },
+          now,
+        );
+        return sum + (pace?.monthlyNeeded || 0);
+      }, 0),
+  );
+}
+
 export function getYearlySavingsProgress({ goalAmount, carriedOver }) {
   const goal = Number(goalAmount || 0);
   const saved = Number(carriedOver || 0);
@@ -1114,6 +1150,45 @@ export function getDayOfWeekPattern(expenses = []) {
     total: totalsByDay[day],
     percent: grandTotal > 0 ? Math.round((totalsByDay[day] / grandTotal) * 100) : 0,
   }));
+}
+
+/**
+ * Average spend per weekday: each day's total divided by how many times that day occurs in the
+ * range, so a period with five Mondays and four Sundays compares them fairly.
+ */
+export function getWeekdayAverages(expenses = [], range = null) {
+  const dates = (expenses || []).map((expense) => parseExpenseDate(expense?.date)).filter(Boolean).sort((a, b) => a - b);
+  const start = parseExpenseDate(range?.start) || dates[0];
+  const end = parseExpenseDate(range?.end) || dates[dates.length - 1];
+  const counts = [0, 0, 0, 0, 0, 0, 0];
+  if (start && end && !isAfter(start, end)) {
+    const totalDays = differenceInCalendarDays(end, start) + 1;
+    const firstIndex = (start.getDay() + 6) % 7;
+    for (let index = 0; index < 7; index += 1) {
+      const offset = (index - firstIndex + 7) % 7;
+      counts[index] = totalDays > offset ? Math.floor((totalDays - offset - 1) / 7) + 1 : 0;
+    }
+  }
+  return getDayOfWeekPattern(expenses).map((item, index) => ({
+    ...item,
+    count: counts[index],
+    average: counts[index] > 0 ? roundCurrency(item.total / counts[index]) : 0,
+  }));
+}
+
+/** Purchases grouped by size, to show whether small or large ones add up to more. */
+export function getPurchaseSizes(expenses = []) {
+  const amounts = (expenses || []).map((expense) => toFiniteAmount(expense?.amount)).filter((amount) => amount > 0);
+  return [
+    { label: 'Under $20', min: 0, max: 20 },
+    { label: '$20 to $50', min: 20, max: 50 },
+    { label: '$50 to $100', min: 50, max: 100 },
+    { label: '$100 to $250', min: 100, max: 250 },
+    { label: '$250 and up', min: 250, max: Infinity },
+  ].map(({ label, min, max }) => {
+    const inBand = amounts.filter((amount) => amount >= min && amount < max);
+    return { label, count: inBand.length, total: roundCurrency(inBand.reduce((sum, amount) => sum + amount, 0)) };
+  });
 }
 
 export function getExpenseStats(expenses = []) {

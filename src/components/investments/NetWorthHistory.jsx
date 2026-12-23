@@ -1,84 +1,100 @@
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { LineChart as LineChartIcon } from 'lucide-react';
+import { CartesianGrid, Line, LineChart, ReferenceDot, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { formatCompactCurrency, formatCurrency, formatMonthLabel } from '../../utils/finance';
 import { getNetWorthChange, getNetWorthSeries } from '../../utils/netWorth';
+import { getNiceTicks } from '../../utils/chartScale';
+import { AXIS, CHART, CURSOR_LINE, GRID } from '../charts/chartTheme';
+import ChartTooltip from '../charts/ChartTooltip';
 
-const LINE = '#e2bd6b';
-
-function NetWorthTooltip({ active, payload, currency }) {
-  if (!active || !payload?.length) return null;
-  const point = payload[0].payload;
-  return (
-    <div className="rounded-xl border border-white/10 bg-[var(--surface-container-high)] px-3 py-2 shadow-xl text-xs">
-      <p className="text-slate-400">{formatMonthLabel(point.month)}</p>
-      <p className="mt-0.5 text-sm font-bold tabular-nums text-slate-100">{formatCurrency(point.netWorth, currency)}</p>
-      <p className="text-slate-400 tabular-nums">{formatCurrency(point.liquid, currency)} liquid</p>
-    </div>
-  );
-}
-
-/** Month-end net worth readings as a single line, with the change since the first one. */
+/**
+ * Month-end net worth readings as a line. The axis doesn't start at zero, so small changes stay
+ * readable; that is also why the area under the line isn't filled.
+ */
 export default function NetWorthHistory({ snapshots = [], currency = 'NZD' }) {
   const series = getNetWorthSeries(snapshots);
   const change = getNetWorthChange(series);
+  const money = (value) => formatCurrency(value, currency);
+
+  if (series.length < 2) {
+    return (
+      <div className="h-full flex flex-col justify-center" aria-label="Net worth over time" role="group">
+        <h3 className="stat-label">Net worth over time</h3>
+        <p className="mt-1 text-sm text-[var(--on-surface-variant)] max-w-[50ch]">
+          This month&apos;s total is saved. The line appears once there are two months to compare.
+        </p>
+      </div>
+    );
+  }
+
+  const values = series.map((point) => point.netWorth);
+  const low = Math.min(...values);
+  const high = Math.max(...values);
+  const step = getNiceTicks(high - low || Math.abs(high) || 1, { count: 4 })[1];
+  const start = Math.floor(low / step) * step;
+  const ticks = [];
+  for (let tick = start; tick < high + step; tick += step) ticks.push(tick);
+  const last = series[series.length - 1];
 
   return (
-    <section className="glass-card p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-white/10 space-y-3" aria-label="Net worth over time">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <h3 className="text-xs sm:text-sm font-bold text-slate-100 uppercase tracking-wider flex items-center gap-2">
-          <LineChartIcon size={16} className="text-purple-400 shrink-0" /> Net worth over time
-        </h3>
+    <section aria-label="Net worth over time">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-1">
+        <h3 className="stat-label">Net worth over time</h3>
         {change && (
-          <p className="text-xs text-slate-400 tabular-nums">
-            <span className="font-bold text-slate-100">
-              {change.amount >= 0 ? '+' : '−'}
-              {formatCurrency(Math.abs(change.amount), currency)}
-            </span>
-            {change.percent !== null && ` (${change.amount >= 0 ? '+' : '−'}${Math.abs(change.percent)}%)`} since {formatMonthLabel(change.since)}
+          <p className="text-xs text-[var(--on-surface-variant)]">
+            <span className="font-semibold text-[var(--on-surface)]">
+              {change.amount >= 0 ? 'Up' : 'Down'} {money(Math.abs(change.amount))}
+              {change.percent !== null ? ` (${Math.abs(change.percent)}%)` : ''}
+            </span>{' '}
+            since {formatMonthLabel(change.since)}
           </p>
         )}
       </div>
-
-      {series.length < 2 ? (
-        <p className="text-sm text-slate-400">
-          This month&apos;s total is saved. The trend appears once there are two months to compare.
-        </p>
-      ) : (
-        <div className="h-48 sm:h-60 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={series} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-              <defs>
-                <linearGradient id="net-worth-fill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor={LINE} stopOpacity={0.22} />
-                  <stop offset="100%" stopColor={LINE} stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.05)" />
-              <XAxis dataKey="label" stroke="var(--on-surface-variant)" fontSize={11} tickLine={false} axisLine={false} />
-              <YAxis
-                tickFormatter={(value) => formatCompactCurrency(value, currency)}
-                stroke="var(--on-surface-variant)"
-                fontSize={11}
-                tickLine={false}
-                axisLine={false}
-                width={56}
-                domain={['auto', 'auto']}
-              />
-              <Tooltip content={<NetWorthTooltip currency={currency} />} cursor={{ stroke: 'rgba(255,255,255,0.2)', strokeWidth: 1 }} />
-              <Area
-                type="monotone"
-                dataKey="netWorth"
-                name="Net worth"
-                stroke={LINE}
-                strokeWidth={2}
-                fill="url(#net-worth-fill)"
-                dot={{ r: 4, fill: LINE, stroke: 'var(--surface-container)', strokeWidth: 2 }}
-                activeDot={{ r: 5, fill: LINE, stroke: 'var(--surface-container)', strokeWidth: 2 }}
-              />
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
-      )}
+      <ul className="sr-only">
+        {series.map((point) => (
+          <li key={point.month}>
+            {formatMonthLabel(point.month)}: {money(point.netWorth)}
+          </li>
+        ))}
+      </ul>
+      <div className="h-44 sm:h-56">
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart data={series} margin={{ top: 14, right: 14, left: 0, bottom: 0 }} accessibilityLayer>
+            <CartesianGrid vertical={false} stroke={GRID.stroke} />
+            <XAxis {...AXIS} dataKey="label" tickMargin={8} minTickGap={24} padding={{ left: 8, right: 8 }} />
+            <YAxis
+              {...AXIS}
+              width={56}
+              domain={[ticks[0], ticks[ticks.length - 1]]}
+              ticks={ticks}
+              tickFormatter={(value) => formatCompactCurrency(value, currency)}
+            />
+            <Tooltip
+              cursor={CURSOR_LINE}
+              isAnimationActive={false}
+              content={({ active, payload }) => {
+                const point = payload?.[0]?.payload;
+                if (!active || !point) return null;
+                return (
+                  <ChartTooltip
+                    title={formatMonthLabel(point.month)}
+                    rows={[{ label: 'net worth', value: money(point.netWorth), color: CHART.spend }]}
+                    note={`${money(point.liquid)} of it easy to reach`}
+                  />
+                );
+              }}
+            />
+            <Line
+              type="linear"
+              dataKey="netWorth"
+              stroke={CHART.spend}
+              strokeWidth={2}
+              dot={false}
+              activeDot={{ r: 5, fill: CHART.spend, stroke: CHART.surface, strokeWidth: 2 }}
+              isAnimationActive={false}
+            />
+            <ReferenceDot x={last.label} y={last.netWorth} r={5} fill={CHART.spend} stroke={CHART.surface} strokeWidth={2} />
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
     </section>
   );
 }

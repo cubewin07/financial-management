@@ -31,7 +31,7 @@ export default function ReportTabs({
     <div
       role="tablist"
       aria-label="Report sections"
-      className="sticky top-2 z-20 flex items-center p-1 rounded-2xl bg-[#0b0f0d]/90 backdrop-blur-xl border border-white/[0.05] shadow-[0_8px_24px_rgba(0,0,0,0.4)]"
+      className="sticky top-2 z-20 flex items-center overflow-x-auto hide-scrollbar p-1 rounded-2xl bg-[#0b0f0d]/90 backdrop-blur-xl border border-white/[0.05]"
     >
       {tabs.map((tab, index) => {
         const isSelected = value === tab.id;
@@ -49,7 +49,7 @@ export default function ReportTabs({
             tabIndex={isSelected ? 0 : -1}
             onClick={() => onChange(tab.id)}
             onKeyDown={(e) => handleKeyDown(e, index)}
-            className={`relative flex-1 min-h-[44px] sm:min-h-[40px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors duration-150 flex items-center justify-center gap-1.5 cursor-pointer ${FOCUS} ${
+            className={`relative flex-1 min-h-[44px] sm:min-h-[40px] px-2 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors duration-150 flex items-center justify-center gap-1.5 cursor-pointer ${FOCUS} ${
               isSelected ? 'text-white' : 'text-slate-400 hover:text-slate-200'
             }`}
           >
@@ -61,12 +61,12 @@ export default function ReportTabs({
                     ? { duration: 0 }
                     : { type: 'spring', stiffness: 450, damping: 35 }
                 }
-                className="absolute inset-0 rounded-xl bg-white/[0.12] border border-white/[0.08] shadow-[0_2px_12px_rgba(0,0,0,0.3)]"
+                className="absolute inset-0 rounded-xl bg-white/[0.12] border border-white/[0.08]"
               />
             )}
             <span className="relative z-10">{tab.label}</span>
             {showBadge && (
-              <span className="relative z-10 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30">
+              <span className="relative z-10 px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-white/10 text-[var(--on-surface)] tabular-nums">
                 {needsReviewCount}
               </span>
             )}

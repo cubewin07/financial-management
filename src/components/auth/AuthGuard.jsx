@@ -40,27 +40,27 @@ function OfflineScreen({ onRetry }) {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-[#0a0d0c] text-slate-100 flex flex-col items-center justify-center p-4">
+    <div className="min-h-[100dvh] bg-[var(--background)] flex flex-col items-center justify-center p-4">
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        className="rounded-3xl border border-white/10 bg-slate-900/90 backdrop-blur-2xl p-8 max-w-md w-full text-center shadow-2xl"
+        className="glass-card p-6 sm:p-8 max-w-md w-full"
       >
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-500/20 text-amber-400 border border-amber-500/30 mb-5">
-          <WifiOff className="h-7 w-7" />
-        </div>
-        <h2 className="text-2xl font-bold text-white mb-2">No Internet Connection</h2>
-        <p className="text-sm text-slate-300 mb-6 leading-relaxed">
-          Your device is currently offline. Financial tracking and session authorization require an active connection.
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/15 text-amber-300 mb-4" aria-hidden="true">
+          <WifiOff className="h-5 w-5" />
+        </span>
+        <h1 className="page-title">You’re offline</h1>
+        <p className="mt-2 mb-6 text-sm text-[var(--on-surface-variant)] leading-relaxed">
+          Connect to the internet to open your budget.
         </p>
         <button
           type="button"
           onClick={handleRetry}
           disabled={isRetrying}
-          className="btn-primary w-full py-3.5 px-5 rounded-2xl gap-2"
+          className="btn-primary w-full min-h-[44px] rounded-xl text-sm"
         >
           <RefreshCw className={`h-4 w-4 ${isRetrying ? 'animate-spin' : ''}`} />
-          <span>{isRetrying ? 'Checking…' : 'Try Again'}</span>
+          <span>{isRetrying ? 'Checking…' : 'Try again'}</span>
         </button>
         <p role="status" className="mt-3 min-h-[1.25rem] text-sm text-amber-300">
           {stillOffline ? 'Still offline. Check your connection and try again.' : ''}
@@ -267,8 +267,8 @@ export default function AuthGuard({ children }) {
           animate={{ opacity: 1, y: 0 }}
           className="glass-card p-8 flex flex-col items-center max-w-md w-full"
         >
-          <div className="w-12 h-12 rounded-full border-4 border-[rgba(226,189,107,0.2)] border-t-[var(--primary)] animate-spin mb-4" />
-          <p className="text-body-md text-[var(--on-surface)]">Checking secure session...</p>
+          <div className="w-12 h-12 rounded-full border-4 border-white/10 border-t-[var(--primary)] animate-spin mb-4" />
+          <p className="text-sm text-[var(--on-surface-variant)]">Signing you in…</p>
         </motion.div>
       </div>
     );
