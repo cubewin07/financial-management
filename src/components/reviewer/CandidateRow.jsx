@@ -109,7 +109,7 @@ export default function CandidateRow({ candidate, overview, loading = false, com
             </div>
             <div className="min-w-0">
               <h3 className="text-base font-bold text-white break-words">{name}</h3>
-              <p className="text-xs text-slate-400 truncate mt-0.5">
+              <p className="text-xs text-slate-400 [overflow-wrap:anywhere] mt-0.5">
                 {candidate.owner_email || 'Shared budget'}
               </p>
             </div>
@@ -134,7 +134,7 @@ export default function CandidateRow({ candidate, overview, loading = false, com
           </div>
         ) : (
           <div className="space-y-2">
-            <div className="flex items-baseline justify-between">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3">
               <span className="text-2xl font-bold tracking-tight tabular-nums text-white">
                 {formatCurrency(spent, currency)}
               </span>

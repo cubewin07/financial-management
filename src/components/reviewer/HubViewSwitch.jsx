@@ -52,7 +52,7 @@ export default function HubViewSwitch({
     <div
       role="tablist"
       aria-label="Review Hub views"
-      className="inline-flex items-center w-full sm:w-auto h-12 p-1 rounded-2xl bg-[#0e1311]/80 border border-white/[0.06] backdrop-blur-md"
+      className="inline-flex items-center w-full sm:w-auto h-[52px] sm:h-12 p-1 rounded-2xl bg-[#0e1311]/80 border border-white/[0.06] backdrop-blur-md"
     >
       {options.map((opt, index) => {
         const isSelected = activeView === opt.id;
@@ -85,7 +85,7 @@ export default function HubViewSwitch({
                 className="absolute inset-0 rounded-xl bg-white/[0.12] border border-white/[0.08]"
               />
             )}
-            <Icon size={16} className="relative z-10" />
+            <Icon size={16} className="relative z-10 shrink-0 hidden min-[22.5rem]:block" />
             <span className="relative z-10">{opt.label}</span>
 
             {opt.count > 0 && (

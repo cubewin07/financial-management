@@ -4,13 +4,13 @@ import { formatCurrency } from '../../utils/finance';
 export default function ChangeBars({ items = [], currency = 'NZD' }) {
   const max = Math.max(...items.map((item) => Math.abs(item.change)), 1);
   return (
-    <ul className="space-y-2.5">
+    <ul className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 text-sm">
       {items.map((item) => {
         const up = item.change > 0;
         const width = `${(Math.abs(item.change) / max) * 50}%`;
         return (
-          <li key={item.name} className="grid grid-cols-[6.5rem_minmax(0,1fr)_5.5rem] items-center gap-3 text-sm">
-            <span className="truncate text-[var(--on-surface)]">{item.name}</span>
+          <li key={item.name} className="contents">
+            <span className="text-[var(--on-surface)]">{item.name}</span>
             <span className="relative h-3" aria-hidden="true">
               <span className="absolute left-1/2 -top-1.5 -bottom-1.5 w-px bg-white/20" />
               <span

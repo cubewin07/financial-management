@@ -53,7 +53,7 @@
   font-weight: 700;
   line-height: 1.2;
 }
-@media (max-width: 768px) {
+@media (max-width: 48rem) {
   .text-headline-lg {
     font-size: 28px;
   }
@@ -190,7 +190,7 @@
   border-top: 1px solid var(--rule);
 }
 
-@media (min-width: 640px) {
+@media (min-width: 40rem) {
   .ledger-row > * + * {
     border-top: 0;
     border-left: 1px solid var(--rule);
@@ -233,7 +233,7 @@
   text-wrap: balance;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 40rem) {
   .card-title {
     font-size: 1.25rem;
   }

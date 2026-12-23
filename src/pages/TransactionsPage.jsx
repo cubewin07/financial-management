@@ -31,6 +31,7 @@ import {
   summarizeTransactions,
   writeTransactionFilters,
 } from '../utils/transactionSearch';
+import FitAmount from '../components/ui/FitAmount';
 
 const PAGE_SIZE = 50;
 const ANY_DATE = { from: '', to: '' };
@@ -178,9 +179,9 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
             onChange={(event) => setFilter('query', event.target.value)}
             clearable
           />
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             <CustomSelect
-              className="flex-1 sm:w-44"
+              className="flex-[1_1_8rem] sm:w-44"
               ariaLabel="Sort transactions"
               options={TRANSACTION_SORTS}
               value={sort}
@@ -266,7 +267,7 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
               <h2 className="stat-label">{isFiltered ? 'Matching these filters' : 'All spending'}</h2>
               <p aria-live="polite">
                 <span className="block mt-1 text-3xl sm:text-4xl font-bold tracking-tight tabular-nums leading-none text-[var(--on-surface)]">
-                  {money(total)}
+                  <FitAmount>{money(total)}</FitAmount>
                 </span>
                 <span className="block mt-2 text-sm text-[var(--on-surface-variant)]">
                   {count} transaction{count === 1 ? '' : 's'}
@@ -367,12 +368,12 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
                         type="button"
                         disabled={recurring || !onOpenComments}
                         onClick={() => onOpenComments?.(expense)}
-                        className="w-full min-h-[60px] py-2.5 grid grid-cols-[auto_1fr_auto] items-center gap-3 text-left rounded-lg enabled:hover:bg-white/[0.03] disabled:cursor-default"
+                        className="w-full min-h-[60px] py-2.5 grid grid-cols-[auto_minmax(0,1fr)_auto] max-[18rem]:grid-cols-[auto_minmax(0,1fr)] items-center gap-3 text-left rounded-lg enabled:hover:bg-white/[0.03] disabled:cursor-default"
                       >
                         <CategoryTile category={expense.category} />
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 min-w-0">
-                            <p className="text-sm font-semibold text-[var(--on-surface)] truncate">{title}</p>
+                            <p className="min-w-0 text-sm font-semibold text-[var(--on-surface)] break-words line-clamp-3">{title}</p>
                             {recurring && <Repeat size={13} className="text-[var(--secondary)] shrink-0" aria-label="Subscription" />}
                             {comments > 0 && (
                               <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[var(--info)] shrink-0">
@@ -384,7 +385,7 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
                             <span>{groupedByDay ? expense.category : `${expense.category}, ${formatShortDate(expense.date)}`}</span>
                           </div>
                         </div>
-                        <span className="text-sm sm:text-base font-bold tabular-nums text-[var(--on-surface)]">
+                        <span className="max-[18rem]:col-start-2 text-sm sm:text-base font-bold tabular-nums text-[var(--on-surface)]">
                           {formatCurrency(expense.amount, defaultCurrency)}
                         </span>
                       </button>

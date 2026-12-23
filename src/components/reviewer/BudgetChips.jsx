@@ -39,7 +39,7 @@ export default function BudgetChips({ candidates = [], activeId }) {
             >
               {initial}
             </span>
-            <span className="truncate max-w-[160px]">{name}</span>
+            <span className="truncate max-w-[240px]">{name}</span>
           </Link>
         );
       })}

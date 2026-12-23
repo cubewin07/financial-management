@@ -3,6 +3,7 @@ import CumulativeChart from '../charts/CumulativeChart';
 import { CHART } from '../charts/chartTheme';
 import { SeriesKey } from '../charts/ChartTooltip';
 import { formatCurrency } from '../../utils/finance';
+import FitAmount from '../ui/FitAmount';
 
 const VERDICT_TONE = {
   good: { icon: ShieldCheck, text: 'text-emerald-300' },
@@ -14,7 +15,7 @@ function Figure({ label, value, note, tone = 'text-[var(--on-surface)]' }) {
   return (
     <div className="min-w-0 py-3 sm:py-4 sm:px-4 xl:px-6 sm:first:pl-0 sm:last:pr-0 flex sm:block items-baseline justify-between flex-wrap gap-x-3">
       <p className="stat-label">{label}</p>
-      <p className={`text-base sm:text-xl font-bold tabular-nums sm:mt-0.5 ${tone}`}>{value}</p>
+      <p className={`whitespace-nowrap text-base md:text-lg xl:text-xl font-bold tabular-nums sm:mt-0.5 ${tone}`}>{value}</p>
       {note ? <p className="w-full sm:w-auto text-xs text-[var(--outline)] sm:mt-0.5">{note}</p> : null}
     </div>
   );
@@ -61,7 +62,7 @@ export default function BalanceHero({
               isOverBudget ? 'text-[var(--error)]' : 'text-[var(--on-surface)]'
             }`}
           >
-            {money(!hasBudget ? spent : isOverBudget ? Math.abs(remaining) : remaining)}
+            <FitAmount>{money(!hasBudget ? spent : isOverBudget ? Math.abs(remaining) : remaining)}</FitAmount>
           </p>
           <p className="mt-2 text-sm text-[var(--on-surface-variant)]">
             {hasBudget ? `of ${money(effectiveBudget)} budget` : 'Set a monthly budget to see what is left.'}

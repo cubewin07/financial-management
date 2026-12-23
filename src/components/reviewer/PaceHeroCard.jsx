@@ -84,7 +84,7 @@ export default function PaceHeroCard({
           <div key={figure.label} className="min-w-0 py-3 sm:py-4 sm:px-5 sm:first:pl-0 sm:last:pr-0 flex sm:block items-baseline justify-between gap-x-3">
             <p className="stat-label">{figure.label}</p>
             <div className="text-right sm:text-left">
-              <p className={`text-base sm:text-xl font-bold tabular-nums sm:mt-0.5 ${figure.tone || 'text-[var(--on-surface)]'}`}>{figure.value}</p>
+              <p className={`whitespace-nowrap text-base md:text-lg xl:text-xl font-bold tabular-nums sm:mt-0.5 ${figure.tone || 'text-[var(--on-surface)]'}`}>{figure.value}</p>
               {figure.note && <p className="text-xs text-[var(--outline)]">{figure.note}</p>}
             </div>
           </div>

@@ -45,23 +45,23 @@ export default function TransactionList({ expenses, maxItems = 3, onOpenComments
                       onOpenComments?.(expense);
                     }
                   }}
-                  className="flex items-center justify-between px-2 py-3 transition-colors cursor-pointer hover:bg-white/[0.04]"
+                  className="flex flex-wrap items-center justify-between gap-y-1 px-2 py-3 transition-colors cursor-pointer hover:bg-white/[0.04]"
                 >
-                  <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
+                  <div className="flex flex-[1_1_9.5rem] items-center gap-3 sm:gap-3.5 min-w-0">
                     <CategoryTile category={expense.category} />
                     <div className="min-w-0 flex flex-col justify-center">
                       <div className="flex items-center gap-2 min-w-0">
-                        <p className="text-label-md text-white truncate font-bold">{title}</p>
+                        <p className="min-w-0 text-label-md text-white break-words line-clamp-2 font-bold">{title}</p>
                         {count > 0 && (
                           <span className="badge-pill bg-[color-mix(in_srgb,var(--info)_20%,transparent)] text-[var(--info)] border border-[color-mix(in_srgb,var(--info)_30%,transparent)] shrink-0">
                             <MessageCircle size={10} /> {count}
                           </span>
                         )}
                       </div>
-                      <p className="text-label-sm text-[var(--on-surface-variant)] truncate">{expense.category}</p>
+                      <p className="text-label-sm text-[var(--on-surface-variant)]">{expense.category}</p>
                     </div>
                   </div>
-                  <div className="text-right shrink-0 ml-3 sm:ml-4">
+                  <div className="text-right shrink-0 ml-auto pl-3 sm:pl-4">
                     <span className="text-label-md text-[var(--on-surface)] font-bold inline-block tabular-nums">
                       {formattedAmount}
                     </span>

@@ -6,6 +6,7 @@ import { CustomNumberInput, CustomSelect } from '../components/ui/forms';
 import { useConfirm } from '../context/ConfirmationContext';
 import PageHeader from '../components/shell/PageHeader';
 import IncomeLogSection from '../components/income/IncomeLogSection';
+import FitAmount from '../components/ui/FitAmount';
 
 const CURRENCY_OPTIONS = [
   { label: 'NZD ($)', value: 'NZD' },
@@ -467,7 +468,7 @@ export default function BudgetSettingsPage({
       <section className="glass-card p-4 sm:p-7" aria-label="Your monthly budget">
         <p className="stat-label">Your monthly budget</p>
         <p className="mt-1 text-4xl sm:text-5xl font-bold tracking-tight tabular-nums leading-none text-[var(--on-surface)] break-words">
-          {formatCurrency(computedTotalMonthlyBudget, activeCurrency)}
+          <FitAmount>{formatCurrency(computedTotalMonthlyBudget, activeCurrency)}</FitAmount>
         </p>
         <p className="mt-2 text-sm text-[var(--on-surface-variant)]">Adds up as you type below. Save to start using it.</p>
 
@@ -579,7 +580,7 @@ export default function BudgetSettingsPage({
           <div className="flex items-baseline justify-between flex-wrap gap-x-4 gap-y-1 text-sm">
             <span className="text-[var(--on-surface-variant)]">
               <strong className="font-semibold tabular-nums text-[var(--on-surface)]">{formatCurrency(totalCategoryLimits, activeCurrency)}</strong> of{' '}
-              {formatCurrency(computedTotalMonthlyBudget, activeCurrency)} has a limit
+              <FitAmount>{formatCurrency(computedTotalMonthlyBudget, activeCurrency)}</FitAmount> has a limit
             </span>
             <span className={isOverAllocated ? 'text-rose-300 font-semibold' : 'text-[var(--on-surface-variant)]'}>
               {!hasBudget && totalCategoryLimits === 0
@@ -725,9 +726,9 @@ export default function BudgetSettingsPage({
                 >
                   {/* Category Header Row with Share badge & Delete */}
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
+                    <div className="flex flex-wrap items-center gap-x-2 min-w-0">
                       <div className="w-2.5 h-2.5 rounded-[3px] shrink-0" style={{ backgroundColor: catColor }} />
-                      <span className="text-xs sm:text-sm font-bold text-white truncate">{cat}</span>
+                      <span className="text-xs sm:text-sm font-bold text-white break-words">{cat}</span>
                       {percentOfTotal !== null && (
                         <span className="text-xs text-[var(--outline)] shrink-0">{percentOfTotal}% of budget</span>
                       )}

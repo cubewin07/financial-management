@@ -5,6 +5,7 @@ import { getNiceTicks } from '../../utils/chartScale';
 import { CustomDatePicker, CustomInput, CustomNumberInput } from '../ui/forms';
 import { formatCurrency, formatMonthLabel, formatShortDate, getLocalDateString } from '../../utils/finance';
 import { getIncomeHistory, sortIncomeEntries } from '../../utils/incomeLog';
+import FitAmount from '../ui/FitAmount';
 
 const SHOWN_ENTRIES = 8;
 
@@ -44,10 +45,10 @@ export default function IncomeLogSection({ entries = [], expected = 0, onAdd, on
     >
       <CardHeader title="Income received" eyebrow="Log pay as it lands to check it against the income your budget assumes" />
 
-      <div className="grid grid-cols-1 gap-6 lg:gap-8 lg:grid-cols-[5fr_7fr]">
+      <div className="grid grid-cols-1 gap-6 xl:gap-8 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div>
           <p className="stat-label">{formatMonthLabel(thisMonth.month)}</p>
-          <p className="mt-0.5 text-3xl font-bold tracking-tight tabular-nums text-[var(--on-surface)]">{money(thisMonth.received)}</p>
+          <p className="mt-0.5 text-3xl font-bold tracking-tight tabular-nums text-[var(--on-surface)]"><FitAmount>{money(thisMonth.received)}</FitAmount></p>
           <p className="text-sm text-[var(--on-surface-variant)] mt-0.5">
             {expected > 0
               ? thisMonth.received > 0
@@ -58,9 +59,9 @@ export default function IncomeLogSection({ entries = [], expected = 0, onAdd, on
 
           {shownMonths.length > 0 && (
             <div className="mt-5">
-              <ul className="space-y-3" aria-label="Income by month">
+              <ul className="grid grid-cols-[auto_minmax(2rem,1fr)_auto] items-center gap-3 text-sm" aria-label="Income by month">
                 {shownMonths.map((month) => (
-                  <li key={month.month} className="grid grid-cols-[2.25rem_minmax(0,1fr)_5.5rem] items-center gap-3 text-sm">
+                  <li key={month.month} className="contents">
                     <span className="text-[var(--on-surface-variant)]">{formatMonthLabel(month.month).slice(0, 3)}</span>
                     <span
                       className="relative h-2.5"
@@ -85,7 +86,7 @@ export default function IncomeLogSection({ entries = [], expected = 0, onAdd, on
         </div>
 
         <div className="space-y-3">
-          <form onSubmit={handleAdd} className="grid grid-cols-1 gap-3 sm:grid-cols-[1.4fr_1fr_1fr_auto] sm:items-end">
+          <form onSubmit={handleAdd} className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:items-end">
             <CustomInput
               label="From"
               placeholder="Salary"
@@ -116,7 +117,7 @@ export default function IncomeLogSection({ entries = [], expected = 0, onAdd, on
               {recent.map((entry) => (
                 <li key={entry.id} className="py-2 flex items-center gap-3 min-h-[48px]">
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-slate-100 truncate">{entry.source}</p>
+                    <p className="text-sm font-semibold text-slate-100 break-words">{entry.source}</p>
                     <p className="text-xs text-[var(--on-surface-variant)]">{formatShortDate(entry.received_on)}</p>
                   </div>
                   <span className="text-sm font-bold tabular-nums text-slate-100">{money(entry.amount)}</span>

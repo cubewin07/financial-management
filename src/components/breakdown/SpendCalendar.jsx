@@ -19,6 +19,9 @@ export default function SpendCalendar({ expenses = [], defaultCurrency = 'NZD', 
   const cuts = [cut(0.25), cut(0.5), cut(0.8)];
   const stepOf = (value) => cuts.filter((limit) => value > limit).length;
   const todayKey = format(today, 'yyyy-MM-dd');
+  // A day's cell holds about five characters on a phone. If any amount is longer, the whole month drops the symbol.
+  const withSymbol = spent.every((value) => formatCompactCurrency(value, defaultCurrency).length <= 5);
+  const short = new Intl.NumberFormat('en-NZ', { notation: 'compact', maximumSignificantDigits: 3 });
   const quietDays = days.filter((day) => !isAfter(day, today) && !(totals[format(day, 'yyyy-MM-dd')] > 0)).length;
 
   return (
@@ -56,7 +59,7 @@ export default function SpendCalendar({ expenses = [], defaultCurrency = 'NZD', 
             >
               <span className={`text-[11px] leading-none ${step === 3 ? '' : 'text-[var(--on-surface-variant)]'}`}>{format(day, 'd')}</span>
               {value > 0 && (
-                <span className="text-[11px] sm:text-xs font-semibold leading-none text-right">{formatCompactCurrency(value, defaultCurrency)}</span>
+                <span className="text-[11px] sm:text-xs font-semibold leading-none text-right">{withSymbol ? formatCompactCurrency(value, defaultCurrency) : short.format(value)}</span>
               )}
             </div>
           );

@@ -97,7 +97,7 @@ export default function CategoryBar({
               <button
                 type="button"
                 onClick={() => setShowAll(!showAll)}
-                className={`inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-0 px-2 -mx-2 py-1.5 rounded-lg text-xs font-semibold text-[var(--primary)] hover:bg-white/[0.04] transition-colors cursor-pointer ${FOCUS}`}
+                className={`inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[32px] px-2 -mx-2 py-1.5 rounded-lg text-xs font-semibold text-[var(--primary)] hover:bg-white/[0.04] transition-colors cursor-pointer ${FOCUS}`}
               >
                 <span>{showAll ? 'Show less' : `Show all ${validData.length}`}</span>
                 {showAll ? <ChevronUp size={14} /> : <ChevronDown size={14} />}

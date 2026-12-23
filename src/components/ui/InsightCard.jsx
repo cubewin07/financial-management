@@ -22,11 +22,11 @@ export default function InsightCard({ icon: Icon, tone = 'neutral', headline, ad
         </div>
 
         {figures.length > 0 && (
-          <dl className="flex shrink-0 divide-x divide-white/10 border-t border-white/10 pt-3 md:border-t-0 md:pt-0">
+          <dl className="shrink-0 divide-y sm:flex sm:divide-y-0 sm:divide-x divide-white/10 border-t border-white/10 sm:pt-3 md:border-t-0 md:pt-0">
             {figures.map((figure) => (
-              <div key={figure.label} className="flex-1 px-4 first:pl-0 md:first:pl-4 last:pr-0">
-                <dt className="stat-label whitespace-nowrap">{figure.label}</dt>
-                <dd className="mt-0.5 whitespace-nowrap">
+              <div key={figure.label} className="py-2 last:pb-0 flex flex-wrap items-baseline justify-between gap-x-3 sm:block sm:flex-1 sm:py-0 sm:px-4 sm:first:pl-0 md:first:pl-4 sm:last:pr-0">
+                <dt className="stat-label">{figure.label}</dt>
+                <dd className="ml-auto sm:mt-0.5 whitespace-nowrap">
                   <span className={`text-xl font-bold tabular-nums ${figure.tone || 'text-[var(--on-surface)]'}`}>{figure.value}</span>
                   {figure.unit ? <span className="text-xs text-[var(--outline)]"> {figure.unit}</span> : null}
                 </dd>

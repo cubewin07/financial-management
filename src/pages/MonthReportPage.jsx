@@ -21,12 +21,13 @@ import {
   previousMonthKey,
 } from '../utils/monthReport';
 import { getTransactionsPath } from '../utils/transactionSearch';
+import FitAmount from '../components/ui/FitAmount';
 
 function Stat({ label, value, note }) {
   return (
     <div className="min-w-0 py-3 sm:py-4 sm:px-5 sm:first:pl-0 sm:last:pr-0 flex sm:block items-baseline justify-between flex-wrap gap-x-3">
       <p className="stat-label">{label}</p>
-      <div className="text-base sm:text-xl font-bold tabular-nums text-[var(--on-surface)] sm:mt-0.5">{value}</div>
+      <div className="whitespace-nowrap text-base md:text-lg xl:text-xl font-bold tabular-nums text-[var(--on-surface)] sm:mt-0.5">{value}</div>
       {note ? <p className="w-full text-xs text-[var(--outline)] sm:mt-0.5">{note}</p> : null}
     </div>
   );
@@ -171,7 +172,7 @@ export default function MonthReportPage({
                   {report.budget > 0 ? (over ? 'Over budget by' : isCurrent ? 'Left in the budget' : 'Under budget by') : 'Spent'}
                 </h3>
                 <p className={`mt-1 text-4xl sm:text-5xl lg:text-4xl xl:text-5xl font-bold tracking-tight tabular-nums leading-none ${over ? 'text-[var(--error)]' : 'text-[var(--on-surface)]'}`}>
-                  {money(report.budget > 0 ? Math.abs(report.remaining) : report.spent)}
+                  <FitAmount>{money(report.budget > 0 ? Math.abs(report.remaining) : report.spent)}</FitAmount>
                 </p>
                 {limitsLine && <p className="mt-3 text-sm text-[var(--on-surface-variant)] text-pretty max-w-[42ch]">{limitsLine}</p>}
                 {report.budget > 0 && (
@@ -270,9 +271,9 @@ export default function MonthReportPage({
                       to={getTransactionsPath({ category: category.name, month })}
                       className="block -mx-2 px-2 py-1 -my-1 rounded-lg hover:bg-white/[0.04] transition-colors"
                     >
-                      <div className="flex items-baseline justify-between gap-3 text-sm">
-                        <span className="min-w-0 truncate font-medium text-[var(--on-surface)]">{category.name}</span>
-                        <span className="shrink-0 font-semibold tabular-nums text-[var(--on-surface)]">{money(category.spent)}</span>
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
+                        <span className="font-medium text-[var(--on-surface)]">{category.name}</span>
+                        <span className="ml-auto font-semibold tabular-nums text-[var(--on-surface)]">{money(category.spent)}</span>
                       </div>
                       <div className="relative mt-1.5 h-2.5" aria-hidden="true">
                         <div
@@ -308,15 +309,15 @@ export default function MonthReportPage({
                 {report.biggest.length > 0 ? (
                   <ol className="ruled-list">
                     {report.biggest.map((expense) => (
-                      <li key={expense.id} className="py-3 last:pb-0 flex items-center gap-3">
+                      <li key={expense.id} className="py-3 last:pb-0 flex flex-wrap items-center gap-x-3 gap-y-1">
                         <CategoryTile category={expense.category} />
-                        <div className="min-w-0 flex-1">
+                        <div className="min-w-0 flex-[1_1_6rem]">
                           <p className="text-sm font-semibold text-[var(--on-surface)] break-words">{expense.note || expense.category}</p>
                           <p className="text-xs text-[var(--on-surface-variant)]">
                             {expense.category}, {formatShortDate(expense.date)}
                           </p>
                         </div>
-                        <span className="text-sm font-bold tabular-nums text-[var(--on-surface)]">{money(expense.amount)}</span>
+                        <span className="ml-auto text-sm font-bold tabular-nums text-[var(--on-surface)]">{money(expense.amount)}</span>
                       </li>
                     ))}
                   </ol>

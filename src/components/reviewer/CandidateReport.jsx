@@ -54,7 +54,7 @@ export default function CandidateReport({
   currentUserId = null,
 }) {
   const [searchParams, setSearchParams] = useSearchParams();
-  const isDesktop = useMediaQuery('(min-width: 1024px)');
+  const isDesktop = useMediaQuery('(min-width: 64rem)');
 
   const rawPeriod = searchParams.get('period');
   const period = ALLOWED_PERIODS.includes(rawPeriod) ? rawPeriod : 'current-month';
@@ -285,8 +285,8 @@ export default function CandidateReport({
     <div className="space-y-5 max-w-6xl mx-auto pb-16 lg:pb-0">
       {/* Sleek, Compact Header Row */}
       <header className="space-y-3">
-        <div className="flex items-center justify-between gap-3 min-h-[56px]">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-3 min-h-[56px]">
+          <div className="flex flex-[1_1_15rem] items-center gap-3 min-w-0">
             <Link
               to="/review-hub?view=reviewing"
               aria-label="Back to reviewing budgets"
@@ -305,7 +305,7 @@ export default function CandidateReport({
                   <span className="w-2 h-2 rounded-full bg-purple-400 animate-pulse shrink-0" title="Refreshing report…" />
                 )}
               </div>
-              <p className="text-sm text-[var(--on-surface-variant)] truncate">
+              <p className="text-sm text-[var(--on-surface-variant)] [overflow-wrap:anywhere]">
                 {candidate.owner_email || 'Shared budget'}
               </p>
             </div>
@@ -392,7 +392,7 @@ export default function CandidateReport({
             needsReviewCount={needsReviewCount}
           />
 
-          <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-6 lg:items-start">
+          <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_360px] lg:gap-6 lg:items-start">
             <div
               id={`panel-${activeTab}`}
               role="tabpanel"

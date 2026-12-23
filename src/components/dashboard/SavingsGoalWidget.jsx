@@ -23,8 +23,8 @@ export default function SavingsGoalWidget({ goals = [], defaultCurrency }) {
       {displayGoals.length > 0 ? (
         <>
           <div className="pb-4 mb-1 border-b border-[var(--rule)]">
-            <div className="flex items-baseline justify-between gap-3 mb-2.5">
-              <p className="min-w-0">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 mb-2.5">
+              <p>
                 <span className="text-2xl font-bold tracking-tight tabular-nums text-[var(--on-surface)]">{formatCurrency(saved, currency)}</span>
                 <span className="text-sm text-[var(--on-surface-variant)]"> of {formatCurrency(target, currency)}</span>
               </p>
@@ -44,7 +44,7 @@ export default function SavingsGoalWidget({ goals = [], defaultCurrency }) {
               return (
                 <li key={goal.id} className="py-3 last:pb-0">
                   <div className="flex items-baseline justify-between gap-3 text-sm mb-1.5">
-                    <span className="min-w-0 truncate font-semibold text-[var(--on-surface)]">{goal.name}</span>
+                    <span className="min-w-0 break-words font-semibold text-[var(--on-surface)]">{goal.name}</span>
                     <span className="shrink-0 font-semibold tabular-nums text-[var(--on-surface)]">{percent}%</span>
                   </div>
                   <Bar percent={percent} />

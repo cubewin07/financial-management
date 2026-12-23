@@ -28,7 +28,7 @@ export default function HubHome({
 }) {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const isDesktop = useMediaQuery('(min-width: 640px)');
+  const isDesktop = useMediaQuery('(min-width: 40rem)');
 
   // Determine active view: 'reviewing' vs 'mine'
   const requestedView = searchParams.get('view');

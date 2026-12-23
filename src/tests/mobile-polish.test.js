@@ -87,7 +87,7 @@ console.log('--- Running mobile polish & chart tests ---');
   const indexCss = read('src/index.css');
   assert.match(
     indexCss,
-    /@media \(max-width:\s*639px\)\s*\{\s*@supports \(-webkit-touch-callout:\s*none\)/,
+    /@media \(max-width:\s*39\.9375rem\)\s*\{\s*@supports \(-webkit-touch-callout:\s*none\)/,
     'index.css scopes 16px iOS input font-size rule to < 640px mobile viewports',
   );
   console.log('✓ NotFoundPage stacking/dvh, MobileBottomNav 44px targets, and index.css media scoping verified');

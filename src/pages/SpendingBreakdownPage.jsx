@@ -410,7 +410,7 @@ function SpendingBreakdownPage({
                     : 'border-transparent text-[var(--on-surface-variant)] hover:text-[var(--on-surface)]'
                 }`}
               >
-                <Icon size={16} aria-hidden="true" />
+                <Icon size={16} className="hidden min-[22.5rem]:block shrink-0" aria-hidden="true" />
                 <span className="sm:hidden">{tab.short || tab.label}</span>
                 <span className="hidden sm:inline">{tab.label}</span>
               </button>

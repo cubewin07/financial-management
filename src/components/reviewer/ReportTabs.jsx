@@ -31,7 +31,7 @@ export default function ReportTabs({
     <div
       role="tablist"
       aria-label="Report sections"
-      className="sticky top-2 z-20 flex items-center p-1 rounded-2xl bg-[#0b0f0d]/90 backdrop-blur-xl border border-white/[0.05]"
+      className="sticky top-2 z-20 flex items-center overflow-x-auto hide-scrollbar p-1 rounded-2xl bg-[#0b0f0d]/90 backdrop-blur-xl border border-white/[0.05]"
     >
       {tabs.map((tab, index) => {
         const isSelected = value === tab.id;
@@ -49,7 +49,7 @@ export default function ReportTabs({
             tabIndex={isSelected ? 0 : -1}
             onClick={() => onChange(tab.id)}
             onKeyDown={(e) => handleKeyDown(e, index)}
-            className={`relative flex-1 min-h-[44px] sm:min-h-[40px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors duration-150 flex items-center justify-center gap-1.5 cursor-pointer ${FOCUS} ${
+            className={`relative flex-1 min-h-[44px] sm:min-h-[40px] px-2 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors duration-150 flex items-center justify-center gap-1.5 cursor-pointer ${FOCUS} ${
               isSelected ? 'text-white' : 'text-slate-400 hover:text-slate-200'
             }`}
           >

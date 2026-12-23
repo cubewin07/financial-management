@@ -172,11 +172,11 @@ function TopExpensesRow({
             key={expense.id || index}
             className="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 group/item gap-1.5 sm:gap-3"
           >
-            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 sm:flex-1">
               <CategoryTile category={expense.category} />
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 sm:gap-2">
-                  <p className="text-sm font-medium text-[var(--on-surface)] min-w-0 break-words line-clamp-2 sm:line-clamp-1">
+                  <p className="text-sm font-medium text-[var(--on-surface)] min-w-0 break-words">
                     {displayTitle}
                   </p>
                   {expense.isGrouped && (

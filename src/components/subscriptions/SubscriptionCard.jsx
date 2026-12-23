@@ -113,7 +113,7 @@ export default function SubscriptionCard({ subscription, onClick, onToggle, onUp
           )}
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 min-w-0">
-              <h3 className="text-sm font-semibold text-[var(--on-surface)] min-w-0 break-words line-clamp-2">{name}</h3>
+              <h3 className="text-sm font-semibold text-[var(--on-surface)] min-w-0 break-words line-clamp-3">{name}</h3>
             </div>
             <div className="text-xs mt-0.5">
               <span className="text-[var(--on-surface-variant)]">
@@ -195,7 +195,7 @@ export default function SubscriptionCard({ subscription, onClick, onToggle, onUp
                 </div>
               )}
               <div className="min-w-0">
-                <h3 className="text-base font-bold text-slate-100 tracking-tight break-words line-clamp-2">{name}</h3>
+                <h3 className="text-base font-bold text-slate-100 tracking-tight break-words line-clamp-3">{name}</h3>
                 <p className="text-xs text-slate-400 font-medium leading-tight mt-0.5 capitalize">
                   {plan_tier || frequency}
                 </p>

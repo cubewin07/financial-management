@@ -33,6 +33,7 @@ import CardHeader from '../components/ui/CardHeader';
 import NetWorthHistory from '../components/investments/NetWorthHistory';
 import useUserRows from '../hooks/useUserRows';
 import { currentMonthKey, shouldRecordNetWorth } from '../utils/netWorth';
+import FitAmount from '../components/ui/FitAmount';
 
 export default function InvestmentsPage({
   defaultCurrency = 'NZD',
@@ -301,7 +302,7 @@ export default function InvestmentsPage({
                   <div className="min-w-0 flex flex-col">
                     <h3 className="stat-label">Net worth</h3>
                     <p className="mt-1 text-4xl sm:text-5xl lg:text-4xl xl:text-5xl font-bold tracking-tight tabular-nums leading-none text-[var(--on-surface)] break-words">
-                      {allMissingConversion ? 'Not available' : formatCurrency(totalNetWorth, resolvedCurrency)}
+                      <FitAmount>{allMissingConversion ? 'Not available' : formatCurrency(totalNetWorth, resolvedCurrency)}</FitAmount>
                     </p>
                     <p className="mt-2 text-sm text-[var(--on-surface-variant)]">
                       Across {assets.length} {assets.length === 1 ? 'asset' : 'assets'}
@@ -350,9 +351,9 @@ export default function InvestmentsPage({
                       .sort((a, b) => b.total - a.total)
                       .map((cat, _, sorted) => (
                         <li key={cat.name}>
-                          <div className="flex items-baseline justify-between gap-3 text-sm">
-                            <span className="min-w-0 truncate font-medium text-[var(--on-surface)]">{cat.name}</span>
-                            <span className="shrink-0">
+                          <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
+                            <span className="font-medium text-[var(--on-surface)]">{cat.name}</span>
+                            <span className="ml-auto">
                               <span className="font-semibold tabular-nums text-[var(--on-surface)]">{formatCurrency(cat.total, resolvedCurrency)}</span>
                               <span className="inline-block w-11 text-right text-xs text-[var(--outline)]">{cat.displayPercent}%</span>
                             </span>
@@ -386,7 +387,7 @@ export default function InvestmentsPage({
                           >
                             <span className="flex items-center gap-3 min-w-0">
                               <span
-                                className="w-9 h-9 rounded-xl hidden min-[360px]:flex items-center justify-center shrink-0"
+                                className="w-9 h-9 rounded-xl hidden min-[22.5rem]:flex items-center justify-center shrink-0"
                                 style={{ backgroundColor: `${color}33`, color: `color-mix(in srgb, ${color} 65%, white)` }}
                                 aria-hidden="true"
                               >

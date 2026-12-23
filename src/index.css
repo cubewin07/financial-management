@@ -133,7 +133,7 @@ textarea {
 }
 
 /* iOS Safari zooms the page when a focused field is under 16px on phone screens. */
-@media (max-width: 639px) {
+@media (max-width: 39.9375rem) {
   @supports (-webkit-touch-callout: none) {
     input,
     select,
@@ -213,6 +213,23 @@ textarea {
     [class*='text-display']
   ) {
   font-variant-numeric: proportional-nums;
+}
+
+/* See FitAmount. 0.58em is the average width of a bold digit, separators included. */
+.fit-amount-box {
+  display: block;
+  container-type: inline-size;
+}
+
+.fit-amount {
+  display: block;
+  white-space: nowrap;
+}
+
+@supports (width: 1cqi) {
+  .fit-amount {
+    font-size: min(1em, calc(100cqi / (var(--chars) * 0.58)));
+  }
 }
 
 /* Charts: arrow keys move through the points, so the plot shows a focus ring only for keyboard users. */

@@ -114,7 +114,7 @@ export default function NotificationsPage({ subscriptions = [], defaultCurrency 
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="text-sm sm:text-base font-bold text-[var(--on-surface)] truncate group-hover:text-[var(--primary)] transition-colors">
+                      <h3 className="text-sm sm:text-base font-bold text-[var(--on-surface)] min-w-0 break-words group-hover:text-[var(--primary)] transition-colors">
                         {sub.label}
                       </h3>
                       <span className={`text-[11px] font-bold  px-2 py-0.5 rounded-full border shrink-0 ${

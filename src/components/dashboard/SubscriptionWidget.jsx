@@ -98,9 +98,9 @@ export default function SubscriptionWidget({ subscriptions = [], defaultCurrency
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
                   transition={{ duration: 0.2, delay: idx * 0.04 }}
-                  className="flex items-center justify-between py-3"
+                  className="flex flex-wrap items-center justify-between gap-y-1 py-3"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex flex-[1_1_9.5rem] items-center gap-3 min-w-0">
                     <SubscriptionWidgetLogo
                       logoUrl={logoUrl}
                       name={name}
@@ -108,7 +108,7 @@ export default function SubscriptionWidget({ subscriptions = [], defaultCurrency
                       displayInitials={displayInitials}
                     />
                     <div className="min-w-0">
-                      <p className="text-label-md text-white truncate font-bold">{name}</p>
+                      <p className="text-label-md text-white break-words font-bold">{name}</p>
                       <div className="flex items-center flex-wrap gap-x-1.5 gap-y-1 text-[var(--on-surface-variant)] text-label-sm mt-0.5">
                         <span className="whitespace-nowrap">{nextBilling}</span>
                         {isAlert && reminderText && (
@@ -119,7 +119,7 @@ export default function SubscriptionWidget({ subscriptions = [], defaultCurrency
                       </div>
                     </div>
                   </div>
-                  <div className="text-right shrink-0 ml-3">
+                  <div className="text-right shrink-0 ml-auto pl-3">
                     <span className="text-label-md text-[var(--on-surface)] font-bold inline-block tabular-nums">
                       {displayAmount}
                       <span className="text-xs font-normal text-[var(--outline)]">{sub.frequency === 'weekly' ? ' a week' : ' a month'}</span>

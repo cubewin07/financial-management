@@ -16,6 +16,7 @@ import { Plus } from 'lucide-react';
 import PageHeader from '../components/shell/PageHeader';
 import PlannedBillsSection from '../components/subscriptions/PlannedBillsSection';
 import UpcomingCharges from '../components/subscriptions/UpcomingCharges';
+import FitAmount from '../components/ui/FitAmount';
 
 function SubscriptionsPage({
   subscriptions = [],
@@ -119,7 +120,7 @@ function SubscriptionsPage({
             <div className="min-w-0">
               <h3 className="stat-label">Subscriptions each month</h3>
               <p className="mt-1 text-4xl sm:text-5xl lg:text-4xl xl:text-5xl font-bold tracking-tight tabular-nums leading-none text-[var(--on-surface)] break-words">
-                {formatCurrency(totalMonthlyBurden, resolvedCurrency)}
+                <FitAmount>{formatCurrency(totalMonthlyBurden, resolvedCurrency)}</FitAmount>
               </p>
               <p className="mt-2 text-sm text-[var(--on-surface-variant)]">{formatCurrency(annualBurden, resolvedCurrency)} a year</p>
               {missingConversionCount > 0 && (

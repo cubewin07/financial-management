@@ -90,7 +90,7 @@ export default function AdviceComposer({
             key={prompt.label}
             type="button"
             onClick={() => handleApplyPrompt(prompt.text)}
-            className={`min-h-[44px] sm:min-h-0 px-3 sm:px-2.5 py-2 sm:py-1 rounded-full text-xs font-medium bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 hover:text-white border border-white/[0.06] shrink-0 transition-colors cursor-pointer ${FOCUS}`}
+            className={`min-h-[44px] sm:min-h-[32px] px-3 sm:px-2.5 py-2 sm:py-1 rounded-full text-xs font-medium bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 hover:text-white border border-white/[0.06] shrink-0 transition-colors cursor-pointer ${FOCUS}`}
           >
             {prompt.label}
           </button>
@@ -126,13 +126,13 @@ export default function AdviceComposer({
         )}
 
         {/* Action Buttons */}
-        <div className="flex items-center justify-between gap-3 pt-1">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
           {suggestedNote ? (
             <button
               type="button"
               onClick={handleApplySuggested}
               disabled={disabled || isSubmitting}
-              className={`inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-0 px-3 py-2 rounded-xl text-xs font-semibold text-purple-300 hover:text-purple-200 hover:bg-purple-500/10 transition-colors cursor-pointer ${FOCUS}`}
+              className={`inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3 py-2 rounded-xl text-xs font-semibold text-purple-300 hover:text-purple-200 hover:bg-purple-500/10 transition-colors cursor-pointer ${FOCUS}`}
             >
               <Sparkles size={14} className="text-purple-400" />
               <span>Use suggestion</span>

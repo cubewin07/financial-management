@@ -52,7 +52,7 @@ export default function PlannedBillsSection({ bills = [], onAdd, onPay, onRemove
         Bills you know are coming. Ones due this month are counted in your forecast until you mark them paid.
       </p>
 
-      <form onSubmit={handleAdd} className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_auto] lg:items-end">
+      <form onSubmit={handleAdd} className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[2fr_1fr_1fr_1fr_auto] sm:items-end">
         <CustomInput
           label="Bill"
           placeholder="Car registration"
@@ -91,8 +91,8 @@ export default function PlannedBillsSection({ bills = [], onAdd, onPay, onRemove
             const overdue = bill.daysUntil < 0;
             const soon = bill.daysUntil >= 0 && bill.daysUntil <= 7;
             return (
-              <li key={bill.id} className="py-2.5 flex items-center gap-3 min-h-[60px]">
-                <div className="min-w-0 flex-1">
+              <li key={bill.id} className="py-2.5 flex flex-wrap items-center justify-end gap-x-3 gap-y-1 min-h-[60px]">
+                <div className="min-w-0 basis-full sm:basis-0 grow">
                   <p className="text-sm font-bold text-[var(--on-surface)] break-words">{bill.name}</p>
                   <p className="mt-0.5 text-xs text-[var(--on-surface-variant)] flex flex-wrap items-center gap-x-2">
                     <span>{formatShortDate(bill.due_date)}</span>
@@ -102,14 +102,14 @@ export default function PlannedBillsSection({ bills = [], onAdd, onPay, onRemove
                     <span>{bill.category}</span>
                   </p>
                 </div>
-                <span className="text-sm sm:text-base font-bold tabular-nums text-[var(--on-surface)]">
+                <span className="mr-auto sm:mr-0 text-base font-bold tabular-nums text-[var(--on-surface)]">
                   {formatCurrency(bill.amount, defaultCurrency)}
                 </span>
                 <button
                   type="button"
                   disabled={busyId === bill.id}
                   onClick={() => run(bill.id, () => onPay(bill))}
-                  className="btn-secondary h-9 w-9 sm:w-auto p-0 sm:px-3 justify-center rounded-lg text-xs shrink-0"
+                  className="btn-secondary h-11 w-11 sm:h-9 sm:w-auto p-0 sm:px-3 justify-center rounded-lg text-xs shrink-0"
                   aria-label={`Mark ${bill.name} paid`}
                   title={`Record ${bill.name} as an expense dated ${formatShortDate(getLocalDateString())}`}
                 >

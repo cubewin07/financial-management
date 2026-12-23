@@ -76,9 +76,9 @@ export default function DayOfWeekChart({ expenses = [], defaultCurrency = 'NZD',
         <h4 className="text-sm font-semibold text-[var(--on-surface)] mb-3">
           {isMultiMonth ? 'By week of the month, all months together' : 'Week by week'}
         </h4>
-        <ul className="space-y-2.5">
+        <ul className="grid grid-cols-[auto_minmax(2rem,1fr)_auto] items-center gap-x-3 gap-y-2.5 text-sm">
           {weeks.map((week, index) => (
-            <li key={week.label} className="grid grid-cols-[6.75rem_minmax(0,1fr)_auto] items-center gap-3 text-sm">
+            <li key={week.label} className="contents">
               <span className="text-[var(--on-surface-variant)]">{week.label}</span>
               <span className="h-2.5" aria-hidden="true">
                 <span className="block h-full rounded-r bg-[#7a6a45]" style={{ width: `${(week.total / maxWeek) * 100}%` }} />

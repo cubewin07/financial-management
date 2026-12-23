@@ -36,9 +36,9 @@ export default function MonthlySpendingChart({ data = [], defaultCurrency, previ
                   to={getTransactionsPath({ category: row.name, month })}
                   className="block -mx-2 px-2 py-1 -my-1 rounded-lg hover:bg-white/[0.04] transition-colors"
                 >
-                  <div className="flex items-baseline justify-between gap-3 text-sm">
-                    <span className="min-w-0 truncate font-medium text-[var(--on-surface)]">{row.name}</span>
-                    <span className="shrink-0 tabular-nums">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
+                    <span className="font-medium text-[var(--on-surface)]">{row.name}</span>
+                    <span className="ml-auto tabular-nums">
                       <span className="font-semibold text-[var(--on-surface)]">{formatCurrency(row.value, currency)}</span>
                       <span className="inline-block w-11 text-right text-xs text-[var(--outline)]">{share}%</span>
                     </span>

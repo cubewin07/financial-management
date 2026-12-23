@@ -116,7 +116,7 @@ export default function SplitsPage({ splits = [], onAddSplit, onSettle, onRemove
                       key={name}
                       type="button"
                       onClick={() => set('person', name)}
-                      className="min-h-[32px] px-2.5 rounded-full border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-xs font-medium text-[var(--on-surface)]"
+                      className="min-h-[44px] sm:min-h-[32px] max-w-full px-3 sm:px-2.5 rounded-full border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-xs font-medium text-[var(--on-surface)]"
                     >
                       {name}
                     </button>
@@ -168,21 +168,21 @@ export default function SplitsPage({ splits = [], onAddSplit, onSettle, onRemove
           {balances.length > 0 ? (
             <ul className="ruled-list">
               {balances.map((entry) => (
-                <li key={entry.person} className="py-2.5 flex items-center gap-3 min-h-[60px]">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-bold text-[var(--on-surface)] truncate">{entry.person}</p>
+                <li key={entry.person} className="py-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 min-h-[60px]">
+                  <div className="min-w-0 basis-full sm:basis-0 grow">
+                    <p className="text-sm font-bold text-[var(--on-surface)] break-words">{entry.person}</p>
                     <p className="text-xs text-[var(--on-surface-variant)]">
                       {entry.balance > 0 ? 'Owes you' : 'You owe'} for {entry.count} item{entry.count === 1 ? '' : 's'}
                     </p>
                   </div>
-                  <span className={`text-sm sm:text-base font-bold tabular-nums ${entry.balance > 0 ? 'text-emerald-300' : 'text-amber-300'}`}>
+                  <span className={`mr-auto sm:mr-0 text-base font-bold tabular-nums ${entry.balance > 0 ? 'text-emerald-300' : 'text-amber-300'}`}>
                     {money(Math.abs(entry.balance))}
                   </span>
                   <button
                     type="button"
                     disabled={busy === entry.person}
                     onClick={() => run(entry.person, () => onSettle(getOpenSplitIds(splits, entry.person)))}
-                    className="btn-secondary h-9 px-3 rounded-lg text-xs shrink-0"
+                    className="btn-secondary min-h-[44px] sm:min-h-[36px] px-4 sm:px-3 rounded-xl sm:rounded-lg text-xs shrink-0"
                   >
                     <Check size={14} /> Settle
                   </button>

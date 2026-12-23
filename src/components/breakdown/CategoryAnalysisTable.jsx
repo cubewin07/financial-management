@@ -214,7 +214,7 @@ export default function CategoryAnalysisTable({
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
                       <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: cat.color }} />
-                      <span className="text-sm font-semibold text-[var(--on-surface)] truncate">{cat.name}</span>
+                      <span className="min-w-0 text-sm font-semibold text-[var(--on-surface)] break-words">{cat.name}</span>
                       {isSelected && (
                         <span className="text-[11px] px-1.5 py-0.5 rounded bg-purple-400/20 text-purple-300 font-bold shrink-0">
                           Selected
@@ -312,7 +312,7 @@ export default function CategoryAnalysisTable({
                             e.stopPropagation();
                             onSelectCategory?.(isSelected ? null : cat.name);
                           }}
-                          className="flex items-center gap-2 text-left cursor-pointer focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-400 rounded"
+                          className="flex items-center gap-2 -my-1.5 py-1.5 text-left cursor-pointer focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-400 rounded"
                         >
                           <span
                             className="w-2.5 h-2.5 rounded-full shrink-0"

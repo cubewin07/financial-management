@@ -68,4 +68,28 @@ const has = (classes, name) => classes.includes(name);
   console.log('✓ advice month switcher wraps below its heading');
 }
 
+{
+  const expense = { id: 1, note: 'Anniversary dinner at the Harbourside', category: 'Food', date: '2026-12-01', amount: 1377500 };
+  const html = await renderPage('components/dashboard/TransactionList.jsx', { expenses: [expense], defaultCurrency: 'VND' });
+  assert.ok(!has(classesOf(html, 'Anniversary'), 'truncate'));
+  assert.match(html, />₫1,377,500</, 'đồng has no cents');
+  console.log('✓ long names wrap and đồng amounts carry no decimals');
+}
+
+{
+  const html = await renderPage('components/breakdown/PeriodSummary.jsx', {
+    total: 44963250,
+    currency: 'VND',
+    split: { fixedPercent: 0, fixedTotal: 0, discretionaryPercent: 100, discretionaryTotal: 44963250 },
+  });
+  assert.match(html, /class="fit-amount" style="--chars:11">₫44,963,250</, 'the headline amount shrinks by its length');
+  console.log('✓ large amounts stay on one line');
+}
+
+{
+  const config = (await import('../../tailwind.config.js')).default;
+  assert.ok(Object.values(config.theme.screens).every((width) => width.endsWith('rem')));
+  console.log('✓ breakpoints follow the reader’s text size');
+}
+
 console.log('All mobile clipping tests passed!');

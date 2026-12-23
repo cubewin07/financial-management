@@ -85,19 +85,19 @@ export default function TransactionList({
                     type="button"
                     disabled={recurring}
                     onClick={() => onOpenExpense && onOpenExpense(expense)}
-                    className={`w-full min-h-[60px] py-2.5 grid grid-cols-[auto_1fr_auto] gap-3 items-center text-left rounded-lg enabled:hover:bg-white/[0.03] enabled:cursor-pointer disabled:cursor-default ${FOCUS}`}
+                    className={`w-full min-h-[60px] py-2.5 grid grid-cols-[auto_minmax(0,1fr)_auto] max-[18rem]:grid-cols-[auto_minmax(0,1fr)] gap-3 items-center text-left rounded-lg enabled:hover:bg-white/[0.03] enabled:cursor-pointer disabled:cursor-default ${FOCUS}`}
                   >
                     <CategoryTile category={expense.category} />
                     <span className="min-w-0">
                       <span className="flex items-center gap-2 min-w-0">
-                        <span className="text-sm font-semibold truncate text-[var(--on-surface)]">{title}</span>
+                        <span className="min-w-0 text-sm font-semibold break-words line-clamp-3 text-[var(--on-surface)]">{title}</span>
                         {recurring && <Repeat size={13} className="text-[var(--secondary)] shrink-0" aria-label="Subscription" />}
                       </span>
-                      <span className="block text-xs text-[var(--on-surface-variant)] truncate mt-0.5">
+                      <span className="block text-xs text-[var(--on-surface-variant)] mt-0.5">
                         {[expense.category, expense.payment_method].filter(Boolean).join(', ')}
                       </span>
                     </span>
-                    <span className="text-right">
+                    <span className="text-right max-[18rem]:col-start-2 max-[18rem]:text-left">
                       <span className="block text-sm sm:text-base font-bold tabular-nums text-[var(--on-surface)]">
                         {formatCurrency(expense.amount, currency)}
                       </span>

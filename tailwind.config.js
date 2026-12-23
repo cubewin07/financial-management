@@ -36,6 +36,8 @@ const spruce = {
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
+    // In rem, so someone who enlarges their browser's text gets the roomier small-screen layout.
+    screens: { sm: '40rem', md: '48rem', lg: '64rem', xl: '80rem', '2xl': '96rem' },
     extend: {
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
@@ -55,5 +57,8 @@ export default {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // A phone held sideways: wide enough for one row, too short to spend height on bars.
+    ({ addVariant }) => addVariant('sideways', '@media (max-height: 28rem) and (min-width: 30rem)'),
+  ],
 };

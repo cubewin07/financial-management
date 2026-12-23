@@ -1,4 +1,5 @@
 import { formatCurrency } from '../../utils/finance';
+import FitAmount from '../ui/FitAmount';
 
 /**
  * The period's total, how much of it was fixed, and the figures behind it.
@@ -16,7 +17,7 @@ export default function PeriodSummary({ total = 0, delta = null, note, split, fi
         <div className="min-w-0">
           <h3 className="stat-label">Total spent</h3>
           <p className="mt-1 text-4xl sm:text-5xl font-bold tracking-tight tabular-nums leading-none text-[var(--on-surface)] break-words">
-            {formatCurrency(total, currency)}
+            <FitAmount>{formatCurrency(total, currency)}</FitAmount>
           </p>
           <p className="mt-2 text-sm text-[var(--on-surface-variant)]">
             {delta ? (
@@ -43,9 +44,9 @@ export default function PeriodSummary({ total = 0, delta = null, note, split, fi
             </div>
             <ul className="mt-3 space-y-1.5 text-sm">
               {parts.map((part) => (
-                <li key={part.label} className="flex items-baseline gap-2">
+                <li key={part.label} className="flex flex-wrap items-baseline gap-x-2">
                   <span className="w-2.5 h-2.5 rounded-[3px] shrink-0" style={{ backgroundColor: part.color }} aria-hidden="true" />
-                  <span className="min-w-0 text-[var(--on-surface-variant)]">{part.label}</span>
+                  <span className="flex-[1_1_6.5rem] text-[var(--on-surface-variant)]">{part.label}</span>
                   <span className="ml-auto shrink-0 font-semibold tabular-nums text-[var(--on-surface)]">{formatCurrency(part.amount, currency)}</span>
                   <span className="w-9 shrink-0 text-right text-xs tabular-nums text-[var(--outline)]">{part.percent}%</span>
                 </li>

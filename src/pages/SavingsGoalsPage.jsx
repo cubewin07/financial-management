@@ -23,6 +23,7 @@ import PageHeader from '../components/shell/PageHeader';
 import CardHeader from '../components/ui/CardHeader';
 import GoalPlanChart from '../components/savings/GoalPlanChart';
 import { getGoalPlan } from '../utils/goalPlan';
+import FitAmount from '../components/ui/FitAmount';
 
 const INITIAL_GOALS = [
   { id: 'starter-1', name: 'Emergency Fund', target_amount: 5000, current_amount: 3200, priority: 'high', deadline_date: '2026-12-31' },
@@ -406,7 +407,7 @@ export default function SavingsGoalsPage({
         <section className="glass-card p-4 sm:p-7 pb-1 sm:pb-3" aria-label="All goals together">
           <h3 className="stat-label">Saved so far</h3>
           <p className="mt-1 text-4xl sm:text-5xl font-bold tracking-tight tabular-nums leading-none text-[var(--on-surface)] break-words">
-            {formatCurrency(totalSavings)}
+            <FitAmount>{formatCurrency(totalSavings)}</FitAmount>
           </p>
           {totalTarget > 0 && (
             <>
@@ -552,8 +553,8 @@ export default function SavingsGoalsPage({
                 </div>
 
                 <div className="mt-auto">
-                  <div className="flex items-baseline justify-between gap-3">
-                    <p className="min-w-0">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                    <p>
                       <span className="text-2xl font-bold tracking-tight text-[var(--on-surface)] tabular-nums">{money(current)}</span>
                       {target > 0 && <> <span className="text-sm text-[var(--outline)] whitespace-nowrap">of {money(target)}</span></>}
                     </p>
@@ -570,7 +571,7 @@ export default function SavingsGoalsPage({
                   )}
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   {[50, 100].map((amount) => (
                     <button
                       key={amount}
@@ -590,7 +591,7 @@ export default function SavingsGoalsPage({
                     className="btn-secondary min-h-[44px] sm:min-h-[36px] px-3 rounded-lg text-xs ml-auto whitespace-nowrap"
                     aria-label={`Add another amount to ${goal.name}`}
                   >
-                    <Plus size={13} className="hidden min-[360px]:block" aria-hidden="true" /> Other amount
+                    <Plus size={13} className="hidden min-[22.5rem]:block" aria-hidden="true" /> Other amount
                   </button>
                 </div>
               </li>
