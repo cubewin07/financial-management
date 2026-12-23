@@ -105,6 +105,7 @@ export function getCategoryBadgeStyle(categoryName) {
   };
 }
 
+/** Uses the currency's own decimals: cents for dollars, none for đồng. */
 export function formatCurrency(value, currency = 'NZD', locale = 'en-NZ') {
   const numericValue = toFiniteAmount(value);
 
@@ -112,8 +113,6 @@ export function formatCurrency(value, currency = 'NZD', locale = 'en-NZ') {
     return new Intl.NumberFormat(locale || 'en-NZ', {
       style: 'currency',
       currency: currency || 'NZD',
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
     }).format(numericValue);
   } catch {
     return `NZ$${numericValue.toFixed(2)}`;
