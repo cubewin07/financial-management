@@ -23,6 +23,7 @@ import { getBudgetAlerts } from '../utils/budgetAlerts.js';
 import { getKnownPeople, getOpenSplitIds, getSplitBalances, planSplit } from '../utils/splits.js';
 import { buildMonthReport, formatMonthReportSummary, getMonthRunningTotals, getMonthlyHistory, getReportMonths } from '../utils/monthReport.js';
 import { getNetWorthChange, getNetWorthSeries, shouldRecordNetWorth } from '../utils/netWorth.js';
+import { getAverageLeftover, getGoalPlan } from '../utils/goalPlan.js';
 import { getIncomeForMonth, getIncomeHistory, sortIncomeEntries } from '../utils/incomeLog.js';
 import { describeDue, getPlannedBillsDueThisMonth, sortPlannedBills } from '../utils/plannedBills.js';
 import {
@@ -55,6 +56,39 @@ const sample = [
   assert.deepEqual(sortTransactions(sample, 'oldest').map((e) => e.id), [1, 2, 3, 'sub-exp-4']);
   assert.deepEqual(summarizeTransactions(sample), { count: 4, total: 321.79 });
   console.log('✓ transactions filter by text, category, dates and amounts, and sort');
+}
+
+{
+  const expenses = [
+    { date: '2026-11-05', amount: 1500 },
+    { date: '2026-10-05', amount: 2500 },
+    { date: '2026-09-05', amount: 900 },
+    { date: '2026-12-05', amount: 9999 },
+  ];
+  const incomeEntries = [
+    { received_on: '2026-11-15', amount: 2000 },
+    { received_on: '2026-10-15', amount: 2100 },
+    { received_on: '2026-12-15', amount: 2000 },
+  ];
+  assert.deepEqual(
+    getAverageLeftover({ expenses, incomeEntries, currentMonth: '2026-12' }),
+    { average: 50, months: 2 },
+    'averages finished months with income: 500 kept and 400 short, September and December left out',
+  );
+  assert.equal(getAverageLeftover({ expenses, currentMonth: '2026-12' }), null, 'no income means nothing to compare');
+
+  const now = new Date(2026, 11, 1, 12);
+  const goal = (id, target, saved, deadline) => ({ id, name: `Goal ${id}`, target_amount: target, current_amount: saved, deadline_date: deadline });
+  const plan = getGoalPlan([goal(1, 300, 0, '2027-02-28'), goal(2, 100, 100, '2027-02-28'), goal(3, 600, 0, '2027-05-30'), goal(4, 50, 0, null)], now);
+  assert.deepEqual(plan.series.map((item) => item.label), ['Goal 1', 'Goal 3'], 'reached goals and goals with no deadline need nothing');
+  assert.deepEqual(plan.months.map((row) => row.total), [200, 200, 200, 100, 100, 100], 'the total drops when a goal is done');
+  assert.equal(plan.months[0].month, '2026-12');
+  assert.equal(getGoalPlan([goal(1, 90000, 0, '2040-01-01')], now).months.length, 24, 'long goals stop at two years');
+  assert.deepEqual(getGoalPlan([], now), { series: [], months: [] });
+  const many = getGoalPlan([1, 2, 3, 4, 5, 6].map((id) => goal(id, 300, 0, '2027-02-28')), now);
+  assert.equal(many.series.at(-1).label, 'Other goals');
+  assert.equal(many.months[0].other, 200, 'goals past the fourth share one series');
+  console.log('✓ goal plan steps down as goals finish and compares with what is usually left');
 }
 
 {

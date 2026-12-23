@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { format } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
 import useModalDialog from '../hooks/useModalDialog';
 import { Plus, Trash2, X } from 'lucide-react';
 import {
   formatCurrency as baseFormatCurrency,
+  formatMonthLabel,
   getCurrencySymbol,
   getGoalPace,
   getGoalProgress,
@@ -19,6 +20,9 @@ import LoadingState from '../components/shell/LoadingState';
 import { CustomInput, CustomNumberInput, CustomSelect, CustomDatePicker } from '../components/ui/forms';
 import { useConfirm } from '../context/ConfirmationContext';
 import PageHeader from '../components/shell/PageHeader';
+import CardHeader from '../components/ui/CardHeader';
+import GoalPlanChart from '../components/savings/GoalPlanChart';
+import { getGoalPlan } from '../utils/goalPlan';
 
 const INITIAL_GOALS = [
   { id: 'starter-1', name: 'Emergency Fund', target_amount: 5000, current_amount: 3200, priority: 'high', deadline_date: '2026-12-31' },
@@ -39,6 +43,7 @@ export default function SavingsGoalsPage({
   previousCarryOver = 0,
   defaultCurrency = 'NZD',
   exchangeRates,
+  leftover = null,
   loading = false,
   error = '',
 }) {
@@ -326,6 +331,22 @@ export default function SavingsGoalsPage({
   }
 
   const monthlyNeeded = getMonthlySavingsNeeded(goals);
+  const plan = useMemo(() => getGoalPlan(goals), [goals]);
+  const nextDrop = plan.months.find((row) => row.total < monthlyNeeded);
+  const shortfall = leftover ? roundMoney(monthlyNeeded - leftover.average) : null;
+  const leftoverPeriod = leftover?.months === 1 ? 'last month' : `on average over the last ${leftover?.months} months`;
+  let planHeadline = `Your goals need ${formatCurrency(monthlyNeeded)} a month`;
+  let planAdvice = 'Log your income in Budget settings to see whether that fits what you usually have left.';
+  if (leftover && leftover.average <= 0) {
+    planHeadline = 'There is nothing left over for your goals yet';
+    planAdvice = `You spent ${formatCurrency(-leftover.average)} more than you earned ${leftoverPeriod}. Your goals need ${formatCurrency(monthlyNeeded)} a month.`;
+  } else if (leftover && shortfall > 0) {
+    planHeadline = `Your goals need ${formatCurrency(shortfall)} a month more than you usually have`;
+    planAdvice = `You had ${formatCurrency(leftover.average)} left after spending ${leftoverPeriod}. A later deadline or a smaller target brings the monthly amount down.`;
+  } else if (leftover) {
+    planHeadline = 'Your goals fit what you usually have left';
+    planAdvice = `You had ${formatCurrency(leftover.average)} left after spending ${leftoverPeriod}, and your goals need ${formatCurrency(monthlyNeeded)} a month.`;
+  }
   const completedCount = goals.filter((g) => Number(g.target_amount) > 0 && getGoalProgress(g).rawValue >= 100).length;
 
   const handleDirectDeposit = async (goalId, amount) => {
@@ -429,6 +450,17 @@ export default function SavingsGoalsPage({
                 ))}
             </div>
           </div>
+        </section>
+      )}
+
+      {plan.months.length > 0 && (
+        <section className="glass-card p-4 sm:p-6" aria-label="What your goals need each month">
+          <CardHeader title={planHeadline} className="!mb-1" />
+          <p className="text-sm text-[var(--on-surface-variant)] max-w-[75ch] text-pretty mb-5">
+            {planAdvice}
+            {nextDrop ? ` From ${formatMonthLabel(nextDrop.month)} they need ${formatCurrency(nextDrop.total)}.` : ''}
+          </p>
+          <GoalPlanChart plan={plan} leftover={leftover} currency={resolvedCurrency} />
         </section>
       )}
 

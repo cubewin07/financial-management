@@ -49,6 +49,7 @@ import useMembership from './hooks/useMembership';
 import useReceiptQueue from './hooks/useReceiptQueue';
 import useUserRows from './hooks/useUserRows';
 import { countUnreadFeedback } from './utils/reviewInsights';
+import { getAverageLeftover } from './utils/goalPlan';
 
 function App() {
   const navigate = useNavigate();
@@ -252,6 +253,10 @@ function App() {
 
   const plannedBills = useUserRows('planned_bills', authUserId, { orderBy: 'due_date', ascending: true });
   const incomeLog = useUserRows('income_entries', authUserId, { orderBy: 'received_on' });
+  const averageLeftover = useMemo(
+    () => getAverageLeftover({ expenses, incomeEntries: incomeLog.rows, currentMonth }),
+    [expenses, incomeLog.rows, currentMonth],
+  );
   const expenseSplits = useUserRows('expense_splits', authUserId, { orderBy: 'date' });
   const plannedBillsDue = useMemo(() => getPlannedBillsDueThisMonth(plannedBills.rows).total, [plannedBills.rows]);
 
@@ -573,6 +578,7 @@ function App() {
               previousCarryOver={previousCarryOver}
               defaultCurrency={userSettings?.default_currency}
               exchangeRates={exchangeRates}
+              leftover={averageLeftover}
               loading={savingsGoalsLoading}
               error={savingsGoalsLoadError}
             />
