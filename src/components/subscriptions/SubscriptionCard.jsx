@@ -82,7 +82,7 @@ export default function SubscriptionCard({ subscription, onClick, onToggle, onUp
     <div className={`glass-card relative overflow-hidden group transition-colors ${
       active 
         ? 'hover:border-[color-mix(in_srgb,var(--primary)_40%,transparent)]' 
-        : 'opacity-70'
+        : 'opacity-90'
     }`}>
       <button
         type="button"

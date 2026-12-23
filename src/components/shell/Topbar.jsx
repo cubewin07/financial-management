@@ -101,6 +101,15 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, bu
     PAGE_TITLES[location.pathname] ||
     (location.pathname.startsWith('/review-hub/') ? PAGE_TITLES['/review-hub'] : 'Page not found');
 
+  // Names the browser tab and history entry, and tells screen readers which page opened.
+  useEffect(() => {
+    const siteTitle = document.title;
+    document.title = `${pageTitle} | Luminous`;
+    return () => {
+      document.title = siteTitle;
+    };
+  }, [pageTitle]);
+
   useLayoutEffect(() => {
     if (!isOpen || typeof window === 'undefined') return undefined;
     const updatePosition = () => {

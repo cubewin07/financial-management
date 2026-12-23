@@ -71,6 +71,16 @@ export default function AppShell({
 
   return (
     <div className="min-h-[100dvh] bg-[var(--background)] flex">
+      <a
+        href="#main-content"
+        onClick={(event) => {
+          event.preventDefault();
+          document.getElementById('main-content')?.focus();
+        }}
+        className="btn-primary fixed left-4 top-3 z-[200] min-h-[44px] px-4 rounded-xl text-sm -translate-y-24 focus:translate-y-0"
+      >
+        Skip to content
+      </a>
       {/* Desktop Sidebar */}
       <div className="hidden lg:block w-[260px] fixed inset-y-0 left-0 z-20">
         <Sidebar
@@ -126,7 +136,7 @@ export default function AppShell({
       {/* Main Content Area */}
       <div className="flex-1 lg:pl-[260px] flex flex-col min-h-[100dvh] min-w-0">
         <Topbar onMenuClick={() => setIsMobileMenuOpen(true)} subscriptions={subscriptions} defaultCurrency={defaultCurrency} budgetAlerts={budgetAlerts} />
-        <main className="flex-1 p-4 sm:p-6 lg:p-10 pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-10 overflow-x-clip">
+        <main id="main-content" tabIndex={-1} className="outline-none flex-1 p-4 sm:p-6 lg:p-10 pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-10 overflow-x-clip">
           {/* Cap line length on wide monitors so cards keep their proportions */}
           <div className="mx-auto w-full max-w-[1400px]">{children}</div>
         </main>

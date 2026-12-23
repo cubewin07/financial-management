@@ -87,7 +87,7 @@ export default function Sidebar({
       <nav aria-label="Main" className="flex-1 px-3 pb-4 overflow-y-auto overscroll-contain space-y-5">
         {navSections.map((section) => (
           <div key={section.label}>
-            <p className="px-4 mb-1.5 text-[11px] font-bold  text-[var(--outline)] opacity-70">
+            <p className="px-4 mb-1.5 text-xs font-semibold text-[var(--outline)]">
               {section.label}
             </p>
             <div className="space-y-0.5">

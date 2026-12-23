@@ -200,7 +200,7 @@ export default function SplitsPage({ splits = [], onAddSplit, onSettle, onRemove
           <CardHeader title="History" eyebrow={splits.length > history.length ? `The latest ${history.length} of ${splits.length}` : undefined} />
           <ul className="ruled-list">
             {history.map((split) => (
-              <li key={split.id} className={`py-2.5 flex items-center gap-3 min-h-[56px] ${split.settled_at ? 'opacity-60' : ''}`}>
+              <li key={split.id} className={`py-2.5 flex items-center gap-3 min-h-[56px] ${split.settled_at ? 'opacity-75' : ''}`}>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-bold text-[var(--on-surface)] break-words">{split.description}</p>
                   <p className="text-xs text-[var(--on-surface-variant)]">
