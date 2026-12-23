@@ -21,7 +21,7 @@ import {
 } from '../utils/finance.js';
 import { getBudgetAlerts } from '../utils/budgetAlerts.js';
 import { getKnownPeople, getOpenSplitIds, getSplitBalances, planSplit } from '../utils/splits.js';
-import { buildMonthReport, formatMonthReportSummary, getMonthRunningTotals, getMonthlyHistory, getReportMonths } from '../utils/monthReport.js';
+import { buildMonthReport, formatMonthReportSummary, getMonthRunningTotals, getMonthlyHistory, getReportMonths, getUsualCategorySpending } from '../utils/monthReport.js';
 import { getNetWorthChange, getNetWorthSeries, shouldRecordNetWorth } from '../utils/netWorth.js';
 import { getAverageLeftover, getGoalPlan } from '../utils/goalPlan.js';
 import { getIncomeForMonth, getIncomeHistory, sortIncomeEntries } from '../utils/incomeLog.js';
@@ -89,6 +89,22 @@ const sample = [
   assert.equal(many.series.at(-1).label, 'Other goals');
   assert.equal(many.months[0].other, 200, 'goals past the fourth share one series');
   console.log('✓ goal plan steps down as goals finish and compares with what is usually left');
+}
+
+{
+  const expenses = [
+    { date: '2026-12-02', amount: 999, category: 'Food' },
+    { date: '2026-11-02', amount: 100, category: 'Food' },
+    { date: '2026-10-02', amount: 50, category: 'Food' },
+    { date: '2026-10-09', amount: 30, category: 'Health' },
+  ];
+  assert.deepEqual(
+    getUsualCategorySpending({ expenses, currentMonth: '2026-12' }),
+    { Food: 75, Health: 15 },
+    'averages the finished months there are, without the month in progress',
+  );
+  assert.deepEqual(getUsualCategorySpending({ expenses: expenses.slice(0, 1), currentMonth: '2026-12' }), {});
+  console.log('✓ usual spending per category ignores the month in progress');
 }
 
 {

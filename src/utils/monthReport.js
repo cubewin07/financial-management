@@ -118,6 +118,23 @@ export function getMonthlyHistory({ expenses = [], snapshots = [], currentMonth,
   }));
 }
 
+/**
+ * What each category usually costs a month: the average over the last `count` finished months,
+ * starting no earlier than the first month with spending. Empty without a finished month.
+ */
+export function getUsualCategorySpending({ expenses = [], currentMonth, count = 3 }) {
+  const first = (expenses || []).map((expense) => monthOf(expense?.date)).filter(Boolean).sort()[0];
+  const months = [];
+  for (let key = previousMonthKey(currentMonth); months.length < count && first && key >= first; key = previousMonthKey(key)) months.push(key);
+  const totals = {};
+  for (const expense of expenses || []) {
+    if (!months.includes(monthOf(expense?.date))) continue;
+    const name = expense.category || 'Other';
+    totals[name] = (totals[name] || 0) + (Number(expense.amount) || 0);
+  }
+  return Object.fromEntries(Object.entries(totals).map(([name, total]) => [name, roundCurrency(total / months.length)]));
+}
+
 /** Running totals for a month beside the month before it, by day of the month. */
 export function getMonthRunningTotals({ expenses = [], month, asOf = null }) {
   const dailyTotals = (key) => {

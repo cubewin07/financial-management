@@ -50,6 +50,7 @@ import useReceiptQueue from './hooks/useReceiptQueue';
 import useUserRows from './hooks/useUserRows';
 import { countUnreadFeedback } from './utils/reviewInsights';
 import { getAverageLeftover } from './utils/goalPlan';
+import { getUsualCategorySpending } from './utils/monthReport';
 
 function App() {
   const navigate = useNavigate();
@@ -257,6 +258,7 @@ function App() {
     () => getAverageLeftover({ expenses, incomeEntries: incomeLog.rows, currentMonth }),
     [expenses, incomeLog.rows, currentMonth],
   );
+  const usualSpending = useMemo(() => getUsualCategorySpending({ expenses, currentMonth }), [expenses, currentMonth]);
   const expenseSplits = useUserRows('expense_splits', authUserId, { orderBy: 'date' });
   const plannedBillsDue = useMemo(() => getPlannedBillsDueThisMonth(plannedBills.rows).total, [plannedBills.rows]);
 
@@ -594,6 +596,7 @@ function App() {
               onSaveCategoryLimits={updateCategoryLimits}
               defaultCurrency={userSettings?.default_currency}
               incomeLog={incomeLog}
+              usualSpending={usualSpending}
             />
           } />
           <Route path="/review-hub" element={reviewerHubPage} />

@@ -101,20 +101,21 @@ const expenseRow = (id, userId) => ({ id, user_id: userId, amount: 5, category: 
 }
 
 {
-  const disabledSaves = (html) =>
-    (html.match(/<button[^>]*>(?:(?!<\/button>).)*?Save[^<]*(?=<)/g) || [])
-      .filter((button) => /disabled=""/.test(button.slice(0, button.indexOf('>') + 1))).length;
+  const saveButtons = (html) =>
+    (html.match(/<button[^>]*>(?:(?!<\/button>).)*?Save[^<]*(?=<)/g) || []).map((button) => button.slice(0, button.indexOf('>') + 1));
   // Static rendering must not believe it has a DOM.
   delete globalThis.window;
   delete globalThis.document;
   const settingsPage = (props) => renderPage('pages/BudgetSettingsPage.jsx', props);
 
-  const ready = await settingsPage({});
-  assert.equal(disabledSaves(ready), 0);
-  const loading = await settingsPage({ loading: true });
-  assert.ok(disabledSaves(loading) >= 2, 'both save buttons wait for the settings to load');
-  const failed = await settingsPage({ error: 'down' });
-  assert.ok(disabledSaves(failed) >= 2);
+  // A budget that differs from the saved fields counts as an unsaved change, so the save bar shows.
+  assert.equal(saveButtons(await settingsPage({})).length, 0, 'nothing to save, no save button');
+  const ready = saveButtons(await settingsPage({ baseBudget: 500 }));
+  assert.equal(ready.length, 1);
+  assert.doesNotMatch(ready[0], /disabled=""/);
+  assert.equal(saveButtons(await settingsPage({ baseBudget: 500, loading: true })).length, 0, 'no saving while the settings load');
+  const failed = await settingsPage({ baseBudget: 500, error: 'down' });
+  assert.match(saveButtons(failed)[0], /disabled=""/, 'no saving over settings that did not load');
   assert.match(failed, /Saving is disabled/);
   console.log('✓ budget settings cannot be saved before they load');
 

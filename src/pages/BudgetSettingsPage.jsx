@@ -176,6 +176,7 @@ export default function BudgetSettingsPage({
   loading = false,
   error = '',
   incomeLog = null,
+  usualSpending = {},
 }) {
   // Until the saved values arrive the form holds zeros, and saving would overwrite the real budget.
   const isSaveBlocked = loading || Boolean(error);
@@ -450,24 +451,7 @@ export default function BudgetSettingsPage({
       <PageHeader
         title="Budget settings"
         description="Your income, your currency and a limit for each category."
-        actions={
-          <button
-            type="button"
-            onClick={handleSaveAll}
-            disabled={isSaving || isSaveBlocked}
-            className="btn-primary min-h-[44px] px-5 rounded-xl text-sm"
-          >
-            <Save size={16} />
-            <span>{isSaving ? 'Saving…' : 'Save changes'}</span>
-          </button>
-        }
-      >
-        {hasUnsavedChanges && (
-          <span className="inline-flex text-[11px] font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2.5 py-1 rounded-full">
-            Unsaved changes
-          </span>
-        )}
-      </PageHeader>
+      />
 
       {isSaveBlocked && (
         <p
@@ -479,37 +463,6 @@ export default function BudgetSettingsPage({
             : 'Loading your saved settings…'}
         </p>
       )}
-
-      {/* Save Notification Toast */}
-      <AnimatePresence>
-        {saveSuccess && (
-          <motion.div
-            initial={{ opacity: 0, y: -10, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -10, scale: 0.98 }}
-            transition={{ duration: 0.2 }}
-            role={saveFailed ? 'alert' : 'status'}
-            className={`flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl border shadow-xl ${saveFailed ? 'bg-rose-500/15 text-rose-300 border-rose-500/30' : 'bg-teal-500/15 text-teal-300 border-teal-500/30'}`}
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              {saveFailed ? (
-                <AlertTriangle size={20} className="shrink-0 text-rose-400" />
-              ) : (
-                <CheckCircle2 size={20} className="shrink-0 text-teal-400" />
-              )}
-              <span className="text-xs sm:text-sm font-semibold">{saveMessage}</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setSaveSuccess(false)}
-              aria-label="Dismiss notification"
-              className="min-w-[44px] min-h-[44px] sm:min-w-[40px] sm:min-h-[40px] flex items-center justify-center rounded-xl hover:bg-white/10 shrink-0 cursor-pointer"
-            >
-              <X size={16} />
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       <section className="glass-card p-4 sm:p-7" aria-label="Your monthly budget">
         <p className="stat-label">Your monthly budget</p>
@@ -760,6 +713,9 @@ export default function BudgetSettingsPage({
               const catColor = getCategoryColor(cat);
               const rawLimit = Number(limitsState[cat]);
               const limitVal = Number.isFinite(rawLimit) && rawLimit > 0 ? rawLimit : 0;
+              // Past spending is in the saved currency, so it says nothing about a newly picked one.
+              const usual = activeCurrency === (defaultCurrency || 'NZD') ? Number(usualSpending[cat]) || 0 : 0;
+              const belowUsual = limitVal > 0 && usual > limitVal;
               const percentOfTotal = hasBudget ? Math.round((limitVal / computedTotalMonthlyBudget) * 100) : null;
 
               return (
@@ -798,6 +754,13 @@ export default function BudgetSettingsPage({
                       onChange={(e) => handleCategoryLimitChange(cat, e.target.value)}
                       placeholder="Enter limit"
                     />
+                    {usual > 0 && (
+                      <p className={`mt-1.5 text-xs ${belowUsual ? 'text-amber-300' : 'text-[var(--on-surface-variant)]'}`}>
+                        {belowUsual
+                          ? `You usually spend ${formatCurrency(usual, activeCurrency)}, ${formatCurrency(usual - limitVal, activeCurrency)} more than this`
+                          : `You usually spend ${formatCurrency(usual, activeCurrency)} a month`}
+                      </p>
+                    )}
                   </div>
                 </div>
               );
@@ -812,25 +775,54 @@ export default function BudgetSettingsPage({
             </p>
           </div>
         )}
-
-        {/* Bottom Unified Save Bar */}
-        <div className="flex items-center justify-between sm:justify-end pt-3 gap-3 flex-wrap">
-          {hasUnsavedChanges && (
-            <span className="text-xs font-semibold text-amber-300 sm:mr-auto">
-              You have unsaved changes
-            </span>
-          )}
-          <button
-            type="button"
-            onClick={handleSaveAll}
-            disabled={isSaving || isSaveBlocked}
-            className="btn-primary w-full sm:w-auto min-h-[44px] py-2.5 px-6 rounded-xl text-xs sm:text-sm gap-2"
-          >
-            <Save size={16} />
-            <span>{isSaving ? 'Saving…' : 'Save changes'}</span>
-          </button>
-        </div>
       </section>
+
+      {/* Follows the page, clear of the phone tab bar, so saving and its result are always in view */}
+      <div className="sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] lg:bottom-6 z-20 space-y-2 empty:hidden">
+        <AnimatePresence>
+          {saveSuccess && (
+            <motion.div
+              initial={{ opacity: 0, y: 10, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.98 }}
+              transition={{ duration: 0.2 }}
+              role={saveFailed ? 'alert' : 'status'}
+              className={`flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl border shadow-xl ${saveFailed ? 'bg-[color-mix(in_srgb,var(--error)_16%,var(--surface-container-highest))] text-rose-300 border-rose-500/30' : 'bg-[color-mix(in_srgb,var(--secondary-container)_18%,var(--surface-container-highest))] text-teal-300 border-teal-500/30'}`}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                {saveFailed ? (
+                  <AlertTriangle size={20} className="shrink-0 text-rose-400" />
+                ) : (
+                  <CheckCircle2 size={20} className="shrink-0 text-teal-400" />
+                )}
+                <span className="text-xs sm:text-sm font-semibold">{saveMessage}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSaveSuccess(false)}
+                aria-label="Dismiss notification"
+                className="min-w-[44px] min-h-[44px] sm:min-w-[40px] sm:min-h-[40px] flex items-center justify-center rounded-xl hover:bg-white/10 shrink-0 cursor-pointer"
+              >
+                <X size={16} />
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+        {hasUnsavedChanges && !loading && (
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/15 bg-[var(--surface-container-highest)] p-2.5 pl-4 shadow-2xl">
+            <span className="text-sm font-semibold text-[var(--on-surface)]">You have unsaved changes</span>
+            <button
+              type="button"
+              onClick={handleSaveAll}
+              disabled={isSaving || isSaveBlocked}
+              className="btn-primary min-h-[44px] px-5 rounded-xl text-sm shrink-0"
+            >
+              <Save size={16} />
+              <span>{isSaving ? 'Saving…' : 'Save changes'}</span>
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
