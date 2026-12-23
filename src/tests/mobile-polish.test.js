@@ -39,17 +39,15 @@ console.log('--- Running mobile polish & chart tests ---');
     'SpendingBreakdownPage shows a mobile jump chip when a category filter is selected off-screen',
   );
 
-  const metricHtml = await renderPage('components/SummaryMetricCard.jsx', {
-    featured: true,
-    label: 'Budget Remaining',
-    value: '$1,234.56',
-    hint: '14 transactions recorded',
+  const summaryHtml = await renderPage('components/breakdown/PeriodSummary.jsx', {
+    total: 1234.56,
+    delta: { percent: 9, isIncrease: true },
+    split: { fixedPercent: 20, fixedTotal: 246.91, discretionaryPercent: 80, discretionaryTotal: 987.65 },
+    figures: [{ label: 'Largest expense', value: '$389.00', note: 'Noise-cancelling headphones, 22% of the total' }],
   });
-  const labelClass = metricHtml.match(/<span class="([^"]*)"[^>]*>Budget Remaining/)?.[1] || '';
-  const hintClass = metricHtml.match(/<span class="([^"]*)"[^>]*>14 transactions recorded/)?.[1] || '';
-  assert.ok(!labelClass.split(/\s+/).includes('truncate'), 'SummaryMetricCard label wraps instead of truncating');
-  assert.ok(!hintClass.split(/\s+/).includes('truncate'), 'SummaryMetricCard hint wraps instead of truncating');
-  console.log('✓ SpendingBreakdownPage adds mobile filter jump chip and SummaryMetricCard avoids clipping');
+  assert.doesNotMatch(summaryHtml, /class="[^"]*\btruncate\b/, 'PeriodSummary wraps its text instead of cutting it');
+  assert.match(summaryHtml, /9% more<\/span> than at this point last month/);
+  console.log('✓ SpendingBreakdownPage adds mobile filter jump chip and PeriodSummary avoids clipping');
 }
 
 {

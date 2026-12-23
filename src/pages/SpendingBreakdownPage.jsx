@@ -1,8 +1,7 @@
 import { useState, useMemo } from 'react';
 import { endOfMonth, format, parseISO, subDays } from 'date-fns';
-import { Calendar, CreditCard, Gauge, Layers, LayoutGrid, Clock, ListOrdered, Receipt, Wallet } from 'lucide-react';
+import { LayoutGrid, Clock, ListOrdered } from 'lucide-react';
 import PageHeader from '../components/shell/PageHeader';
-import SummaryMetricCard from '../components/SummaryMetricCard';
 import CardHeader from '../components/ui/CardHeader';
 import ChangeBars from '../components/charts/ChangeBars';
 import MonthlyHistoryChart from '../components/charts/MonthlyHistoryChart';
@@ -13,6 +12,7 @@ import VerdictBlock from '../components/breakdown/VerdictBlock';
 import TimePatternVerdict from '../components/breakdown/TimePatternVerdict';
 import TransactionVerdict from '../components/breakdown/TransactionVerdict';
 import DayOfWeekChart from '../components/breakdown/DayOfWeekChart';
+import PeriodSummary from '../components/breakdown/PeriodSummary';
 import PurchaseSizes from '../components/breakdown/PurchaseSizes';
 import SpendCalendar from '../components/breakdown/SpendCalendar';
 import {
@@ -234,19 +234,47 @@ function SpendingBreakdownPage({
       historicalDailyAvg: recurring?.historicalDailyAvg ?? null,
     });
     const safeAllowance = pace.safeDailyAllowance;
-    const isBurnUnderSafe = effectiveBudget > 0 ? !pace.isPacingOver : true;
     const largestSharePercent = expenseStats.maxTransaction && summary.totalSpent > 0
       ? Math.round((expenseStats.maxTransaction.amount / summary.totalSpent) * 100)
       : 0;
 
     return {
       safeAllowance,
-      isBurnUnderSafe,
       largestSharePercent,
     };
   }, [effectiveBudget, summary.totalSpent, recurring, expenseStats.maxTransaction]);
 
   const money = (value) => formatCurrency(value, defaultCurrency);
+
+  const isCurrentMonth = period === 'current-month';
+  const hasMonthBudget = isCurrentMonth && effectiveBudget > 0;
+  let periodFigure = { label: 'Typical expense', value: money(expenseStats.median), note: 'Half cost more, half cost less' };
+  if (hasMonthBudget) {
+    periodFigure = {
+      label: summary.remaining < 0 ? 'Over budget by' : 'Left to spend',
+      value: money(Math.abs(summary.remaining)),
+      note: `${Math.round((summary.totalSpent / effectiveBudget) * 100)}% of ${money(effectiveBudget)} used`,
+      tone: summary.remaining < 0 ? 'text-[var(--error)]' : undefined,
+    };
+  } else if (isCurrentMonth) {
+    periodFigure = { label: 'Left to spend', value: 'No budget set', note: 'Set one in Budget settings' };
+  } else if (monthlyAvgInfo.monthsCount > 1) {
+    periodFigure = { label: 'Average per month', value: money(monthlyAvgInfo.avg), note: `Over ${monthlyAvgInfo.displayMonths} months` };
+  }
+  const largest = expenseStats.maxTransaction;
+  const summaryFigures = [
+    periodFigure,
+    {
+      label: 'Average per day',
+      value: money(burnRate.dailyAvg),
+      note: hasMonthBudget ? `${money(currentMonthPacing.safeAllowance)} a day is safe from here` : `Over ${burnRate.daysCovered} days`,
+    },
+    {
+      label: 'Largest expense',
+      value: money(largest?.amount || 0),
+      note: largest ? `${largest.note || largest.category}, ${currentMonthPacing.largestSharePercent}% of the total` : 'Nothing spent yet',
+    },
+  ];
 
   const tabs = [
     { id: 'overview', label: 'Overview', icon: LayoutGrid },
@@ -350,91 +378,14 @@ function SpendingBreakdownPage({
         </div>
       )}
 
-      <div className="space-y-2.5 sm:space-y-3">
-        <div className="grid gap-2.5 sm:gap-3 grid-cols-2">
-          <SummaryMetricCard
-            featured
-            icon={CreditCard}
-            label="Total spent"
-            value={money(summary.totalSpent)}
-            delta={momDelta ? `${momDelta.isIncrease ? '+' : ''}${momDelta.percent}%` : undefined}
-            invertDeltaColor
-            hint={momDelta ? 'against this point last month' : `${summary.transactionCount} expenses`}
-          />
-
-          {period === 'current-month' ? (
-            <SummaryMetricCard
-              featured
-              variant={effectiveBudget <= 0 ? 'sky' : summary.remaining < 0 ? 'rose' : 'emerald'}
-              icon={Wallet}
-              label={summary.remaining < 0 && effectiveBudget > 0 ? 'Over budget by' : 'Left to spend'}
-              value={effectiveBudget > 0 ? money(Math.abs(summary.remaining)) : 'No budget set'}
-              hint={
-                effectiveBudget > 0
-                  ? `${Math.round((summary.totalSpent / effectiveBudget) * 100)}% of ${money(effectiveBudget)} used`
-                  : 'Set one in Budget settings'
-              }
-            />
-          ) : (
-            <SummaryMetricCard
-              featured
-              icon={Calendar}
-              label={monthlyAvgInfo.monthsCount > 1 ? 'Average per month' : 'Typical expense'}
-              value={money(monthlyAvgInfo.monthsCount > 1 ? monthlyAvgInfo.avg : expenseStats.median)}
-              hint={monthlyAvgInfo.monthsCount > 1 ? `Over ${monthlyAvgInfo.displayMonths} months` : 'Half cost more, half cost less'}
-            />
-          )}
-        </div>
-
-        <div className="grid gap-2.5 sm:gap-3 grid-cols-2 sm:grid-cols-3">
-          <SummaryMetricCard
-            variant={period === 'current-month' && effectiveBudget > 0 && !currentMonthPacing.isBurnUnderSafe ? 'amber' : 'cyan'}
-            icon={Gauge}
-            label="Average per day"
-            value={money(burnRate.dailyAvg)}
-            hint={
-              period === 'current-month' && effectiveBudget > 0
-                ? `${money(currentMonthPacing.safeAllowance)} a day is safe from here`
-                : `Over ${burnRate.daysCovered} days`
-            }
-          />
-
-          <SummaryMetricCard
-            icon={Receipt}
-            label="Largest expense"
-            value={money(expenseStats.maxTransaction?.amount || 0)}
-            hint={
-              expenseStats.maxTransaction
-                ? `${expenseStats.maxTransaction.note || expenseStats.maxTransaction.category}, ${currentMonthPacing.largestSharePercent}% of the total`
-                : 'Nothing spent yet'
-            }
-          />
-
-          <div className="col-span-2 sm:col-span-1 h-full">
-            <SummaryMetricCard
-              icon={Layers}
-              label="Fixed costs"
-              value={`${fixedVsDisc.fixedPercent}%`}
-              segmentedRatio={{
-                segments: [
-                  {
-                    label: 'Bills, subscriptions and health',
-                    percent: fixedVsDisc.fixedPercent,
-                    bgColor: 'bg-[#7a92c3]',
-                    amount: money(fixedVsDisc.fixedTotal),
-                  },
-                  {
-                    label: 'Everything else',
-                    percent: fixedVsDisc.discretionaryPercent,
-                    bgColor: 'bg-[var(--primary)]',
-                    amount: money(fixedVsDisc.discretionaryTotal),
-                  },
-                ],
-              }}
-            />
-          </div>
-        </div>
-      </div>
+      <PeriodSummary
+        total={summary.totalSpent}
+        delta={momDelta}
+        note={`${summary.transactionCount} expense${summary.transactionCount === 1 ? '' : 's'}`}
+        split={fixedVsDisc}
+        figures={summaryFigures}
+        currency={defaultCurrency}
+      />
 
       {/* Navigation View Tabs */}
       <div className="border-b border-white/10">

@@ -106,6 +106,15 @@ export default function MonthReportPage({
   };
 
   const over = report.budget > 0 && report.remaining < 0;
+  const overNames = report.overLimit.map((category) => category.name);
+  const limitsLine =
+    overNames.length > 0
+      ? `${new Intl.ListFormat('en', { type: 'conjunction' }).format(overNames)} went over ${overNames.length === 1 ? 'its limit' : 'their limits'}, by ${money(
+          report.overLimit.reduce((sum, category) => sum + category.spent - category.limit, 0),
+        )}${overNames.length === 1 ? '' : ' together'}.`
+      : report.categories.some((category) => category.limit)
+        ? `Every category with a limit ${isCurrent ? 'is' : 'stayed'} within it.`
+        : null;
   const used = report.usedPercent ?? 0;
   const monthName = formatMonthLabel(month).split(' ')[0];
   const previousName = formatMonthLabel(previousMonthKey(month)).split(' ')[0];
@@ -164,6 +173,7 @@ export default function MonthReportPage({
                 <p className={`mt-1 text-4xl sm:text-5xl lg:text-4xl xl:text-5xl font-bold tracking-tight tabular-nums leading-none ${over ? 'text-[var(--error)]' : 'text-[var(--on-surface)]'}`}>
                   {money(report.budget > 0 ? Math.abs(report.remaining) : report.spent)}
                 </p>
+                {limitsLine && <p className="mt-3 text-sm text-[var(--on-surface-variant)] text-pretty max-w-[42ch]">{limitsLine}</p>}
                 {report.budget > 0 && (
                   <div className="mt-5 lg:mt-auto lg:pt-6">
                     <div
