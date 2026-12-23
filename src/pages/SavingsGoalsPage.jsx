@@ -78,6 +78,7 @@ export default function SavingsGoalsPage({
     current_amount: '',
     priority: 'medium',
     deadline_date: '',
+    reward_label: '',
   });
 
   const goals = propGoals || localGoals;
@@ -159,6 +160,7 @@ export default function SavingsGoalsPage({
       currency: resolvedCurrency,
       priority: newGoal.priority,
       deadline_date: newGoal.deadline_date || null,
+      reward_label: newGoal.reward_label.trim(),
     };
 
     if (onAddGoal) {
@@ -183,7 +185,7 @@ export default function SavingsGoalsPage({
       ]);
     }
 
-    setNewGoal({ name: '', target_amount: '', current_amount: '', priority: 'medium', deadline_date: '' });
+    setNewGoal({ name: '', target_amount: '', current_amount: '', priority: 'medium', deadline_date: '', reward_label: '' });
     setAddGoalError('');
     setShowAddModal(false);
   };
@@ -564,6 +566,11 @@ export default function SavingsGoalsPage({
                     <div className="h-full rounded-full bg-[var(--secondary-container)]" style={{ width: `${clampedRenderPercent}%` }} />
                   </div>
                   <p className={`mt-2 text-xs ${statusTone}`}>{status}</p>
+                  {goal.reward_label && (
+                    <p className="mt-0.5 text-xs text-[var(--on-surface-variant)] break-words">
+                      {isCompleted ? 'Reward earned' : 'Reward'}: {goal.reward_label}
+                    </p>
+                  )}
                   {isForeign && !goal.conversion_missing && (
                     <p className="text-xs text-[var(--outline)] mt-0.5">
                       About {formatCurrency(goal.base_current_amount)} of {formatCurrency(goal.base_target_amount)}
@@ -704,6 +711,17 @@ export default function SavingsGoalsPage({
                       onChange={(val) => setNewGoal({ ...newGoal, deadline_date: val })}
                     />
                   </div>
+
+                  <CustomInput
+                    label="Reward when you reach it (optional)"
+                    placeholder="Dinner at the harbour"
+                    maxLength={80}
+                    value={newGoal.reward_label}
+                    onChange={(e) => {
+                      setNewGoal({ ...newGoal, reward_label: e.target.value });
+                      if (addGoalError) setAddGoalError('');
+                    }}
+                  />
 
                   {addGoalError && (
                     <p role="alert" className="text-xs font-medium text-rose-300 bg-rose-500/15 border border-rose-500/30 rounded-xl px-3.5 py-2.5">

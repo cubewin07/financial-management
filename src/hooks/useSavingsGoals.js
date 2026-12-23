@@ -8,6 +8,9 @@ const INITIAL_GOALS = [
   { id: 'starter-3', name: 'Vacation Trip', target_amount: 2500, current_amount: 1800, priority: 'low', deadline_date: '2026-09-15' },
 ];
 
+// PostgREST and Postgres codes for a column that a database without migration 029 does not have.
+const isMissingColumn = (error) => error?.code === 'PGRST204' || error?.code === '42703';
+
 const normalizeGoalCurrency = (value) => String(value || '').trim().toUpperCase() || 'NZD';
 
 export default function useSavingsGoals({ userId }) {
@@ -15,6 +18,7 @@ export default function useSavingsGoals({ userId }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [loadError, setLoadError] = useState(null);
+  const [reachedGoal, setReachedGoal] = useState(null);
   // The account the state above belongs to; anything else is stale.
   const [ownerId, setOwnerId] = useState(userId);
   const goalsRef = useRef(goals);
@@ -35,6 +39,7 @@ export default function useSavingsGoals({ userId }) {
     setGoals(goalsRef.current);
     setError(null);
     setLoadError(null);
+    setReachedGoal(null);
     setLoading(Boolean(userId));
 
     if (!userId) return;
@@ -93,6 +98,7 @@ export default function useSavingsGoals({ userId }) {
     const rawCurrent = Number(newGoal?.current_amount || 0);
     const currentAmount = Number.isFinite(rawCurrent) ? Math.max(0, roundCurrency(rawCurrent)) : 0;
     const currency = normalizeGoalCurrency(newGoal?.currency);
+    const rewardLabel = String(newGoal?.reward_label || '').trim().slice(0, 80);
 
     if (!trimmedName || targetAmount <= 0) {
       setError('Goal name and target amount greater than 0 are required.');
@@ -126,6 +132,7 @@ export default function useSavingsGoals({ userId }) {
           currency,
           priority: newGoal.priority || 'medium',
           deadline_date: newGoal.deadline_date || null,
+          ...(rewardLabel ? { reward_label: rewardLabel } : {}),
         },
       ])
       .select('*')
@@ -134,6 +141,9 @@ export default function useSavingsGoals({ userId }) {
     if (activeUserRef.current !== targetUserId) return null;
 
     if (error) {
+      if (rewardLabel && isMissingColumn(error)) {
+        return { error: { message: 'Rewards need database migration 029. Run it, or save this goal without a reward.' } };
+      }
       setError(error.message);
       return null;
     }
@@ -199,6 +209,38 @@ export default function useSavingsGoals({ userId }) {
     return true;
   };
 
+  /**
+   * Celebrates a goal the first time it reaches its target. Deposits only add, so one deposit crosses the target;
+   * reached_at keeps it to once after the target or the amount is edited, on any device.
+   */
+  const celebrateIfReached = async (goalId, amountBefore, amountAfter, targetUserId) => {
+    const goal = goalsRef.current.find((g) => String(g.id) === String(goalId));
+    if (!goal || goal.reached_at) return;
+    const target = Number(goal.target_amount);
+    if (!(target > 0) || roundCurrency(amountBefore) >= target || roundCurrency(amountAfter) < target) return;
+
+    const reachedAt = new Date().toISOString();
+    let isFirst = true;
+    if (targetUserId && isPersistedGoal(goalId)) {
+      const { data, error } = await supabase
+        .from('savings_goals')
+        .update({ reached_at: reachedAt })
+        .eq('id', goalId)
+        .eq('user_id', targetUserId)
+        .is('reached_at', null)
+        .select('id');
+      // The deposit is saved, so a failure to note the date must not look like a failed deposit.
+      if (error && !isMissingColumn(error)) console.warn('Failed to note that a goal was reached:', error);
+      isFirst = Boolean(error) || Boolean(data?.length);
+    }
+    if (activeUserRef.current !== targetUserId) return;
+    goalsRef.current = goalsRef.current.map((g) =>
+      String(g.id) === String(goalId) ? { ...g, reached_at: reachedAt } : g,
+    );
+    setGoals(goalsRef.current);
+    if (isFirst) setReachedGoal({ ...goal, reached_at: reachedAt });
+  };
+
   const addDeposit = async (goalId, amount) => {
     const targetUserId = userId;
     const raw = Number(amount);
@@ -232,7 +274,14 @@ export default function useSavingsGoals({ userId }) {
 
     applyToGoal(depositAmount);
 
-    if (!targetUserId || !isPersistedGoal(goalId)) return;
+    if (!targetUserId || !isPersistedGoal(goalId)) {
+      const total = Number(goalsRef.current.find((g) => String(g.id) === String(goalId))?.current_amount || 0);
+      // After this call returns, so the deposit form closes before the celebration opens.
+      setTimeout(() => celebrateIfReached(goalId, total - depositAmount, total, targetUserId));
+      return;
+    }
+
+    let savedTotal = NaN;
 
     const goalKey = String(goalId);
     pendingDepositsRef.current.set(
@@ -271,6 +320,7 @@ export default function useSavingsGoals({ userId }) {
             newTotal === null || newTotal === undefined || newTotal === '' ? NaN : Number(newTotal);
           if (Number.isFinite(parsedTotal)) {
             setGoalAmount(parsedTotal + remainingPending);
+            savedTotal = parsedTotal;
           }
           return;
         }
@@ -295,6 +345,7 @@ export default function useSavingsGoals({ userId }) {
         if (!updatedRows?.length) {
           throw new Error('Savings goal not found');
         }
+        savedTotal = amountToPersist;
         releasePending();
       } catch (err) {
         releasePending();
@@ -308,6 +359,12 @@ export default function useSavingsGoals({ userId }) {
       await write;
       if (activeUserRef.current === targetUserId) {
         setError(null);
+      }
+      if (Number.isFinite(savedTotal)) {
+        // Not awaited, so the deposit form closes before the celebration opens.
+        celebrateIfReached(goalId, savedTotal - depositAmount, savedTotal, targetUserId).catch((err) => {
+          console.warn('Failed to note that a goal was reached:', err);
+        });
       }
     } catch (updateError) {
       console.error('Failed to update savings goal deposit:', updateError);
@@ -328,6 +385,8 @@ export default function useSavingsGoals({ userId }) {
     addGoal,
     deleteGoal,
     addDeposit,
+    reachedGoal: isStale ? null : reachedGoal,
+    dismissReachedGoal: () => setReachedGoal(null),
     setGoals,
   };
 }

@@ -11,6 +11,7 @@ import AddExpenseModal from './components/AddExpenseModal';
 import BankImportModal from './components/expenses/BankImportModal';
 import { FileUp } from 'lucide-react';
 import PasswordRecoveryModal from './components/auth/PasswordRecoveryModal';
+import GoalReachedDialog from './components/savings/GoalReachedDialog';
 import DashboardPage from './pages/DashboardPage';
 import LoadingState from './components/shell/LoadingState';
 import DatabasePausedBanner from './components/shell/DatabasePausedBanner';
@@ -124,6 +125,8 @@ function App() {
     addGoal: handleAddGoal,
     deleteGoal: handleDeleteGoal,
     addDeposit: handleAddDeposit,
+    reachedGoal,
+    dismissReachedGoal,
     loading: savingsGoalsLoading,
     loadError: savingsGoalsLoadError,
     error: savingsGoalsError,
@@ -629,6 +632,7 @@ function App() {
         }}
       />
       <PasswordRecoveryModal />
+      <GoalReachedDialog goal={reachedGoal} onClose={dismissReachedGoal} />
       <AddExpenseModal
         defaultCurrency={userSettings?.default_currency}
         open={addExpenseOpen}
