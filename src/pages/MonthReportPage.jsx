@@ -20,6 +20,7 @@ import {
   getReportMonths,
   previousMonthKey,
 } from '../utils/monthReport';
+import { getTransactionsPath } from '../utils/transactionSearch';
 
 function Stat({ label, value, note }) {
   return (
@@ -255,32 +256,37 @@ export default function MonthReportPage({
               <ul className="space-y-4">
                 {report.categories.map((category) => (
                   <li key={category.name}>
-                    <div className="flex items-baseline justify-between gap-3 text-sm">
-                      <span className="min-w-0 truncate font-medium text-[var(--on-surface)]">{category.name}</span>
-                      <span className="shrink-0 font-semibold tabular-nums text-[var(--on-surface)]">{money(category.spent)}</span>
-                    </div>
-                    <div className="relative mt-1.5 h-2.5" aria-hidden="true">
-                      <div
-                        className="h-full rounded-r"
-                        style={{ width: `${(category.spent / barMax) * 100}%`, backgroundColor: getCategoryColor(category.name) }}
-                      />
-                      {category.limit ? (
-                        <span
-                          className="absolute -top-0.5 -bottom-0.5 w-0.5 rounded-full bg-[var(--on-surface)] ring-2 ring-[var(--surface-container)]"
-                          style={{ left: `calc(${(category.limit / barMax) * 100}% - 1px)` }}
+                    <Link
+                      to={getTransactionsPath({ category: category.name, month })}
+                      className="block -mx-2 px-2 py-1 -my-1 rounded-lg hover:bg-white/[0.04] transition-colors"
+                    >
+                      <div className="flex items-baseline justify-between gap-3 text-sm">
+                        <span className="min-w-0 truncate font-medium text-[var(--on-surface)]">{category.name}</span>
+                        <span className="shrink-0 font-semibold tabular-nums text-[var(--on-surface)]">{money(category.spent)}</span>
+                      </div>
+                      <div className="relative mt-1.5 h-2.5" aria-hidden="true">
+                        <div
+                          className="h-full rounded-r"
+                          style={{ width: `${(category.spent / barMax) * 100}%`, backgroundColor: getCategoryColor(category.name) }}
                         />
-                      ) : null}
-                    </div>
-                    <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-3 text-xs">
-                      <Change amount={category.change} currency={currency} />
-                      {category.limit ? (
-                        <span className={category.overLimit ? 'text-rose-300 font-semibold' : 'text-[var(--outline)]'}>
-                          {category.overLimit
-                            ? `${money(category.spent - category.limit)} over the ${money(category.limit)} limit`
-                            : `${money(category.limit)} limit`}
-                        </span>
-                      ) : null}
-                    </div>
+                        {category.limit ? (
+                          <span
+                            className="absolute -top-0.5 -bottom-0.5 w-0.5 rounded-full bg-[var(--on-surface)] ring-2 ring-[var(--surface-container)]"
+                            style={{ left: `calc(${(category.limit / barMax) * 100}% - 1px)` }}
+                          />
+                        ) : null}
+                      </div>
+                      <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-3 text-xs">
+                        <Change amount={category.change} currency={currency} />
+                        {category.limit ? (
+                          <span className={category.overLimit ? 'text-rose-300 font-semibold' : 'text-[var(--outline)]'}>
+                            {category.overLimit
+                              ? `${money(category.spent - category.limit)} over the ${money(category.limit)} limit`
+                              : `${money(category.limit)} limit`}
+                          </span>
+                        ) : null}
+                      </div>
+                    </Link>
                   </li>
                 ))}
               </ul>

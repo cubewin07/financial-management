@@ -5,6 +5,10 @@ import {
   buildTransactionsCsv,
   escapeCsvCell,
   filterTransactions,
+  getMonthOfDateRange,
+  getTransactionsPath,
+  readTransactionFilters,
+  writeTransactionFilters,
   sortTransactions,
   summarizeTransactions,
 } from '../utils/transactionSearch.js';
@@ -51,6 +55,23 @@ const sample = [
   assert.deepEqual(sortTransactions(sample, 'oldest').map((e) => e.id), [1, 2, 3, 'sub-exp-4']);
   assert.deepEqual(summarizeTransactions(sample), { count: 4, total: 321.79 });
   console.log('✓ transactions filter by text, category, dates and amounts, and sort');
+}
+
+{
+  const filters = { query: 'desk lamp', category: 'Food & drink', from: '2026-12-01', to: '2026-12-31', min: '5', max: '' };
+  assert.deepEqual(readTransactionFilters(writeTransactionFilters(filters)), filters, 'filters survive a round trip through the address');
+  assert.equal(writeTransactionFilters({ category: 'all', query: '' }).toString(), '', 'unset filters stay out of the address');
+  assert.deepEqual(
+    readTransactionFilters(new URLSearchParams('from=yesterday&to=2026-13-45&min=-5&max=lots')),
+    { query: '', category: 'all', from: '', to: '', min: '', max: '' },
+    'unusable values are ignored',
+  );
+  assert.equal(getTransactionsPath({ category: 'Food', month: '2027-02' }), '/transactions?category=Food&from=2027-02-01&to=2027-02-28');
+  assert.equal(getTransactionsPath(), '/transactions');
+  assert.equal(getMonthOfDateRange('2026-12-01', '2026-12-31'), '2026-12');
+  assert.equal(getMonthOfDateRange('2026-12-01', '2026-12-30'), null, 'part of a month is not a month');
+  assert.equal(getMonthOfDateRange('', '2026-12-31'), null);
+  console.log('✓ transaction filters can be linked to and read back');
 }
 
 {

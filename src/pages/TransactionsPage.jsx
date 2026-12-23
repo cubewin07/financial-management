@@ -1,28 +1,39 @@
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { format, isToday, isValid, isYesterday, parseISO } from 'date-fns';
 import { Download, MessageCircle, Repeat, Search, SlidersHorizontal, X } from 'lucide-react';
 import PageHeader from '../components/shell/PageHeader';
 import EmptyState from '../components/shell/EmptyState';
+import MonthlyHistoryChart from '../components/charts/MonthlyHistoryChart';
 import { CategoryTile } from '../components/ui/CategoryIcon';
 import { CustomDatePicker, CustomInput, CustomNumberInput, CustomSelect } from '../components/ui/forms';
 import {
   formatCurrency,
+  formatMonthLabel,
   formatShortDate,
+  getChartCategoryBreakdown,
   getCategoryFilterOptions,
+  getExpenseStats,
   getLocalDateString,
   isRecurringExpense,
 } from '../utils/finance';
+import { getMonthlyHistory } from '../utils/monthReport';
 import {
+  EMPTY_TRANSACTION_FILTERS,
   TRANSACTION_SORTS,
   buildTransactionsCsv,
   downloadTextFile,
   filterTransactions,
+  getMonthDateRange,
+  getMonthOfDateRange,
+  readTransactionFilters,
   sortTransactions,
   summarizeTransactions,
+  writeTransactionFilters,
 } from '../utils/transactionSearch';
 
 const PAGE_SIZE = 50;
-const EMPTY_FILTERS = { query: '', category: 'all', from: '', to: '', min: '', max: '' };
+const ANY_DATE = { from: '', to: '' };
 const DATE_SORTS = new Set(['newest', 'oldest']);
 
 function formatDayLabel(dateKey) {
@@ -46,7 +57,9 @@ function groupByDay(expenses, dayTotals) {
 }
 
 export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD', commentCounts = {}, onOpenComments, headerActions }) {
-  const [filters, setFilters] = useState(EMPTY_FILTERS);
+  // Filters live in the address, so other pages can link to a view and Back returns to it.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const filters = useMemo(() => readTransactionFilters(searchParams), [searchParams]);
   const [sort, setSort] = useState('newest');
   const [showMoreFilters, setShowMoreFilters] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -57,6 +70,7 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
     [expenses, filters, sort],
   );
   const { count, total } = summarizeTransactions(results);
+  const stats = useMemo(() => getExpenseStats(results), [results]);
   const groupedByDay = DATE_SORTS.has(sort);
   const dayTotals = useMemo(() => {
     const totals = new Map();
@@ -73,10 +87,50 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
   ).length;
   const isFiltered = activeFilterCount > 0 || filters.query.trim() !== '';
 
-  const setFilter = (key, value) => {
-    setFilters((current) => ({ ...current, [key]: value }));
+  const updateFilters = (changes) => {
+    setSearchParams(writeTransactionFilters({ ...filters, ...changes }), { replace: true });
     setVisibleCount(PAGE_SIZE);
   };
+  const setFilter = (key, value) => updateFilters({ [key]: value });
+
+  // Each part of the summary ignores its own filter, so the other months and categories stay in view.
+  const history = useMemo(
+    () =>
+      getMonthlyHistory({
+        expenses: filterTransactions(expenses, { ...filters, ...ANY_DATE }),
+        currentMonth: getLocalDateString().slice(0, 7),
+      }),
+    [expenses, filters],
+  );
+  const categories = useMemo(
+    () => getChartCategoryBreakdown(filterTransactions(expenses, { ...filters, category: 'all' })),
+    [expenses, filters],
+  );
+  const selectedMonth = getMonthOfDateRange(filters.from, filters.to);
+  const money = (value) => formatCurrency(value, defaultCurrency);
+  const dateLabel = selectedMonth
+    ? formatMonthLabel(selectedMonth)
+    : filters.from && filters.to
+      ? `${formatDayLabel(filters.from)} to ${formatDayLabel(filters.to)}`
+      : filters.from
+        ? `From ${formatDayLabel(filters.from)}`
+        : filters.to
+          ? `Up to ${formatDayLabel(filters.to)}`
+          : null;
+  const amountLabel =
+    filters.min && filters.max
+      ? `${money(filters.min)} to ${money(filters.max)}`
+      : filters.min
+        ? `${money(filters.min)} or more`
+        : filters.max
+          ? `${money(filters.max)} or less`
+          : null;
+  const activeFilters = [
+    filters.query.trim() && { label: `“${filters.query.trim()}”`, clear: { query: '' } },
+    dateLabel && { label: dateLabel, clear: ANY_DATE },
+    filters.category !== 'all' && { label: filters.category, clear: { category: 'all' } },
+    amountLabel && { label: amountLabel, clear: { min: '', max: '' } },
+  ].filter(Boolean);
 
   const handleExport = () => {
     const csv = buildTransactionsCsv(results, defaultCurrency);
@@ -170,25 +224,109 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--on-surface-variant)]">
-          <p aria-live="polite">
-            <span className="font-bold text-[var(--on-surface)] tabular-nums">{count}</span> transaction{count === 1 ? '' : 's'}
-            , <span className="font-bold text-[var(--on-surface)] tabular-nums">{formatCurrency(total, defaultCurrency)}</span> in total
-          </p>
-          {isFiltered && (
-            <button
-              type="button"
-              onClick={() => {
-                setFilters(EMPTY_FILTERS);
-                setVisibleCount(PAGE_SIZE);
-              }}
-              className="inline-flex items-center gap-1 min-h-[32px] px-2 rounded-lg font-semibold text-[var(--primary)] hover:bg-white/[0.05]"
-            >
-              <X size={14} /> Clear filters
-            </button>
-          )}
-        </div>
+        {isFiltered && (
+          <div className="flex flex-wrap items-center gap-2">
+            {activeFilters.map((item) => (
+              <button
+                key={item.label}
+                type="button"
+                onClick={() => updateFilters(item.clear)}
+                aria-label={`Remove filter ${item.label}`}
+                className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[32px] max-w-full pl-3 pr-2 rounded-full bg-[rgba(226,189,107,0.14)] text-xs font-semibold text-[var(--primary)] hover:bg-[rgba(226,189,107,0.22)]"
+              >
+                <span className="truncate">{item.label}</span> <X size={13} aria-hidden="true" className="shrink-0" />
+              </button>
+            ))}
+            {activeFilters.length > 1 && (
+              <button
+                type="button"
+                onClick={() => updateFilters(EMPTY_TRANSACTION_FILTERS)}
+                className="min-h-[44px] sm:min-h-[32px] px-2 rounded-lg text-xs font-semibold text-[var(--on-surface-variant)] hover:text-[var(--on-surface)] hover:bg-white/[0.05]"
+              >
+                Clear all
+              </button>
+            )}
+          </div>
+        )}
       </section>
+
+      {expenses.length > 0 && (
+        <section className="glass-card p-4 sm:p-6" aria-label="Summary of these transactions">
+          <div className="grid grid-cols-1 gap-5 lg:gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
+            <div className="min-w-0">
+              <h2 className="stat-label">{isFiltered ? 'Matching these filters' : 'All spending'}</h2>
+              <p aria-live="polite">
+                <span className="block mt-1 text-3xl sm:text-4xl font-bold tracking-tight tabular-nums leading-none text-[var(--on-surface)]">
+                  {money(total)}
+                </span>
+                <span className="block mt-2 text-sm text-[var(--on-surface-variant)]">
+                  {count} transaction{count === 1 ? '' : 's'}
+                </span>
+              </p>
+              {count > 1 && (
+                <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
+                  <div>
+                    <dt className="stat-label">Typical</dt>
+                    <dd className="text-base font-bold tabular-nums text-[var(--on-surface)]">{money(stats.median)}</dd>
+                  </div>
+                  <div>
+                    <dt className="stat-label">Largest</dt>
+                    <dd className="text-base font-bold tabular-nums text-[var(--on-surface)]">{money(stats.maxTransaction?.amount || 0)}</dd>
+                  </div>
+                </dl>
+              )}
+            </div>
+            {history.length > 1 && (
+              <div className="min-w-0">
+                <p className="text-xs text-[var(--on-surface-variant)] mb-1">
+                  {history.length === 12 ? 'Last 12 months' : 'By month'}. Pick a bar to see only that month
+                </p>
+                <div className="h-36">
+                  <MonthlyHistoryChart
+                    data={history}
+                    currency={defaultCurrency}
+                    selected={selectedMonth}
+                    onSelect={(month) => updateFilters(month === selectedMonth ? ANY_DATE : getMonthDateRange(month))}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+
+          {categories.length > 1 && (
+            <div className="mt-5 pt-5 border-t border-[var(--rule)]">
+              <div className="flex gap-0.5 h-2.5 rounded-full overflow-hidden" aria-hidden="true">
+                {categories.map((item) => (
+                  <div
+                    key={item.name}
+                    title={`${item.name}: ${money(item.value)}`}
+                    className={filters.category !== 'all' && filters.category !== item.name ? 'opacity-30' : undefined}
+                    style={{ flexGrow: item.value, flexBasis: 0, backgroundColor: item.color }}
+                  />
+                ))}
+              </div>
+              <div className="mt-2 sm:mt-3 -mx-4 px-2 sm:-mx-2 sm:px-0 flex sm:flex-wrap overflow-x-auto hide-scrollbar" role="group" aria-label="Filter by category">
+                {categories.map((item) => {
+                  const selected = filters.category === item.name;
+                  return (
+                    <button
+                      key={item.name}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => setFilter('category', selected ? 'all' : item.name)}
+                      className={`inline-flex items-center gap-2 shrink-0 min-h-[44px] sm:min-h-[32px] px-2 rounded-lg text-xs hover:bg-white/[0.05] ${selected ? 'bg-white/[0.08]' : ''}`}
+                    >
+                      <span className="w-2.5 h-2.5 rounded-[3px] shrink-0" style={{ backgroundColor: item.color }} aria-hidden="true" />
+                      <span className="text-[var(--on-surface-variant)]">{item.name}</span>
+                      <span className="font-semibold tabular-nums text-[var(--on-surface)]">{money(item.value)}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
 
       {results.length === 0 ? (
         <div className="glass-card p-6">

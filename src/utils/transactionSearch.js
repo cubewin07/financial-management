@@ -1,4 +1,7 @@
+import { endOfMonth, format, isValid, parseISO } from 'date-fns';
 import { isRecurringExpense, roundCurrency, sortExpenses } from './finance.js';
+
+export const EMPTY_TRANSACTION_FILTERS = { query: '', category: 'all', from: '', to: '', min: '', max: '' };
 
 export const TRANSACTION_SORTS = [
   { value: 'newest', label: 'Newest first' },
@@ -39,6 +42,50 @@ export function filterTransactions(expenses = [], filters = {}) {
     }
     return true;
   });
+}
+
+const isDateKey = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value) && isValid(parseISO(value));
+const isAmount = (value) => value !== '' && Number.isFinite(Number(value)) && Number(value) >= 0;
+
+/** Reads filters from the page address, ignoring anything that isn't a usable value. */
+export function readTransactionFilters(params) {
+  const get = (key) => params.get(key) || '';
+  return {
+    query: get('q'),
+    category: get('category') || 'all',
+    from: isDateKey(get('from')) ? get('from') : '',
+    to: isDateKey(get('to')) ? get('to') : '',
+    min: isAmount(get('min')) ? get('min') : '',
+    max: isAmount(get('max')) ? get('max') : '',
+  };
+}
+
+/** The address parameters for a set of filters, leaving out the ones that are not set. */
+export function writeTransactionFilters(filters = {}) {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries({ q: filters.query, category: filters.category, from: filters.from, to: filters.to, min: filters.min, max: filters.max })) {
+    if (value && value !== 'all') params.set(key, value);
+  }
+  return params;
+}
+
+/** First and last day of a month ('yyyy-MM') as filter dates. */
+export function getMonthDateRange(month) {
+  return { from: `${month}-01`, to: format(endOfMonth(parseISO(`${month}-01`)), 'yyyy-MM-dd') };
+}
+
+/** The month ('yyyy-MM') a date range covers exactly, or null. */
+export function getMonthOfDateRange(from, to) {
+  if (!isDateKey(from || '') || !isDateKey(to || '')) return null;
+  const month = from.slice(0, 7);
+  const range = getMonthDateRange(month);
+  return range.from === from && range.to === to ? month : null;
+}
+
+/** Address of the transactions page showing one category, one month, or both. */
+export function getTransactionsPath({ category = 'all', month = null } = {}) {
+  const search = writeTransactionFilters({ category, ...(month ? getMonthDateRange(month) : {}) }).toString();
+  return search ? `/transactions?${search}` : '/transactions';
 }
 
 export function sortTransactions(expenses = [], sort = 'newest') {
