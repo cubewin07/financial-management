@@ -206,11 +206,11 @@ export default function BankImportModal({ open, onClose, onImport, pastExpenses 
                           {candidates.map((candidate) => (
                             <li
                               key={candidate.key}
-                              className={`py-2.5 grid grid-cols-[auto_1fr_auto] sm:grid-cols-[auto_1fr_10rem_5.5rem] items-center gap-x-3 gap-y-2 ${candidate.include ? '' : 'opacity-55'}`}
+                              className={`py-2.5 grid grid-cols-[auto_minmax(0,1fr)_auto] sm:grid-cols-[auto_minmax(0,1fr)_10rem_minmax(5.5rem,auto)] items-center gap-x-3 gap-y-2 ${candidate.include ? '' : 'opacity-55'}`}
                             >
                               <CustomCheckbox checked={candidate.include} onChange={(checked) => override(candidate.key, { include: checked })} />
                               <div className="min-w-0">
-                                <p className="text-sm font-semibold text-[var(--on-surface)] truncate">{candidate.description}</p>
+                                <p className="text-sm font-semibold text-[var(--on-surface)] break-words">{candidate.description}</p>
                                 <p className="text-[11px] text-[var(--on-surface-variant)]">
                                   {formatShortDate(candidate.date)}
                                   {candidate.duplicate && <span className="text-amber-300 font-semibold">, already added</span>}

@@ -164,7 +164,7 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, bu
   }, [location.pathname]);
 
   return (
-    <header className="h-16 flex items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 bg-[var(--background)] border-b border-[var(--rule)] z-30 relative">
+    <header className="h-16 sideways:h-12 flex items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 bg-[var(--background)] border-b border-[var(--rule)] z-30 relative">
       {/* ---------- Left: menu, page name (phones), month progress ---------- */}
       <div className="flex items-center gap-3 min-w-0">
         <button
@@ -177,7 +177,7 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, bu
         </button>
 
         {/* Phones scroll the page headline away, so the bar names the page there. Wider screens have the sidebar. */}
-        <h1 className="sm:sr-only text-lg max-[359px]:text-base font-bold tracking-tight text-[var(--on-surface)] truncate">
+        <h1 className="sm:sr-only text-lg max-[22.4375rem]:text-base font-bold tracking-tight text-[var(--on-surface)] truncate">
           {pageTitle}
         </h1>
 
@@ -259,8 +259,9 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, bu
                       transformOrigin: 'top right',
                       top: `${panelPos.top}px`,
                       right: `${panelPos.right}px`,
+                      maxHeight: `calc(100dvh - ${panelPos.top + 12}px)`,
                     }}
-                    className="fixed w-[min(calc(100vw-2rem),24rem)] glass-card p-4 rounded-2xl shadow-2xl border border-[var(--outline-variant)] bg-[var(--surface-container-high)] z-[120] overscroll-contain"
+                    className="fixed w-[min(calc(100vw-2rem),24rem)] flex flex-col glass-card p-4 rounded-2xl shadow-2xl border border-[var(--outline-variant)] bg-[var(--surface-container-high)] z-[120] overscroll-contain"
                   >
                     <div className="flex items-center justify-between mb-3 pb-2 border-b border-[var(--outline-variant)]">
                       <div>
@@ -284,7 +285,7 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, bu
                     </div>
 
                     {hasAlerts ? (
-                      <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                      <div className="space-y-2 min-h-0 max-h-64 overflow-y-auto pr-1">
                         {budgetAlerts.slice(0, 2).map((alert) => (
                           <Link
                             key={alert.id}
@@ -314,7 +315,7 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, bu
                               className="p-2.5 rounded-xl bg-[var(--surface-container-low)] border border-white/5 hover:border-white/15 transition-colors flex items-center justify-between gap-3"
                             >
                               <div className="min-w-0">
-                                <p className="text-label-md font-semibold text-[var(--on-surface)] truncate">{sub.label}</p>
+                                <p className="text-label-md font-semibold text-[var(--on-surface)] break-words">{sub.label}</p>
                                 <p className="text-label-sm text-[var(--secondary)] flex items-center gap-1">
                                   <Calendar size={10} /> {formatNextBilling(sub.nextBilling)}
                                 </p>
@@ -350,7 +351,7 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, bu
                       </p>
                     )}
 
-                    <div className="mt-3 pt-2 border-t border-[var(--outline-variant)] text-center">
+                    <div className="shrink-0 mt-3 pt-2 border-t border-[var(--outline-variant)] text-center">
                       <Link
                         to="/notifications"
                         onClick={() => setIsOpen(false)}

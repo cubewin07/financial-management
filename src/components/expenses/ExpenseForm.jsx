@@ -522,7 +522,7 @@ export default function ExpenseForm({ onSubmit, onCancel, userId = 'local-owner'
                         key={merchant.label}
                         type="button"
                         onClick={() => applyNote(merchant.label, merchant.category)}
-                        className="min-h-[32px] px-2.5 rounded-full border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-xs font-medium text-[var(--on-surface)] transition-colors"
+                        className="min-h-[44px] sm:min-h-[32px] px-3 sm:px-2.5 rounded-full border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-xs font-medium text-[var(--on-surface)] transition-colors"
                       >
                         {merchant.label}
                       </button>

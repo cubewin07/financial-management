@@ -163,7 +163,7 @@ export default function MobileBottomNav({ onAddExpense, unreadFeedbackCount = 0,
       {/* Main Glass Bottom Bar */}
       <nav
         aria-label="Mobile Navigation"
-        className="fixed bottom-0 left-0 right-0 z-40 lg:hidden bg-[color-mix(in_srgb,var(--surface-container-lowest)_92%,transparent)] backdrop-blur-2xl border-t border-[color-mix(in_srgb,var(--outline-variant)_40%,transparent)] px-3 pt-1.5 pb-[max(0.6rem,env(safe-area-inset-bottom))]"
+        className="fixed bottom-0 left-0 right-0 z-40 lg:hidden bg-[color-mix(in_srgb,var(--surface-container-lowest)_92%,transparent)] backdrop-blur-2xl border-t border-[color-mix(in_srgb,var(--outline-variant)_40%,transparent)] px-3 pt-1.5 pb-[max(0.6rem,env(safe-area-inset-bottom))] sideways:py-0.5"
       >
         <div className="max-w-md mx-auto flex items-center justify-between relative">
           {/* Home */}
@@ -171,7 +171,7 @@ export default function MobileBottomNav({ onAddExpense, unreadFeedbackCount = 0,
             to="/"
             end
             className={({ isActive }) =>
-              `min-h-[44px] flex flex-col items-center justify-center flex-1 py-1 transition-all ${
+              `min-h-[44px] flex flex-col items-center justify-center flex-1 py-1 sideways:flex-row sideways:gap-1 sideways:py-0 transition-all ${
                 isActive ? 'text-[var(--primary)]' : 'text-[var(--on-surface-variant)] hover:text-[var(--on-surface)]'
               }`
             }
@@ -196,7 +196,7 @@ export default function MobileBottomNav({ onAddExpense, unreadFeedbackCount = 0,
           <NavLink
             to="/breakdown"
             className={({ isActive }) =>
-              `min-h-[44px] flex flex-col items-center justify-center flex-1 py-1 transition-all ${
+              `min-h-[44px] flex flex-col items-center justify-center flex-1 py-1 sideways:flex-row sideways:gap-1 sideways:py-0 transition-all ${
                 isActive ? 'text-[var(--primary)]' : 'text-[var(--on-surface-variant)] hover:text-[var(--on-surface)]'
               }`
             }
@@ -236,7 +236,7 @@ export default function MobileBottomNav({ onAddExpense, unreadFeedbackCount = 0,
           <NavLink
             to="/subscriptions"
             className={({ isActive }) =>
-              `min-h-[44px] flex flex-col items-center justify-center flex-1 py-1 transition-all ${
+              `min-h-[44px] flex flex-col items-center justify-center flex-1 py-1 sideways:flex-row sideways:gap-1 sideways:py-0 transition-all ${
                 isActive ? 'text-[var(--primary)]' : 'text-[var(--on-surface-variant)] hover:text-[var(--on-surface)]'
               }`
             }
@@ -262,7 +262,7 @@ export default function MobileBottomNav({ onAddExpense, unreadFeedbackCount = 0,
             type="button"
             aria-expanded={isMoreOpen}
             onClick={() => setIsMoreOpen(!isMoreOpen)}
-            className={`min-h-[44px] flex flex-col items-center justify-center flex-1 py-1 transition-all ${
+            className={`min-h-[44px] flex flex-col items-center justify-center flex-1 py-1 sideways:flex-row sideways:gap-1 sideways:py-0 transition-all ${
               isMoreActive || isMoreOpen ? 'text-[var(--primary)]' : 'text-[var(--on-surface-variant)] hover:text-[var(--on-surface)]'
             }`}
             aria-label="More navigation options"

@@ -68,7 +68,7 @@ export default function Sidebar({
       </div>
 
       {/* Add Expense CTA */}
-      <div className="px-4 mb-6 shrink-0">
+      <div className="px-4 mb-6 lg:[@media(max-height:50rem)]:mb-3 shrink-0">
         <button
           type="button"
           onClick={onAddExpense}
@@ -84,7 +84,7 @@ export default function Sidebar({
       </div>
 
       {/* Nav */}
-      <nav aria-label="Main" className="flex-1 px-3 pb-4 overflow-y-auto overscroll-contain space-y-5">
+      <nav aria-label="Main" className="flex-1 px-3 pb-4 overflow-y-auto overscroll-contain space-y-5 lg:[@media(max-height:50rem)]:space-y-3">
         {navSections.map((section) => (
           <div key={section.label}>
             <p className="px-4 mb-1.5 text-xs font-semibold text-[var(--outline)]">
@@ -100,7 +100,7 @@ export default function Sidebar({
                     end={targetPath === '/'}
                     onClick={onNavigate}
                     className={({ isActive }) =>
-                      `group/nav flex items-center gap-3 pl-4 pr-3 py-2.5 min-h-[44px] rounded-xl text-label-md transition-colors duration-200 relative overflow-hidden ${
+                      `group/nav flex items-center gap-3 pl-4 pr-3 py-2.5 min-h-[44px] lg:[@media(max-height:50rem)]:py-1.5 lg:[@media(max-height:50rem)]:min-h-[38px] rounded-xl text-label-md transition-colors duration-200 relative overflow-hidden ${
                         isActive
                           ? 'bg-[rgba(226,189,107,0.12)] text-[var(--on-surface)] font-semibold'
                           : 'text-[var(--on-surface-variant)] hover:text-[var(--on-surface)] hover:bg-white/[0.04]'
@@ -137,13 +137,13 @@ export default function Sidebar({
       </nav>
 
       {/* Footer */}
-      <div className="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-[var(--outline-variant)] shrink-0">
-        <div className="flex items-center gap-3 mb-4 px-2">
-          <div className="w-8 h-8 rounded-full bg-[var(--primary-container)] flex items-center justify-center text-[var(--on-primary)] text-label-md font-bold">
+      <div className="p-4 lg:[@media(max-height:50rem)]:pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-[var(--outline-variant)] shrink-0">
+        <div className="flex items-center gap-3 mb-4 lg:[@media(max-height:50rem)]:mb-1 px-2">
+          <div className="w-8 h-8 rounded-full shrink-0 bg-[var(--primary-container)] flex items-center justify-center text-[var(--on-primary)] text-label-md font-bold">
             {userEmail?.[0]?.toUpperCase() || 'U'}
           </div>
           <div className="flex-1 min-w-0 flex items-center gap-2">
-            <p className="text-label-md text-[var(--on-surface)] truncate">{userEmail}</p>
+            <p title={userEmail} className="text-label-md leading-snug text-[var(--on-surface)] line-clamp-2 [overflow-wrap:anywhere]">{userEmail}</p>
             {isProMember && (
               <span className="text-[11px]  px-2 py-0.5 rounded-full bg-[var(--primary)] text-[var(--on-primary)] font-bold">
                 Pro

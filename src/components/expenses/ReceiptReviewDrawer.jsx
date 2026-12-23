@@ -362,13 +362,13 @@ export default function ReceiptReviewDrawer({
                           onChange={(e) => handleItemChange(idx, 'item', e.target.value)}
                           placeholder="Item or product name"
                           aria-label={`Item ${idx + 1} name`}
-                          className="w-full bg-transparent text-base sm:text-sm font-semibold text-slate-100 placeholder-slate-500 focus:outline-none focus:text-purple-200 border-b border-transparent focus:border-purple-500/50 pb-0.5 transition-colors"
+                          className="w-full min-h-[44px] sm:min-h-0 bg-transparent text-base sm:text-sm font-semibold text-slate-100 placeholder-slate-500 focus:outline-none focus:text-purple-200 border-b border-transparent focus:border-purple-500/50 pb-0.5 transition-colors"
                         />
                       </div>
 
                       <div className="flex items-center gap-1 sm:gap-1.5 flex-shrink-0">
                         {/* Price Input with tight currency adornment */}
-                        <div className="flex items-center gap-1 bg-slate-900/80 hover:bg-slate-900 focus-within:border-purple-500/50 focus-within:ring-1 focus-within:ring-purple-500/30 rounded-lg px-2 py-1 border border-white/10 transition-all">
+                        <div className="flex items-center gap-1 bg-slate-900/80 hover:bg-slate-900 focus-within:border-purple-500/50 focus-within:ring-1 focus-within:ring-purple-500/30 rounded-lg px-2 sm:py-1 border border-white/10 transition-all">
                           <span className="text-xs font-semibold text-purple-400/80">{getCurrencySymbol(defaultCurrency)}</span>
                           <input
                             type="number"
@@ -380,7 +380,7 @@ export default function ReceiptReviewDrawer({
                             onWheel={(e) => e.currentTarget.blur()}
                             onChange={(e) => handleItemChange(idx, 'amount', e.target.value)}
                             aria-label={`Amount for ${itemLabel}`}
-                            className="w-20 bg-transparent text-right text-base sm:text-xs font-bold text-slate-100 focus:outline-none tabular-nums"
+                            className="w-20 min-h-[42px] sm:min-h-0 bg-transparent text-right text-base sm:text-xs font-bold text-slate-100 focus:outline-none tabular-nums"
                           />
                         </div>
 
