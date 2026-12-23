@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { useLocation, useNavigationType, useSearchParams } from 'react-router-dom';
 import { format, isToday, isValid, isYesterday, parseISO } from 'date-fns';
 import { Download, MessageCircle, Repeat, Search, SlidersHorizontal, X } from 'lucide-react';
 import PageHeader from '../components/shell/PageHeader';
@@ -57,9 +57,17 @@ function groupByDay(expenses, dayTotals) {
 }
 
 export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD', commentCounts = {}, onOpenComments, headerActions }) {
-  // Filters live in the address, so other pages can link to a view and Back returns to it.
+  // Filters are copied to the address, so other pages can link to a view and a reload keeps it. The fields
+  // read from state, because the address updates a moment after each keystroke.
   const [searchParams, setSearchParams] = useSearchParams();
-  const filters = useMemo(() => readTransactionFilters(searchParams), [searchParams]);
+  const [filters, setFilters] = useState(() => readTransactionFilters(searchParams));
+  const { key: locationKey } = useLocation();
+  const navigationType = useNavigationType();
+  useEffect(() => {
+    // Our own updates replace the address; anything else is a link or Back, which sets the filters.
+    if (navigationType !== 'REPLACE') setFilters(readTransactionFilters(searchParams));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per navigation
+  }, [locationKey]);
   const [sort, setSort] = useState('newest');
   const [showMoreFilters, setShowMoreFilters] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -82,13 +90,11 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
   }, [results]);
   const visible = results.slice(0, visibleCount);
   const groups = groupedByDay ? groupByDay(visible, dayTotals) : [{ key: 'all', items: visible }];
-  const activeFilterCount = ['category', 'from', 'to', 'min', 'max'].filter(
-    (key) => filters[key] && filters[key] !== 'all',
-  ).length;
-  const isFiltered = activeFilterCount > 0 || filters.query.trim() !== '';
 
   const updateFilters = (changes) => {
-    setSearchParams(writeTransactionFilters({ ...filters, ...changes }), { replace: true });
+    const next = { ...filters, ...changes };
+    setFilters(next);
+    setSearchParams(writeTransactionFilters(next), { replace: true });
     setVisibleCount(PAGE_SIZE);
   };
   const setFilter = (key, value) => updateFilters({ [key]: value });
@@ -131,6 +137,9 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
     filters.category !== 'all' && { label: filters.category, clear: { category: 'all' } },
     amountLabel && { label: amountLabel, clear: { min: '', max: '' } },
   ].filter(Boolean);
+  const isFiltered = activeFilters.length > 0;
+  // The search box shows its own text, so the badge counts only what the panel below it sets.
+  const panelFilterCount = activeFilters.length - (filters.query.trim() ? 1 : 0);
 
   const handleExport = () => {
     const csv = buildTransactionsCsv(results, defaultCurrency);
@@ -163,7 +172,7 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
           <CustomInput
             className="flex-1"
             icon={Search}
-            placeholder="Search descriptions or categories"
+            placeholder="Name or category"
             aria-label="Search transactions"
             value={filters.query}
             onChange={(event) => setFilter('query', event.target.value)}
@@ -186,9 +195,9 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
             >
               <SlidersHorizontal size={16} />
               Filters
-              {activeFilterCount > 0 && (
+              {panelFilterCount > 0 && (
                 <span className="ml-0.5 min-w-[20px] h-5 px-1 rounded-full bg-[var(--primary)] text-slate-950 text-[11px] font-bold inline-flex items-center justify-center">
-                  {activeFilterCount}
+                  {panelFilterCount}
                 </span>
               )}
             </button>
