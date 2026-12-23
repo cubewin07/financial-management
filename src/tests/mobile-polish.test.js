@@ -10,10 +10,18 @@ console.log('--- Running mobile polish & chart tests ---');
 {
   const dashSrc = read('src/pages/DashboardPage.jsx');
   assert.match(dashSrc, /flex flex-col/, 'DashboardPage uses flex-col for responsive mobile ordering');
-  const verdictOrder = dashSrc.match(/order-(\d+) sm:order-none">\s*<VerdictBlock/)?.[1];
   const heroOrder = dashSrc.match(/order-(\d+) sm:order-none[^"]*">\s*<div[^>]*>\s*<BalanceHero/)?.[1];
-  assert.ok(verdictOrder && heroOrder, 'VerdictBlock and BalanceHero have responsive mobile order classes');
-  assert.ok(Number(heroOrder) < Number(verdictOrder), 'BalanceHero appears before VerdictBlock on mobile');
+  const listsOrder = dashSrc.match(/order-(\d+) sm:order-none grid/)?.[1];
+  assert.ok(heroOrder && listsOrder, 'BalanceHero and the lists have responsive mobile order classes');
+  assert.ok(Number(heroOrder) < Number(listsOrder), 'BalanceHero appears before the lists on mobile');
+
+  const { getMonthVerdict } = await import('../utils/monthVerdict.js');
+  const heroHtml = await renderPage('components/dashboard/BalanceHero.jsx', {
+    remaining: 100, effectiveBudget: 1000, spent: 900, monthName: 'December',
+    verdict: getMonthVerdict({ totalSpent: 900, effectiveBudget: 1000, now: new Date(2026, 11, 15) }),
+  });
+  assert.match(heroHtml, /Heading for \$860\.00 over budget|Early signs point to \$860\.00 over budget/, 'the balance card says where the month is heading');
+  assert.match(heroHtml, /Keep to \$5\.88 a day for the 17 days left/, 'and what is safe to spend');
 
   const goalsHtml = await renderPage('components/dashboard/SavingsGoalWidget.jsx', {
     goals: [{ id: 1, name: 'Emergency Fund', target_amount: 1000, current_amount: 250, priority: 'high' }],

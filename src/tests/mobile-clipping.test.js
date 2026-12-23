@@ -45,7 +45,7 @@ const has = (classes, name) => classes.includes(name);
   const html = await renderPage('components/dashboard/BalanceHero.jsx', {
     remaining: 5, effectiveBudget: 200000, spent: 123456.78, budgetTopUp: 54321.5,
   });
-  assert.match(html, /grid-cols-1 sm:grid-cols-3/);
+  assert.match(html, /grid-cols-1 sm:grid-cols-4/);
   assert.ok(!has(classesOf(html, '+'), 'truncate'));
   console.log('✓ budget amounts are stacked on phones');
 }

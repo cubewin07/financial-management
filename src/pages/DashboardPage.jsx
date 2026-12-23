@@ -4,7 +4,6 @@ import MonthlySpendingChart from '../components/dashboard/MonthlySpendingChart';
 import SavingsGoalWidget from '../components/dashboard/SavingsGoalWidget';
 import TransactionList from '../components/dashboard/TransactionList';
 import SubscriptionWidget from '../components/dashboard/SubscriptionWidget';
-import VerdictBlock from '../components/breakdown/VerdictBlock';
 import MonthCommentCard from '../components/MonthCommentCard';
 import CarryOverCoverCard from '../components/dashboard/CarryOverCoverCard';
 import ReceiptReviewBanner from '../components/expenses/ReceiptReviewBanner';
@@ -18,10 +17,10 @@ import {
   getDailyBurnRate,
   getDailyTrend,
   getForecastInputs,
-  getMonthPace,
   getProjectedDailyTrend,
 } from '../utils/finance';
 import { getMonthRecurringBreakdown } from '../utils/subscriptions';
+import { getMonthVerdict } from '../utils/monthVerdict';
 
 function DashboardPage({
   effectiveBudget,
@@ -89,9 +88,9 @@ function DashboardPage({
     [monthlyExpenses, expenses],
   );
 
-  const pace = useMemo(
-    () => getMonthPace({ monthlyBudget: effectiveBudget, monthSpent: summary.totalSpent, ...recurring }),
-    [effectiveBudget, summary.totalSpent, recurring],
+  const verdict = useMemo(
+    () => getMonthVerdict({ totalSpent: summary.totalSpent, effectiveBudget, burnRate, recurring, currency: defaultCurrency || 'NZD' }),
+    [summary.totalSpent, effectiveBudget, burnRate, recurring, defaultCurrency],
   );
 
   // Running total so far, then the forecast from today to the end of the month.
@@ -147,22 +146,10 @@ function DashboardPage({
             onClick={onOpenSpendingBreakdown}
             defaultCurrency={defaultCurrency}
             trend={trend}
-            pace={pace}
+            verdict={verdict}
             monthName={currentMonth ? formatMonthLabel(currentMonth).split(' ')[0] : 'this month'}
           />
         </div>
-      </div>
-
-      {/* What the numbers mean and what to do next */}
-      <div className="order-3 sm:order-none">
-        <VerdictBlock
-          totalSpent={summary.totalSpent}
-          effectiveBudget={effectiveBudget}
-          burnRate={burnRate}
-          period="current-month"
-          defaultCurrency={defaultCurrency}
-          recurring={recurring}
-        />
       </div>
 
       <div className="order-4 sm:order-none empty:hidden">
@@ -188,7 +175,7 @@ function DashboardPage({
       {/* DOM follows the desktop reading order for keyboard users; phones move Recent Transactions first */}
       <div className="order-6 sm:order-none grid gap-4 sm:gap-6 grid-cols-1 xl:grid-cols-12 items-stretch">
         <div className="order-2 xl:order-none xl:col-span-7 min-w-0 flex flex-col">
-          <MonthlySpendingChart data={categoryData} previous={previousByCategory} defaultCurrency={defaultCurrency} />
+          <MonthlySpendingChart data={categoryData} previous={previousByCategory} month={currentMonth} defaultCurrency={defaultCurrency} />
         </div>
         <div className="order-3 xl:order-none xl:col-span-5 min-w-0 flex flex-col">
           <SavingsGoalWidget goals={savingsGoals} defaultCurrency={defaultCurrency} />

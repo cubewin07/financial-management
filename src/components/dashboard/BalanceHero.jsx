@@ -1,12 +1,18 @@
-import { ArrowRight } from 'lucide-react';
+import { AlertTriangle, ArrowRight, ShieldCheck, TrendingUp } from 'lucide-react';
 import CumulativeChart from '../charts/CumulativeChart';
 import { CHART } from '../charts/chartTheme';
 import { SeriesKey } from '../charts/ChartTooltip';
 import { formatCurrency } from '../../utils/finance';
 
+const VERDICT_TONE = {
+  good: { icon: ShieldCheck, text: 'text-emerald-300' },
+  careful: { icon: TrendingUp, text: 'text-amber-300' },
+  over: { icon: AlertTriangle, text: 'text-rose-300' },
+};
+
 function Figure({ label, value, note, tone = 'text-[var(--on-surface)]' }) {
   return (
-    <div className="min-w-0 py-3 sm:py-4 sm:px-6 sm:first:pl-0 sm:last:pr-0 flex sm:block items-baseline justify-between flex-wrap gap-x-3">
+    <div className="min-w-0 py-3 sm:py-4 sm:px-4 xl:px-6 sm:first:pl-0 sm:last:pr-0 flex sm:block items-baseline justify-between flex-wrap gap-x-3">
       <p className="stat-label">{label}</p>
       <p className={`text-base sm:text-xl font-bold tabular-nums sm:mt-0.5 ${tone}`}>{value}</p>
       {note ? <p className="w-full sm:w-auto text-xs text-[var(--outline)] sm:mt-0.5">{note}</p> : null}
@@ -24,7 +30,7 @@ export default function BalanceHero({
   onClick,
   defaultCurrency,
   trend = [],
-  pace = null,
+  verdict = null,
   monthName = 'this month',
 }) {
   const currency = defaultCurrency || 'NZD';
@@ -32,14 +38,16 @@ export default function BalanceHero({
   const hasBudget = effectiveBudget > 0;
   const isOverBudget = hasBudget && remaining < 0;
   const spentPercent = hasBudget ? Math.max(0, Math.round((spent / effectiveBudget) * 100)) : 0;
+  const pace = verdict?.pace ?? null;
   const elapsedPercent = pace?.monthElapsedPercent ?? null;
   // Effective budget = base budget + allocated top-up (unallocated reserve stays outside effective budget).
   const baseBudget = Math.max(0, Math.round((effectiveBudget - (Number(budgetTopUp) || 0)) * 100) / 100);
   const hasTopUp = budgetTopUp > 0;
   const signed = (value) => `${value > 0 ? '+' : ''}${money(value)}`;
 
-  const projectedEnd = pace?.projectedEndSpend;
-  const projectedGap = pace && hasBudget ? Math.round((projectedEnd - effectiveBudget) * 100) / 100 : null;
+  const projectedEnd = verdict?.projectedEnd;
+  const projectedGap = verdict && hasBudget ? verdict.variance : null;
+  const { icon: VerdictIcon, text: verdictText } = VERDICT_TONE[verdict?.tone] || {};
 
   return (
     <section className="glass-card h-full p-4 sm:p-7 sm:pb-3 pb-1 flex flex-col" aria-label="Budget this month">
@@ -58,6 +66,16 @@ export default function BalanceHero({
           <p className="mt-2 text-sm text-[var(--on-surface-variant)]">
             {hasBudget ? `of ${money(effectiveBudget)} budget` : 'Set a monthly budget to see what is left.'}
           </p>
+
+          {hasBudget && verdict && (
+            <div className="mt-5">
+              <p className={`flex items-start gap-2 text-base font-semibold ${verdictText}`}>
+                <VerdictIcon size={18} className="mt-[3px] shrink-0" aria-hidden="true" />
+                <span className="text-balance">{verdict.headline}</span>
+              </p>
+              <p className="mt-1 text-sm text-[var(--on-surface-variant)] text-pretty">{verdict.advice}</p>
+            </div>
+          )}
 
           {hasBudget && (
             <div className="mt-5 lg:mt-auto lg:pt-6">
@@ -118,12 +136,19 @@ export default function BalanceHero({
         )}
       </div>
 
-      <div className="ledger-row mt-4 sm:mt-6 grid grid-cols-1 sm:grid-cols-3">
+      <div className="ledger-row mt-4 sm:mt-6 grid grid-cols-1 sm:grid-cols-4">
         <Figure
           label="Spent so far"
           value={money(spent)}
-          note={pace ? `${money(pace.dailyAvg)} a day on average` : null}
+          note={verdict ? `${money(verdict.dailyAvg)} a day on average` : null}
         />
+        {hasBudget && verdict && (
+          <Figure
+            label="Safe to spend a day"
+            value={money(verdict.safeDailyAllowance)}
+            note={pace.daysRemaining === 1 ? 'Today is the last day' : `For the ${pace.daysRemaining} days left`}
+          />
+        )}
         {pace ? (
           <Figure
             label="Forecast for month end"
