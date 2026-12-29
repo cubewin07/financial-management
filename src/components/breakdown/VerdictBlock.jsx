@@ -26,9 +26,9 @@ export default function VerdictBlock({
   }
 
   const money = (value) => formatCurrency(value, defaultCurrency);
-  const { tone, headline, advice, notes, hasBudget, dailyAvg, safeDailyAllowance, budgetSpentPercent, projectedEnd, projectedRange, billsTotal, pace } =
+  const { tone, headline, advice, notes, hasBudget, dailyAvg, safeDailyAllowance, budgetSpentPercent, projectedEnd, projectedRange, billsAhead, daysAhead, dailyAhead, pace } =
     getMonthVerdict({ totalSpent, effectiveBudget, burnRate, recurring, currency: defaultCurrency });
-  const { currentDay, daysInMonth, monthElapsedPercent, flexDailyAvg } = pace;
+  const { currentDay, daysInMonth, monthElapsedPercent } = pace;
   const { icon, text, bar } = TONE[tone];
 
   return (
@@ -67,14 +67,9 @@ export default function VerdictBlock({
           </div>
 
           <p className="text-sm text-[var(--on-surface-variant)] max-w-[90ch] text-pretty">
-            {billsTotal > 0 ? (
-              <>
-                Forecast: {money(billsTotal)} in bills this month, plus other spending that has averaged{' '}
-                {money(flexDailyAvg)} a day,{' '}
-              </>
-            ) : (
-              <>Forecast: at {money(dailyAvg)} a day, spending </>
-            )}
+            Forecast: {money(totalSpent)} so far
+            {billsAhead > 0 && `, ${money(billsAhead)} in bills still to come`}
+            {daysAhead > 0 && `, and about ${money(dailyAhead)} a day for the ${daysAhead === 1 ? 'last day' : `${daysAhead} days after today`}`}. That
             comes to <strong className="font-semibold text-[var(--on-surface)]">{money(projectedEnd)}</strong> by month end
             {projectedRange ? `, most likely between ${describeRange(projectedRange, defaultCurrency).replace(' to ', ' and ')}` : ''}.
           </p>

@@ -24,7 +24,7 @@ export default function ForecastRecord({ record, currency = 'NZD' }) {
   return (
     <section className="glass-card p-4 sm:p-6" aria-label="How close the forecast has been">
       <CardHeader
-        title={`The forecast is usually within ${money(averageMiss)}`}
+        title={`The forecast is ${money(averageMiss)} off on average`}
         eyebrow={`Halfway through ${months.length === 1 ? 'last month' : `each of the last ${months.length} months`}, against how it ended`}
       />
       <ul className="space-y-3">

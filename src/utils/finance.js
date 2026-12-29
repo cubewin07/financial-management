@@ -744,6 +744,7 @@ export function getProjectedDailyTrend(actualTrend, recurring = null, nowInput =
     dayWeights,
     now: todayStart,
   });
+  const oneOffDailyAvg = toFiniteAmount(recurring?.oneOffDailyAvg);
   const projectedTrend = [];
 
   const endOfMonthDate = startOfDay(endOfMonth(todayStart));
@@ -764,7 +765,7 @@ export function getProjectedDailyTrend(actualTrend, recurring = null, nowInput =
   let currentProjDate = todayStart;
   let certain = totalSpent; // spent already plus bills reached so far; the range never dips below it
   const getBand = (daysAhead) => {
-    const swing = getForecastSwing(recurring?.dailyDeviation, daysAhead, daysPassed);
+    const swing = getForecastSwing(recurring?.dailyDeviation, daysAhead, daysPassed, recurring?.historyDays);
     if (swing === null) return {};
     return {
       band: [roundCurrency(Math.max(certain, currentProjectedTotal - swing)), roundCurrency(currentProjectedTotal + swing)],
@@ -780,7 +781,7 @@ export function getProjectedDailyTrend(actualTrend, recurring = null, nowInput =
   while (isBefore(currentProjDate, endOfMonthDate)) {
     currentProjDate = addDays(currentProjDate, 1);
     const billsToday = billsByDate[format(currentProjDate, 'yyyy-MM-dd')] || 0;
-    currentProjectedTotal += dailyAvg * getDayWeight(dayWeights, currentProjDate) + dailyUpcomingShare + billsToday;
+    currentProjectedTotal += dailyAvg * getDayWeight(dayWeights, currentProjDate) + oneOffDailyAvg + dailyUpcomingShare + billsToday;
     certain += dailyUpcomingShare + billsToday;
 
     projectedTrend.push({
@@ -934,12 +935,14 @@ const FORECAST_HISTORY_DAYS = 91; // 13 whole weeks, so every weekday is counted
 const ROUTINE_VISITS = 5; // in that window: more often than monthly bills come round
 const MIN_WEEKDAY_HISTORY_DAYS = 28;
 const WEEKDAY_PRIOR_WEEKS = 4;
+const ONE_OFF_CAP = 3; // times the one-off threshold: a new car says little about next month
+const NO_RHYTHM = { dayWeights: null, dailyDeviation: null, oneOffDailyAvg: 0 };
 
 /**
  * Tells large one-off purchases from large routine ones. A purchase over the threshold is a one-off
  * unless that much is spent at the same place about every two weeks or more, like a big weekly shop.
  */
-function createOneOffTest(expenses, monthlyBudget, now) {
+export function createOneOffTest(expenses, monthlyBudget, now) {
   const threshold = getOneOffThreshold(monthlyBudget);
   if (threshold === null) return () => false;
   const placeOf = (expense) => normalizeMerchant(expense?.note || expense?.item || '') || String(expense?.category || '').toLowerCase();
@@ -959,26 +962,30 @@ const getDayWeight = (dayWeights, date) => dayWeights?.[date.getDay()] ?? 1;
 /**
  * How each weekday compares with an average day (1 = average, indexed like Date#getDay) and how much
  * a day's total tends to swing around what its weekday would suggest. Large one-off purchases don't
- * shape the weekdays but do count as swing, since another may still come. Each weekday is pulled toward
- * 1 as if four average weeks had also been seen, so a couple of busy Saturdays don't take over.
+ * shape the weekdays but do count as swing, since another may still come; `oneOffDailyAvg` is what they
+ * usually add up to a day. Each weekday is pulled toward 1 as if four average weeks had also been seen,
+ * so a couple of busy Saturdays don't take over.
  */
-function getDailyRhythm(purchases, firstDate, today) {
+function getDailyRhythm(purchases, firstDate, today, monthlyBudget) {
   const end = addDays(today, -1);
   const windowStart = addDays(end, 1 - FORECAST_HISTORY_DAYS);
   const start = isBefore(windowStart, firstDate) ? firstDate : windowStart;
   const days = differenceInCalendarDays(end, start) + 1;
-  if (days < MIN_WEEKDAY_HISTORY_DAYS) return { dayWeights: null, dailyDeviation: null };
+  if (days < MIN_WEEKDAY_HISTORY_DAYS) return NO_RHYTHM;
 
   const totals = new Array(days).fill(0);
   const everything = new Array(days).fill(0);
+  const cap = ONE_OFF_CAP * (getOneOffThreshold(monthlyBudget) || 0);
+  let oneOffTotal = 0;
   for (const { date, amount, oneOff } of purchases) {
     const index = differenceInCalendarDays(date, start);
     if (index < 0 || index >= days) continue;
     everything[index] += amount;
-    if (!oneOff) totals[index] += amount;
+    if (oneOff) oneOffTotal += Math.min(amount, cap);
+    else totals[index] += amount;
   }
   const mean = totals.reduce((sum, value) => sum + value, 0) / days;
-  if (!(mean > 0)) return { dayWeights: null, dailyDeviation: null };
+  if (!(mean > 0)) return NO_RHYTHM;
 
   const byWeekday = Array.from({ length: 7 }, () => ({ total: 0, count: 0 }));
   totals.forEach((value, index) => {
@@ -989,9 +996,10 @@ function getDailyRhythm(purchases, firstDate, today) {
   const raw = byWeekday.map(({ total, count }) => (total / mean + WEEKDAY_PRIOR_WEEKS) / (count + WEEKDAY_PRIOR_WEEKS));
   const scale = raw.reduce((sum, value) => sum + value, 0) / 7;
   const dayWeights = raw.map((value) => value / scale);
+  const oneOffDailyAvg = oneOffTotal / days;
   const variance =
-    everything.reduce((sum, value, index) => sum + (value - mean * dayWeights[addDays(start, index).getDay()]) ** 2, 0) / days;
-  return { dayWeights, dailyDeviation: Math.sqrt(variance) };
+    everything.reduce((sum, value, index) => sum + (value - oneOffDailyAvg - mean * dayWeights[addDays(start, index).getDay()]) ** 2, 0) / days;
+  return { dayWeights, dailyDeviation: Math.sqrt(variance), oneOffDailyAvg };
 }
 
 /**
@@ -1025,23 +1033,27 @@ export function getForecastInputs({ monthExpenses = [], allExpenses = [], monthl
   }
   const months = Object.keys(routineByMonth).sort().slice(-3);
   let historicalDailyAvg = null;
+  let historyDays = 0;
   if (months.length > 0) {
     const firstKey = format(firstDate, 'yyyy-MM');
-    const days = months.reduce((sum, key) => {
+    historyDays = months.reduce((sum, key) => {
       const [y, m] = key.split('-').map(Number);
       const daysInMonth = new Date(y, m, 0).getDate();
       // The first month on record only counts from the day tracking started.
       return sum + (key === firstKey ? daysInMonth - firstDate.getDate() + 1 : daysInMonth);
     }, 0);
     const total = months.reduce((sum, key) => sum + routineByMonth[key], 0);
-    historicalDailyAvg = roundCurrency(total / days);
+    historicalDailyAvg = roundCurrency(total / historyDays);
   }
   const rhythm = firstDate
-    ? getDailyRhythm(purchases, startOfDay(firstDate), startOfDay(safeNow))
-    : { dayWeights: null, dailyDeviation: null };
+    ? getDailyRhythm(purchases, startOfDay(firstDate), startOfDay(safeNow), monthlyBudget)
+    : NO_RHYTHM;
 
-  return { oneOffSpent, oneOffCount: oneOffs.length, historicalDailyAvg, historyMonths: months.length, ...rhythm };
+  return { oneOffSpent, oneOffCount: oneOffs.length, historicalDailyAvg, historyMonths: months.length, historyDays, ...rhythm };
 }
+
+// How much this month's own daily rate counts against earlier months.
+const getOwnRateWeight = (day) => day / (day + 7);
 
 // Routine daily spend to project forward. Early in the month a few days say little, so the
 // estimate leans on earlier months and shifts to this month's own rate as days pass. With
@@ -1065,7 +1077,7 @@ export function getProjectedDailyRate({
   if (historicalDailyAvg === null || historicalDailyAvg === undefined || !Number.isFinite(Number(historicalDailyAvg))) {
     return routineAvg;
   }
-  const weight = day / (day + 7);
+  const weight = getOwnRateWeight(day);
   return weight * routineAvg + (1 - weight) * Number(historicalDailyAvg);
 }
 
@@ -1077,11 +1089,14 @@ export function getForecastConfidence(currentDay = 1, historicalDailyAvg = null)
 /**
  * How far spending could drift from the forecast after `daysAhead` more days. Four months in five should
  * land inside it: each day ahead swings on its own, and the daily rate is itself only known as well as
- * the days it was measured over. Null without enough history to know how much days vary.
+ * the days it was measured over, in this month and in the `historyDays` before it. Null without enough
+ * history to know how much days vary.
  */
-function getForecastSwing(dailyDeviation, daysAhead, currentDay) {
+function getForecastSwing(dailyDeviation, daysAhead, currentDay, historyDays = 0) {
   if (!Number.isFinite(dailyDeviation) || dailyDeviation <= 0 || daysAhead <= 0) return null;
-  return 1.28 * dailyDeviation * Math.sqrt(daysAhead + daysAhead ** 2 / (currentDay + 7));
+  const own = historyDays > 0 ? getOwnRateWeight(currentDay) : 1;
+  const rateVariance = own ** 2 / Math.max(1, currentDay) + (historyDays > 0 ? (1 - own) ** 2 / historyDays : 0);
+  return 1.28 * dailyDeviation * Math.sqrt(daysAhead + daysAhead ** 2 * rateVariance);
 }
 
 // Pace of the *current calendar month* against the monthly budget. Callers must pass the
@@ -1100,6 +1115,8 @@ export function getMonthPace({
   historicalDailyAvg = null,
   dayWeights = null,
   dailyDeviation = null,
+  historyDays = 0,
+  oneOffDailyAvg = 0,
 } = {}) {
   const safeNow = now instanceof Date && isValid(now) ? now : new Date();
   const budget = roundCurrency(monthlyBudget);
@@ -1126,8 +1143,8 @@ export function getMonthPace({
   const daysAhead = daysInMonth - currentDay;
   let weightAhead = 0;
   for (let i = 1; i <= daysAhead; i += 1) weightAhead += getDayWeight(dayWeights, addDays(safeNow, i));
-  const projectedEndSpend = roundCurrency(flexSpent + projectedDailyAvg * weightAhead + recSpent + upRec);
-  const swing = getForecastSwing(dailyDeviation, daysAhead, currentDay);
+  const projectedEndSpend = roundCurrency(flexSpent + projectedDailyAvg * weightAhead + oneOffDailyAvg * daysAhead + recSpent + upRec);
+  const swing = getForecastSwing(dailyDeviation, daysAhead, currentDay, historyDays);
   const projectedRange =
     swing === null
       ? null

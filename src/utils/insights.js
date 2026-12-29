@@ -1,8 +1,9 @@
 import { addDays, differenceInCalendarDays, format, getISODay, max, parseISO, startOfDay, subDays } from 'date-fns';
-import { formatCurrency, getWeekdayAverages, isRecurringExpense, roundCurrency } from './finance.js';
+import { createOneOffTest, formatCurrency, getWeekdayAverages, isRecurringExpense, roundCurrency } from './finance.js';
 import { getIncomeForMonth } from './incomeLog.js';
 import { normalizeMerchant } from './merchantMemory.js';
 import { previousMonthKey } from './monthReport.js';
+import { getBillKey, getRepeatingBills } from './repeatingBills.js';
 
 const monthOf = (value) => String(value || '').slice(0, 7);
 const dayOf = (value) => Number(String(value || '').slice(8, 10));
@@ -44,17 +45,21 @@ function getFinishedMonths(expenses, currentMonth, count) {
  * A month-end estimate for each category: what is spent so far plus what usually still follows after
  * this day, averaged over the last `count` finished months. `usualByNow` is the usual amount by today
  * and `usual` the usual whole month. Categories with no spending yet but a usual amount are included.
- * Empty without a finished month to learn from.
+ * With `monthlyBudget`, large one-off purchases in those months are left out, since a laptop bought last
+ * month says nothing about this one. Empty without a finished month to learn from.
  */
-export function getCategoryOutlook({ monthExpenses = [], allExpenses = [], now = new Date(), count = 3 } = {}) {
+export function getCategoryOutlook({ monthExpenses = [], allExpenses = [], monthlyBudget = 0, now = new Date(), count = 3 } = {}) {
   const months = getFinishedMonths(allExpenses, format(now, 'yyyy-MM'), count);
   if (months.length === 0) return {};
   const today = now.getDate();
+  const isLarge = createOneOffTest(allExpenses, monthlyBudget, now);
+  const bills = new Set(getRepeatingBills(allExpenses, { now }).map((bill) => bill.key));
+  const isOneOff = (expense) => isLarge(expense) && !isRecurringExpense(expense) && !bills.has(getBillKey(expense?.note));
   const outlook = {};
   const entry = (name) => (outlook[name] ||= { spent: 0, usualByNow: 0, usual: 0 });
   for (const expense of monthExpenses || []) entry(expense?.category || 'Other').spent += amountOf(expense);
   for (const expense of allExpenses || []) {
-    if (!months.includes(monthOf(expense?.date))) continue;
+    if (!months.includes(monthOf(expense?.date)) || isOneOff(expense)) continue;
     const item = entry(expense.category || 'Other');
     item.usual += amountOf(expense) / months.length;
     if (dayOf(expense.date) <= today) item.usualByNow += amountOf(expense) / months.length;
@@ -202,9 +207,11 @@ export function describeRange(range, currency) {
 /**
  * The last seven days of everyday spending, oldest first, each beside what that weekday usually costs.
  * "Usually" is the average over up to twelve earlier weeks, and is null with less than two of them.
+ * Bills are left out, also the ones entered by hand each month: rent would drown out everything else.
  */
 export function getWeekSummary({ expenses = [], now = new Date() } = {}) {
-  const everyday = (expenses || []).filter((expense) => !isRecurringExpense(expense) && expense?.date);
+  const bills = new Set(getRepeatingBills(expenses, { now }).map((bill) => bill.key));
+  const everyday = (expenses || []).filter((expense) => !isRecurringExpense(expense) && expense?.date && !bills.has(getBillKey(expense.note)));
   const today = startOfDay(now);
   const start = subDays(today, 6);
   const first = everyday.map((expense) => String(expense.date).slice(0, 10)).sort()[0];

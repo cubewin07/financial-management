@@ -62,7 +62,7 @@ export function getBudgetAlerts({
   }
 
   const { items = [] } = getCategoryHealthAlerts(monthExpenses, categoryLimits) || {};
-  const outlook = getCategoryOutlook({ monthExpenses, allExpenses, now });
+  const outlook = getCategoryOutlook({ monthExpenses, allExpenses, monthlyBudget: budget, now });
   for (const item of items) {
     if (!item.isOverBudget && !item.isWarning) {
       const projected = outlook[item.name]?.projected || 0;

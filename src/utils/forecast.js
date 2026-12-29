@@ -1,7 +1,7 @@
 import { addDays, format } from 'date-fns';
 import { getForecastInputs, getMonthPace, isRecurringExpense, roundCurrency } from './finance.js';
 import { getPlannedBillsDueThisMonth } from './plannedBills.js';
-import { getBillKey, getRepeatingBills } from './repeatingBills.js';
+import { getBillKey, getExpectedBills, getRepeatingBills } from './repeatingBills.js';
 import { getMonthRecurringBreakdown, getUpcomingCharges } from './subscriptions.js';
 
 /**
@@ -38,12 +38,9 @@ export function getMonthForecast({
     .map((bill) => (bill.date > today ? bill : { ...bill, date: tomorrow }));
 
   // Bills entered by hand each month are bills too: expected on their day, and kept out of the daily rate.
-  const repeating = getRepeatingBills(allExpenses, { subscriptions, now });
-  const billKeys = new Set(repeating.map((bill) => bill.key));
+  const billKeys = new Set(getRepeatingBills(allExpenses, { subscriptions, now }).map((bill) => bill.key));
   const isBill = (expense) => !isRecurringExpense(expense) && billKeys.has(getBillKey(expense?.note));
-  const alreadyPlanned = new Set(bills.map((bill) => getBillKey(bill.name)));
-  const expected = repeating
-    .filter((bill) => !bill.tracked && !alreadyPlanned.has(bill.key))
+  const expected = getExpectedBills(allExpenses, { subscriptions, plannedBills, now })
     .map((bill) => ({ name: bill.name, amount: bill.amount, date: bill.next > today ? bill.next : tomorrow }))
     .filter((bill) => bill.date <= monthEnd);
 
@@ -71,9 +68,10 @@ const CHECK_DAY = 15;
 /**
  * How the forecast would have done halfway through each of the last `count` finished months, using only
  * what was known on that day, against what the month came to. Subscription charges later in the month
- * count as known, since they were scheduled. Oldest first; a month needs a finished one before it.
+ * count as known, since they were scheduled. A month without a saved budget uses `budget`. Oldest first;
+ * a month needs a finished one before it.
  */
-export function getForecastRecord({ expenses = [], budgets = {}, now = new Date(), count = 6 } = {}) {
+export function getForecastRecord({ expenses = [], budgets = {}, budget = 0, now = new Date(), count = 6 } = {}) {
   const dayOf = (expense) => String(expense?.date || '').slice(0, 10);
   const first = (expenses || []).map(dayOf).filter(Boolean).sort()[0]?.slice(0, 7);
   if (!first) return null;
@@ -87,7 +85,7 @@ export function getForecastRecord({ expenses = [], budgets = {}, now = new Date(
     if (all.length === 0) continue;
     const seen = all.filter((expense) => dayOf(expense) <= cutoff);
     const total = (items) => roundCurrency(items.reduce((sum, expense) => sum + (Number(expense?.amount) || 0), 0));
-    const monthlyBudget = budgets[month] || 0;
+    const monthlyBudget = budgets[month] || budget;
     const forecast = getMonthForecast({
       monthExpenses: seen,
       allExpenses: expenses.filter((expense) => dayOf(expense) <= cutoff),

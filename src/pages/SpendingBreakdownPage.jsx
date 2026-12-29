@@ -103,9 +103,9 @@ function SpendingBreakdownPage({
   const forecastRecord = useMemo(
     () =>
       period === 'current-month'
-        ? getForecastRecord({ expenses: activeAllExpenses, budgets: Object.fromEntries(history.map((row) => [row.month, row.budget])) })
+        ? getForecastRecord({ expenses: activeAllExpenses, budgets: Object.fromEntries(history.map((row) => [row.month, row.budget])), budget: monthBudget })
         : null,
-    [period, activeAllExpenses, history],
+    [period, activeAllExpenses, history, monthBudget],
   );
   // The categories that moved most since the same point last month.
   const changes = useMemo(() => {
@@ -122,8 +122,8 @@ function SpendingBreakdownPage({
 
   // Where each category usually ends up from here, which only means something for the month in progress.
   const outlook = useMemo(
-    () => (period === 'current-month' ? getCategoryOutlook({ monthExpenses: expenses, allExpenses: activeAllExpenses }) : null),
-    [period, expenses, activeAllExpenses],
+    () => (period === 'current-month' ? getCategoryOutlook({ monthExpenses: expenses, allExpenses: activeAllExpenses, monthlyBudget: monthBudget }) : null),
+    [period, expenses, activeAllExpenses, monthBudget],
   );
   const places = useMemo(
     () => getTopPlaces(selectedCategory ? expenses.filter((e) => (e.category || '').toLowerCase() === selectedCategory.toLowerCase()) : expenses),
