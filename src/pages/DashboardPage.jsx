@@ -19,6 +19,7 @@ import {
   getProjectedDailyTrend,
 } from '../utils/finance';
 import { getMonthForecast } from '../utils/forecast';
+import { getExpectedBills } from '../utils/repeatingBills';
 import { getCategoryOutlook } from '../utils/insights';
 import { getMonthVerdict } from '../utils/monthVerdict';
 
@@ -77,13 +78,15 @@ function DashboardPage({
     [monthlyExpenses, subscriptions, expenses, effectiveBudget, plannedBills],
   );
 
+  const expectedBills = useMemo(() => getExpectedBills(expenses, { subscriptions, plannedBills }), [expenses, subscriptions, plannedBills]);
+
   // What each category has usually reached by this day of the month, over the last three months.
   const usualByNow = useMemo(
     () =>
       Object.fromEntries(
-        Object.entries(getCategoryOutlook({ monthExpenses: monthlyExpenses, allExpenses: expenses })).map(([name, item]) => [name, item.usualByNow]),
+        Object.entries(getCategoryOutlook({ monthExpenses: monthlyExpenses, allExpenses: expenses, monthlyBudget: effectiveBudget })).map(([name, item]) => [name, item.usualByNow]),
       ),
-    [monthlyExpenses, expenses],
+    [monthlyExpenses, expenses, effectiveBudget],
   );
 
   const verdict = useMemo(
@@ -199,7 +202,7 @@ function DashboardPage({
           />
         </div>
         <div className="order-4 xl:order-none xl:col-span-6 min-w-0 flex flex-col">
-          <SubscriptionWidget subscriptions={subscriptions || []} plannedBills={plannedBills} defaultCurrency={defaultCurrency} />
+          <SubscriptionWidget subscriptions={subscriptions || []} plannedBills={plannedBills} expectedBills={expectedBills} defaultCurrency={defaultCurrency} />
         </div>
       </div>
 

@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { formatCurrency, getLocalDateString } from '../utils/finance';
-import { getRepeatingBills } from '../utils/repeatingBills';
+import { getExpectedBills } from '../utils/repeatingBills';
 import RepeatingBills from '../components/subscriptions/RepeatingBills';
 import {
   getBillingAmount,
@@ -40,8 +40,8 @@ function SubscriptionsPage({
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [billToAdd, setBillToAdd] = useState(null);
   const repeatingBills = useMemo(
-    () => getRepeatingBills(expenses, { subscriptions }).filter((bill) => !bill.tracked),
-    [expenses, subscriptions],
+    () => getExpectedBills(expenses, { subscriptions, plannedBills }),
+    [expenses, subscriptions, plannedBills],
   );
   const closeAddModal = () => {
     setIsAddModalOpen(false);
@@ -142,7 +142,7 @@ function SubscriptionsPage({
                 </p>
               )}
             </div>
-            <UpcomingCharges subscriptions={subscriptions} plannedBills={plannedBills} currency={resolvedCurrency} />
+            <UpcomingCharges subscriptions={subscriptions} plannedBills={plannedBills} expectedBills={repeatingBills} currency={resolvedCurrency} />
           </div>
 
           <dl className="ledger-row mt-4 sm:mt-6 grid grid-cols-1 sm:grid-cols-3">

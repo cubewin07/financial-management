@@ -35,8 +35,8 @@ function SubscriptionWidgetLogo({ logoUrl, name, displayColor, displayInitials }
   );
 }
 
-/** What is about to be charged: subscription renewals and one-off bills together, soonest first. */
-export default function SubscriptionWidget({ subscriptions = [], plannedBills = [], defaultCurrency }) {
+/** What is about to be charged, soonest first: subscriptions, one-off bills and the ones entered by hand each month. */
+export default function SubscriptionWidget({ subscriptions = [], plannedBills = [], expectedBills = [], defaultCurrency }) {
   const currency = defaultCurrency || 'NZD';
   const activeSubs = (subscriptions || []).filter((s) => s.active !== false);
   const renewals = activeSubs.map((sub) => {
@@ -70,9 +70,19 @@ export default function SubscriptionWidget({ subscriptions = [], plannedBills = 
     amount: formatCurrency(bill.amount, currency),
     unit: ' once',
   }));
-  const upcoming = [...renewals, ...bills].sort((a, b) => (a.daysUntil ?? Infinity) - (b.daysUntil ?? Infinity)).slice(0, 5);
-  const overdue = sortPlannedBills(plannedBills).filter((bill) => bill.daysUntil < 0);
-  const dueSoon = [...overdue, ...getUpcomingCharges(subscriptions, plannedBills, { days: 30 })].reduce(
+  const byHand = expectedBills.map((bill) => ({
+    key: `expected-${bill.key}`,
+    name: bill.name,
+    initials: String(bill.name || '').substring(0, 2).toUpperCase(),
+    color: 'var(--secondary)',
+    dateText: `Around ${format(parseISO(bill.next), 'MMM d')}`,
+    daysUntil: Math.max(0, differenceInCalendarDays(parseISO(bill.next), new Date())),
+    isEstimate: true,
+    amount: `${bill.steady ? '' : 'About '}${formatCurrency(bill.amount, currency)}`,
+    unit: ' a month',
+  }));
+  const upcoming = [...renewals, ...bills, ...byHand].sort((a, b) => (a.daysUntil ?? Infinity) - (b.daysUntil ?? Infinity)).slice(0, 5);
+  const dueSoon = getUpcomingCharges(subscriptions, plannedBills, { days: 30, expectedBills }).reduce(
     (sum, item) => sum + (Number(item.amount) || 0),
     0,
   );
@@ -97,7 +107,7 @@ export default function SubscriptionWidget({ subscriptions = [], plannedBills = 
                   <p className="text-label-md text-white break-words font-bold">{item.name}</p>
                   <div className="flex items-center flex-wrap gap-x-1.5 gap-y-1 text-[var(--on-surface-variant)] text-label-sm mt-0.5">
                     <span className="whitespace-nowrap">{item.dateText}</span>
-                    {item.daysUntil !== null && item.daysUntil <= 7 && (
+                    {!item.isEstimate && item.daysUntil !== null && item.daysUntil <= 7 && (
                       <span className={`font-semibold shrink-0 ${item.daysUntil <= 1 ? 'text-amber-300' : 'text-[var(--on-surface)]'}`}>
                         {describeDue(item.daysUntil)}
                       </span>

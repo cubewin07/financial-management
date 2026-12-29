@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import { addDays, format } from 'date-fns';
 import { getForecastInputs, getMonthPace, getProjectedDailyTrend, getDailyTrend, getPurchaseSizes } from '../utils/finance.js';
 import { getForecastRecord, getMonthForecast } from '../utils/forecast.js';
-import { getRepeatingBills } from '../utils/repeatingBills.js';
+import { getExpectedBills, getRepeatingBills } from '../utils/repeatingBills.js';
 import { getBudgetAlerts } from '../utils/budgetAlerts.js';
 import { getGoalForecast } from '../utils/goalPlan.js';
+import { getMonthVerdict } from '../utils/monthVerdict.js';
+import { getUpcomingCharges } from '../utils/subscriptions.js';
 import { getNetWorthPace, getNetWorthSeries } from '../utils/netWorth.js';
 import { filterTransactions, getTransactionsPath } from '../utils/transactionSearch.js';
 import {
@@ -104,9 +106,14 @@ const daily = (from, days, amountFor) =>
     [['Rent', 620, '2026-12-24', true], ['Power bill', 140, '2027-01-03', false]],
   );
   assert.equal(getRepeatingBills(rent.slice(1), { now }).length, 0, 'twice is not a habit');
-  assert.equal(getRepeatingBills(rent, { now: new Date(2027, 0, 10) }).length, 0, 'a bill that stopped is dropped');
+  assert.equal(getRepeatingBills(rent, { now: new Date(2027, 0, 10) })[0].status, 'ended', 'a bill that stopped coming');
+  assert.equal(getExpectedBills(rent, { now: new Date(2027, 0, 10) }).length, 0);
   assert.equal(getRepeatingBills(daily(new Date(2026, 8, 1), 90, () => 12), { now }).length, 0, 'a daily lunch is not a bill');
-  assert.equal(getRepeatingBills(rent, { now, subscriptions: [{ label: 'Rent', active: true }] })[0].tracked, true);
+  assert.equal(getRepeatingBills(rent, { now, subscriptions: [{ label: 'Rent', active: true }] })[0].status, 'tracked');
+  assert.equal(getExpectedBills(rent, { now, plannedBills: [{ name: 'rent', due_date: '2026-12-26' }] }).length, 0, 'planned for about the same day');
+  assert.equal(getExpectedBills(rent, { now, plannedBills: [{ name: 'Rent', due_date: '2027-01-24' }] }).length, 1, 'next month’s plan does not cover this one');
+  assert.equal(getUpcomingCharges([], [{ name: 'Dentist', amount: 160, due_date: '2026-12-02' }], { today: now })[0].date, '2026-12-13', 'overdue counts as due today');
+  assert.equal(getUpcomingCharges([], [], { today: now, days: 30, expectedBills: getExpectedBills(rent, { now }) })[0].date, '2026-12-24');
 
   const lunches = daily(new Date(2026, 8, 1), 104, () => 10);
   const allExpenses = [...lunches, ...rent];
@@ -124,6 +131,16 @@ const daily = (from, days, amountFor) =>
     620,
     'and so does a subscription',
   );
+  const gym = ['2026-08-05', '2026-09-05', '2026-10-05'].map((date) => charge('Gym', date, 40));
+  assert.ok(
+    Math.abs(project({ allExpenses: [...allExpenses, ...gym] }).pace.projectedEndSpend - (310 + 620)) < 0.5,
+    'a bill that ended is not read as daily spending',
+  );
+  const verdict = getMonthVerdict({ totalSpent: project().monthSpent, effectiveBudget: 2000, recurring: project().forecast, now });
+  assert.ok(
+    Math.abs(project().monthSpent + verdict.billsAhead + verdict.dailyAhead * verdict.daysAhead - verdict.projectedEnd) < 0.2,
+    'the explanation adds up to the forecast',
+  );
   console.log('✓ bills entered by hand each month are expected again');
 
   const later = charge('Flights', '2026-12-28', 400);
@@ -133,6 +150,15 @@ const daily = (from, days, amountFor) =>
   const trend = getProjectedDailyTrend(actualTrend, withLater.forecast, now);
   assert.ok(Math.abs(trend.at(-1).total - withLater.pace.projectedEndSpend) < 0.5, 'and the chart agrees');
   console.log('✓ expenses dated later this month are not read as a faster pace');
+
+  // $150 and $210 once each over three months of $10 days: another large purchase may well come.
+  const surprises = [charge('Shoes', '2026-10-14', 150), charge('Vet', '2026-11-11', 210)];
+  const allowing = project({ allExpenses: [...allExpenses, ...surprises] });
+  const extra = allowing.pace.projectedEndSpend - project().pace.projectedEndSpend;
+  assert.ok(extra > 60 && extra < 80, `eighteen days of about four dollars, got ${extra}`);
+  const car = project({ allExpenses: [...allExpenses, charge('Car', '2026-11-11', 9000)] });
+  assert.ok(car.pace.projectedEndSpend - project().pace.projectedEndSpend < 70, 'one huge purchase does not take over');
+  console.log('✓ the forecast allows for the large purchases that usually come along');
 
   const record = getForecastRecord({ expenses: [...allExpenses, charge('Laptop', '2026-11-20', 900)], budgets: { '2026-11': 2000 }, now });
   assert.deepEqual(record.months.map((row) => row.month), ['2026-10', '2026-11'], 'the first month has nothing to learn from');
@@ -157,6 +183,12 @@ const daily = (from, days, amountFor) =>
   const alerts = getBudgetAlerts({ monthExpenses, allExpenses: [...months, ...monthExpenses], categoryLimits: { Groceries: 300 }, now });
   assert.match(alerts.find((alert) => alert.id === 'category-Groceries').title, /likely to pass its limit/);
   assert.equal(getBudgetAlerts({ monthExpenses, allExpenses: [...months, ...monthExpenses], categoryLimits: { Groceries: 330 }, now }).length, 0, 'a near miss is not worth a warning');
+  const laptop = { date: '2026-11-25', amount: 900, category: 'Groceries', note: 'Laptop' };
+  assert.equal(
+    getCategoryOutlook({ monthExpenses, allExpenses: [...months, laptop, ...monthExpenses], monthlyBudget: 5000, now }).Groceries.projected,
+    350,
+    'last month’s one-off is not expected again',
+  );
   console.log('✓ category outlook adds what usually follows and warns before a limit is passed');
 }
 
@@ -272,7 +304,7 @@ const daily = (from, days, amountFor) =>
   assert.match(html, /\$160\.00 due in the next 30 days/, 'and an overdue one still counts as due');
   const week = await renderPage('components/dashboard/WeekCard.jsx', { expenses: [{ date: today, amount: 12, note: 'Lunch' }] });
   assert.match(week, /\$12\.00/);
-  assert.match(week, /1 purchase, subscriptions left out/);
+  assert.match(week, /1 purchase, bills left out/);
   console.log('✓ dashboard shows one-off bills and the last seven days');
 }
 
