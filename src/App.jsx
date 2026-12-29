@@ -540,6 +540,7 @@ function App() {
               totalMonthlyBurden={totalMonthlyBurden}
               budget={monthlyBudget}
               onToggleSubscription={handleToggleSubscription}
+              expenses={expenses}
               onAddSubscription={handleAddSubscription}
               onUpdateSubscription={handleUpdateSubscription}
               onRemoveSubscription={handleRemoveSubscription}

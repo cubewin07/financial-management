@@ -6,12 +6,13 @@ import ModalPortal from '../ui/ModalPortal';
 import { CustomInput, CustomNumberInput, CustomSelect, CustomDatePicker, CustomCheckbox } from '../ui/forms';
 import { getLocalDateString } from '../../utils/finance';
 
-export default function AddSubscriptionModal({ onClose, onAdd, defaultCurrency = 'NZD' }) {
-  const [label, setLabel] = useState('');
+/** `initial` ({ label, amount, startDate }) fills the form in advance. */
+export default function AddSubscriptionModal({ onClose, onAdd, defaultCurrency = 'NZD', initial = null }) {
+  const [label, setLabel] = useState(initial?.label || '');
 
-  const [amount, setAmount] = useState('');
+  const [amount, setAmount] = useState(initial?.amount ? String(initial.amount) : '');
   const [frequency, setFrequency] = useState('monthly');
-  const [startDate, setStartDate] = useState(getLocalDateString());
+  const [startDate, setStartDate] = useState(initial?.startDate || getLocalDateString());
   const [domain, setDomain] = useState('');
   const [currency, setCurrency] = useState(defaultCurrency || 'NZD');
   const [planTier, setPlanTier] = useState('');

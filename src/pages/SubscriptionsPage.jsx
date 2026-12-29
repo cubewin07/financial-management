@@ -1,6 +1,8 @@
 import { useState, useMemo } from 'react';
 import { AnimatePresence } from 'framer-motion';
-import { formatCurrency } from '../utils/finance';
+import { formatCurrency, getLocalDateString } from '../utils/finance';
+import { getRepeatingBills } from '../utils/repeatingBills';
+import RepeatingBills from '../components/subscriptions/RepeatingBills';
 import {
   getBillingAmount,
   getNextBillingDate,
@@ -21,6 +23,7 @@ import FitAmount from '../components/ui/FitAmount';
 
 function SubscriptionsPage({
   subscriptions = [],
+  expenses = [],
   totalMonthlyBurden = 0,
   budget,
   onToggleSubscription,
@@ -35,6 +38,15 @@ function SubscriptionsPage({
   onRemovePlannedBill,
 }) {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [billToAdd, setBillToAdd] = useState(null);
+  const repeatingBills = useMemo(
+    () => getRepeatingBills(expenses, { subscriptions }).filter((bill) => !bill.tracked),
+    [expenses, subscriptions],
+  );
+  const closeAddModal = () => {
+    setIsAddModalOpen(false);
+    setBillToAdd(null);
+  };
   const [selectedSubscriptionId, setSelectedSubscriptionId] = useState(null);
   // Looked up from live data so the open modal reflects a skip or toggle straight away.
   const selectedSubscription = subscriptions.find((s) => s.id === selectedSubscriptionId) || null;
@@ -164,6 +176,16 @@ function SubscriptionsPage({
 
       <SubscriptionInsights subscriptions={subscriptions} currency={resolvedCurrency} onSelect={setSelectedSubscriptionId} />
 
+      <RepeatingBills
+        bills={repeatingBills}
+        today={getLocalDateString()}
+        currency={resolvedCurrency}
+        onAdd={(bill) => {
+          setBillToAdd({ label: bill.name, amount: bill.amount, startDate: bill.next });
+          setIsAddModalOpen(true);
+        }}
+      />
+
       {/* Subscriptions Filter & Sort Toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3">
         <div className="flex items-center gap-1.5 bg-white/5 p-1 rounded-xl text-sm self-start">
@@ -275,8 +297,9 @@ function SubscriptionsPage({
       <AnimatePresence>
         {isAddModalOpen && (
           <AddSubscriptionModal
-            onClose={() => setIsAddModalOpen(false)}
+            onClose={closeAddModal}
             onAdd={onAddSubscription}
+            initial={billToAdd}
             defaultCurrency={resolvedCurrency}
           />
         )}
