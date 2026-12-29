@@ -16,6 +16,7 @@ import {
   getSpendingDays,
   getSplitSummary,
   getTopPlaces,
+  getUsualSpendBy,
   getWeekSummary,
 } from '../utils/insights.js';
 import { renderPage } from './helpers/harness.js';
@@ -222,4 +223,73 @@ const daily = (from, days, amountFor) =>
   assert.match(week, /\$12\.00/);
   assert.match(week, /1 purchase, subscriptions left out/);
   console.log('✓ dashboard shows one-off bills and the last seven days');
+}
+
+{
+  const now = new Date(2026, 11, 16);
+  const shop = (date, amount, note) => ({ date, amount, note, category: 'Groceries' });
+  const weekly = Array.from({ length: 12 }, (_, i) => shop(format(addDays(now, -7 * i), 'yyyy-MM-dd'), 180, 'Countdown Newmarket'));
+  const rent = ['2026-10-03', '2026-11-03', '2026-12-03'].map((date) => shop(date, 600, 'Landlord'));
+  const allExpenses = [...weekly, ...rent, shop('2026-12-06', 389, 'Headphones')];
+  const monthExpenses = allExpenses.filter((expense) => expense.date >= '2026-12-01');
+  const inputs = getForecastInputs({ monthExpenses, allExpenses, monthlyBudget: 2000, now });
+  assert.equal(inputs.oneOffSpent, 989, 'rent and headphones count once, the weekly shop is routine');
+  assert.ok(inputs.historicalDailyAvg > 20, 'and the weekly shop shapes the usual day');
+  console.log('✓ a large weekly shop is projected, a monthly payment or a single purchase is not');
+}
+
+{
+  const expenses = [
+    { date: '2026-10-05', amount: 100 }, { date: '2026-10-25', amount: 300 },
+    { date: '2026-11-05', amount: 200 }, { date: '2026-12-01', amount: 999 },
+  ];
+  assert.equal(getUsualSpendBy({ expenses, month: '2026-12', throughDay: 10 }), 150, 'only what was spent by the same day');
+  assert.equal(getUsualSpendBy({ expenses, month: '2026-12' }), 300);
+  assert.equal(getUsualSpendBy({ expenses, month: '2026-10' }), null, 'nothing earlier to compare with');
+  console.log('✓ a month is compared with what is usually spent by the same day');
+}
+
+{
+  const due = (days) => format(addDays(new Date(), days), 'yyyy-MM-dd');
+  const plannedBills = [
+    { id: 1, name: 'Dentist', amount: 160, due_date: due(-4) },
+    { id: 2, name: 'Rego', amount: 118, due_date: due(6) },
+    { id: 3, name: 'Insurance', amount: 400, due_date: due(20) },
+  ];
+  const page = await renderPage('pages/NotificationsPage.jsx', { plannedBills });
+  assert.match(page, /Overdue[\s\S]*Dentist[\s\S]*This week[\s\S]*Rego/, 'bills are grouped by when they are due');
+  assert.match(page, /\$278\.00 due soon/);
+  assert.equal(page.includes('Insurance'), false, 'a bill weeks away is not a reminder yet');
+  const bell = await renderPage('components/shell/Topbar.jsx', { subscriptions: [], plannedBills });
+  assert.match(bell, />2<\/span>/, 'the bell counts the same bills the page shows');
+  console.log('✓ unpaid bills show up as reminders');
+}
+
+{
+  const forecast = { a: { month: '2027-07', monthsAway: 7, onTime: false } };
+  const html = await renderPage('components/savings/GoalTimeline.jsx', {
+    goals: [{ id: 'a', name: 'Japan', deadline_date: '2027-06-16' }, { id: 'b', name: 'Reached already' }],
+    forecast,
+    monthly: 400,
+  });
+  assert.match(html, /Japan[\s\S]*July 2027[\s\S]*1 month late/);
+  assert.equal(html.includes('Reached already'), false);
+  const dong = await renderPage('pages/SavingsGoalsPage.jsx', {
+    goals: [{ id: 'a', name: 'Xe', target_amount: 50000000, current_amount: 0, currency: 'VND' }],
+    defaultCurrency: 'VND',
+  });
+  assert.match(dong, /500,000/, 'quick deposits suit the currency');
+  console.log('✓ goals show when they are reached, with deposits scaled to the currency');
+}
+
+{
+  const html = await renderPage('pages/SplitsPage.jsx', {
+    splits: [{ id: 1, person: 'Alex', amount: 100, total: 200, date: format(addDays(new Date(), -40), 'yyyy-MM-dd'), description: 'Airbnb' }],
+  });
+  assert.match(html, /Owed to you overall[\s\S]*\$100\.00/);
+  assert.match(html, /open for 40 days/);
+  const empty = await renderPage('pages/SplitsPage.jsx', { splits: [] });
+  assert.match(empty, /Add a shared expense/);
+  assert.equal(empty.includes('Owed to you'), false);
+  console.log('✓ splits lead with the balance and how long it has been open');
 }

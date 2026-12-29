@@ -12,6 +12,7 @@ import {
   differenceInCalendarDays,
   isValid,
 } from 'date-fns';
+import { normalizeMerchant } from './merchantMemory.js';
 
 function toFiniteAmount(value) {
   const num = Number(value);
@@ -929,8 +930,28 @@ export function getOneOffThreshold(monthlyBudget = 0) {
 }
 
 const FORECAST_HISTORY_DAYS = 91; // 13 whole weeks, so every weekday is counted equally often
+const ROUTINE_VISITS = 5; // in that window: more often than monthly bills come round
 const MIN_WEEKDAY_HISTORY_DAYS = 28;
 const WEEKDAY_PRIOR_WEEKS = 4;
+
+/**
+ * Tells large one-off purchases from large routine ones. A purchase over the threshold is a one-off
+ * unless that much is spent at the same place about every two weeks or more, like a big weekly shop.
+ */
+function createOneOffTest(expenses, monthlyBudget, now) {
+  const threshold = getOneOffThreshold(monthlyBudget);
+  if (threshold === null) return () => false;
+  const placeOf = (expense) => normalizeMerchant(expense?.note || expense?.item || '') || String(expense?.category || '').toLowerCase();
+  const isLarge = (expense) => toFiniteAmount(expense?.amount) >= threshold;
+  const from = format(addDays(now, 1 - FORECAST_HISTORY_DAYS), 'yyyy-MM-dd');
+  const visits = {};
+  for (const expense of expenses) {
+    if (!isLarge(expense) || isRecurringExpense(expense) || String(expense.date || '').slice(0, 10) < from) continue;
+    const place = placeOf(expense);
+    visits[place] = (visits[place] || 0) + 1;
+  }
+  return (expense) => isLarge(expense) && !(visits[placeOf(expense)] >= ROUTINE_VISITS);
+}
 
 const getDayWeight = (dayWeights, date) => dayWeights?.[date.getDay()] ?? 1;
 
@@ -979,8 +1000,7 @@ function getDailyRhythm(purchases, firstDate, today) {
  */
 export function getForecastInputs({ monthExpenses = [], allExpenses = [], monthlyBudget = 0, now = new Date() } = {}) {
   const safeNow = now instanceof Date && isValid(now) ? now : new Date();
-  const threshold = getOneOffThreshold(monthlyBudget);
-  const isOneOff = (expense) => threshold !== null && toFiniteAmount(expense?.amount) >= threshold;
+  const isOneOff = createOneOffTest(allExpenses?.length > 0 ? allExpenses : monthExpenses || [], monthlyBudget, safeNow);
 
   const oneOffs = (monthExpenses || []).filter((e) => !isRecurringExpense(e) && isOneOff(e));
   const oneOffSpent = roundCurrency(oneOffs.reduce((sum, e) => sum + toFiniteAmount(e.amount), 0));
