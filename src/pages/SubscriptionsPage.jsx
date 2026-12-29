@@ -16,6 +16,7 @@ import { Plus } from 'lucide-react';
 import PageHeader from '../components/shell/PageHeader';
 import PlannedBillsSection from '../components/subscriptions/PlannedBillsSection';
 import UpcomingCharges from '../components/subscriptions/UpcomingCharges';
+import SubscriptionInsights from '../components/subscriptions/SubscriptionInsights';
 import FitAmount from '../components/ui/FitAmount';
 
 function SubscriptionsPage({
@@ -160,6 +161,8 @@ function SubscriptionsPage({
           </dl>
         </section>
       )}
+
+      <SubscriptionInsights subscriptions={subscriptions} currency={resolvedCurrency} onSelect={setSelectedSubscriptionId} />
 
       {/* Subscriptions Filter & Sort Toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3">
