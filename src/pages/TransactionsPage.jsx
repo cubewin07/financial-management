@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigationType, useSearchParams } from 'react-router-dom';
 import { format, isToday, isValid, isYesterday, parseISO } from 'date-fns';
-import { Download, MessageCircle, Repeat, Search, SlidersHorizontal, X } from 'lucide-react';
+import { ChevronDown, Download, MessageCircle, Repeat, Search, SlidersHorizontal, X } from 'lucide-react';
 import PageHeader from '../components/shell/PageHeader';
 import EmptyState from '../components/shell/EmptyState';
 import MonthlyHistoryChart from '../components/charts/MonthlyHistoryChart';
@@ -73,6 +73,7 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
   }, [locationKey]);
   const [sort, setSort] = useState('newest');
   const [showMoreFilters, setShowMoreFilters] = useState(false);
+  const [showPlaces, setShowPlaces] = useState(false); // phones and tablets; wide screens always show them
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const categoryOptions = useMemo(() => getCategoryFilterOptions(expenses), [expenses]);
@@ -359,6 +360,20 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
         </div>
       ) : (
         <div className="xl:grid xl:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] xl:gap-6 items-start">
+        <div className="xl:hidden mb-5">
+          <button
+            type="button"
+            aria-expanded={showPlaces}
+            onClick={() => setShowPlaces((open) => !open)}
+            className="btn-secondary w-full min-h-[44px] px-4 rounded-xl text-sm justify-between"
+          >
+            Top places
+            <ChevronDown size={16} aria-hidden="true" className={`transition-transform ${showPlaces ? 'rotate-180' : ''}`} />
+          </button>
+          {showPlaces && (
+            <TopPlaces className="mt-2" places={places} limit={6} defaultCurrency={defaultCurrency} selected={filters.query} onSelect={(query) => setFilter('query', query)} />
+          )}
+        </div>
         <div className="space-y-5 min-w-0">
           {groups.map((group) => (
             <section key={group.key} aria-label={group.label}>
