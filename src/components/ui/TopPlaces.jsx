@@ -7,7 +7,7 @@ import EmptyState from './EmptyState';
  * The places most money went to (from getTopPlaces), as ranked bars. Each row either links to its
  * purchases (`getPath`) or picks the place in the page (`onSelect`, with `selected` marking the choice).
  */
-export default function TopPlaces({ places = [], defaultCurrency = 'NZD', limit = 8, getPath = null, onSelect = null, selected = '', className = '' }) {
+export default function TopPlaces({ places = [], defaultCurrency = 'NZD', limit = 8, getPath = null, onSelect = null, selected = '', className = '', title = 'Where you spend most' }) {
   const money = (value) => formatCurrency(value, defaultCurrency);
   const shown = places.slice(0, limit);
   const max = Math.max(1, ...shown.map((place) => place.total));
@@ -16,9 +16,9 @@ export default function TopPlaces({ places = [], defaultCurrency = 'NZD', limit 
   const rowClass = 'block w-[calc(100%+1rem)] text-left -mx-2 px-2 py-2 rounded-lg transition-colors hover:bg-white/[0.04]';
 
   return (
-    <section className={`glass-card p-4 sm:p-6 ${className}`} aria-label="Places you spend most">
+    <section className={`glass-card p-4 sm:p-6 ${className}`} aria-label={title}>
       <CardHeader
-        title="Where you spend most"
+        title={title}
         eyebrow={places.length > limit ? `The top ${limit} take ${share}% of everyday spending` : 'By place, subscriptions left out'}
       />
       {shown.length === 0 ? (

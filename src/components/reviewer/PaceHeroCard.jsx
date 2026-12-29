@@ -73,6 +73,9 @@ export default function PaceHeroCard({
               <p className="mt-2.5 text-xs text-[var(--on-surface-variant)]">
                 {Math.round(spentPct ?? 0)}% spent, {Math.round(safeElapsedPct)}% of the month gone (the white line)
               </p>
+              {pace?.projectedRange && Number(pace.currentDay) >= 7 && (
+                <p className="mt-1 text-xs text-[var(--on-surface-variant)]">Most likely to finish between {money(pace.projectedRange.low)} and {money(pace.projectedRange.high)}</p>
+              )}
             </>
           )}
         </div>
