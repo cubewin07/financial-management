@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { addDays, format } from 'date-fns';
 import { getForecastInputs, getMonthPace, getProjectedDailyTrend, getDailyTrend, getPurchaseSizes } from '../utils/finance.js';
-import { getMonthForecast } from '../utils/forecast.js';
+import { getForecastRecord, getMonthForecast } from '../utils/forecast.js';
+import { getRepeatingBills } from '../utils/repeatingBills.js';
 import { getBudgetAlerts } from '../utils/budgetAlerts.js';
 import { getGoalForecast } from '../utils/goalPlan.js';
 import { getNetWorthPace, getNetWorthSeries } from '../utils/netWorth.js';
@@ -90,6 +91,56 @@ const daily = (from, days, amountFor) =>
   assert.equal(on('2026-12-22'), 278, 'the line steps up on the day a bill is due');
   assert.equal(on('2026-12-31'), 357);
   console.log('✓ bills land on their due dates');
+}
+
+{
+  const charge = (note, date, amount, extra = {}) => ({ note, date, amount, category: 'Bills', ...extra });
+  const rent = ['2026-09-24', '2026-10-24', '2026-11-24'].map((date) => charge('Rent', date, 620));
+  const power = [['2026-09-03', 110], ['2026-10-05', 150], ['2026-11-03', 130]].map(([date, amount]) => charge('Power bill', date, amount));
+  const now = new Date(2026, 11, 13);
+  const bills = getRepeatingBills([...rent, ...power, charge('Power bill', '2026-12-03', 140)], { now });
+  assert.deepEqual(
+    bills.map(({ name, amount, next, steady }) => [name, amount, next, steady]),
+    [['Rent', 620, '2026-12-24', true], ['Power bill', 140, '2027-01-03', false]],
+  );
+  assert.equal(getRepeatingBills(rent.slice(1), { now }).length, 0, 'twice is not a habit');
+  assert.equal(getRepeatingBills(rent, { now: new Date(2027, 0, 10) }).length, 0, 'a bill that stopped is dropped');
+  assert.equal(getRepeatingBills(daily(new Date(2026, 8, 1), 90, () => 12), { now }).length, 0, 'a daily lunch is not a bill');
+  assert.equal(getRepeatingBills(rent, { now, subscriptions: [{ label: 'Rent', active: true }] })[0].tracked, true);
+
+  const lunches = daily(new Date(2026, 8, 1), 104, () => 10);
+  const allExpenses = [...lunches, ...rent];
+  const monthExpenses = lunches.filter((expense) => expense.date >= '2026-12-01');
+  const project = (extra = {}) => {
+    const input = { monthExpenses, allExpenses, monthlyBudget: 2000, now, ...extra };
+    const forecast = getMonthForecast(input);
+    const monthSpent = input.monthExpenses.reduce((sum, expense) => sum + expense.amount, 0);
+    return { forecast, monthSpent, pace: getMonthPace({ monthlyBudget: 2000, monthSpent, now, ...forecast }) };
+  };
+  assert.ok(Math.abs(project().pace.projectedEndSpend - (310 + 620)) < 0.5, 'rent is expected on top of ten dollars a day');
+  assert.equal(project({ plannedBills: [{ name: 'Rent', amount: 640, due_date: '2026-12-24' }] }).forecast.upcomingRecurring, 640, 'a planned bill replaces the guess');
+  assert.equal(
+    project({ subscriptions: [{ id: 1, label: 'Rent', active: true, frequency: 'monthly', start_date: '2026-12-24', amount: 620 }] }).forecast.upcomingRecurring,
+    620,
+    'and so does a subscription',
+  );
+  console.log('✓ bills entered by hand each month are expected again');
+
+  const later = charge('Flights', '2026-12-28', 400);
+  const withLater = project({ monthExpenses: [...monthExpenses, later], allExpenses: [...allExpenses, later] });
+  assert.ok(Math.abs(withLater.pace.projectedEndSpend - (310 + 620 + 400)) < 0.5, 'an expense dated later counts once');
+  const { actualTrend } = getDailyTrend([...monthExpenses, later], 'current-month', {}, allExpenses, now);
+  const trend = getProjectedDailyTrend(actualTrend, withLater.forecast, now);
+  assert.ok(Math.abs(trend.at(-1).total - withLater.pace.projectedEndSpend) < 0.5, 'and the chart agrees');
+  console.log('✓ expenses dated later this month are not read as a faster pace');
+
+  const record = getForecastRecord({ expenses: [...allExpenses, charge('Laptop', '2026-11-20', 900)], budgets: { '2026-11': 2000 }, now });
+  assert.deepEqual(record.months.map((row) => row.month), ['2026-10', '2026-11'], 'the first month has nothing to learn from');
+  const november = record.months[1];
+  assert.equal(november.actual, 300 + 620 + 900);
+  assert.ok(november.miss > 800, 'a purchase after the check day is not known in advance');
+  assert.equal(getForecastRecord({ expenses: monthExpenses, now }), null);
+  console.log('✓ past forecasts use only what was known at the time');
 }
 
 {

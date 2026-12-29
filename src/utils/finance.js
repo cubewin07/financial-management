@@ -754,7 +754,8 @@ export function getProjectedDailyTrend(actualTrend, recurring = null, nowInput =
   for (const bill of hasRecurringSplit ? recurring?.upcomingBills || [] : []) {
     if (!(bill?.date > todayIso) || bill.date > format(endOfMonthDate, 'yyyy-MM-dd')) continue;
     billsByDate[bill.date] = (billsByDate[bill.date] || 0) + toFiniteAmount(bill.amount);
-    datedBills += toFiniteAmount(bill.amount);
+    // One already entered as an expense isn't part of what is still to come.
+    if (!bill.logged) datedBills += toFiniteAmount(bill.amount);
   }
   const dailyUpcomingShare =
     remainingDays > 0 && hasRecurringSplit ? Math.max(0, upcomingRecurring - datedBills) / remainingDays : 0;
@@ -1094,6 +1095,7 @@ export function getMonthPace({
   now = new Date(),
   recurringSpent = 0,
   upcomingRecurring = 0,
+  scheduledSpent = 0, // part of monthSpent that is dated later this month
   oneOffSpent = 0,
   historicalDailyAvg = null,
   dayWeights = null,
@@ -1102,7 +1104,7 @@ export function getMonthPace({
   const safeNow = now instanceof Date && isValid(now) ? now : new Date();
   const budget = roundCurrency(monthlyBudget);
   const spent = roundCurrency(monthSpent);
-  const recSpent = roundCurrency(recurringSpent);
+  const recSpent = roundCurrency(toFiniteAmount(recurringSpent) + toFiniteAmount(scheduledSpent));
   const upRec = roundCurrency(upcomingRecurring);
   const daysInMonth = new Date(safeNow.getFullYear(), safeNow.getMonth() + 1, 0).getDate();
   const currentDay = safeNow.getDate();
