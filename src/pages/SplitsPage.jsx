@@ -1,14 +1,29 @@
 import { useMemo, useState } from 'react';
-import { Check, HandCoins, Plus, Trash2 } from 'lucide-react';
+import { Check, Plus, Trash2 } from 'lucide-react';
 import PageHeader from '../components/shell/PageHeader';
 import CardHeader from '../components/ui/CardHeader';
 import { CustomDatePicker, CustomInput, CustomNumberInput, CustomSelect } from '../components/ui/forms';
 import { CATEGORIES, formatCurrency, formatShortDate, getLocalDateString, roundCurrency } from '../utils/finance';
+import FitAmount from '../components/ui/FitAmount';
+import { getSplitSummary } from '../utils/insights';
 import { getKnownPeople, getOpenSplitIds, getSplitBalances, planSplit } from '../utils/splits';
 
 const categoryOptions = CATEGORIES.map((category) => ({ label: category, value: category }));
 const emptyDraft = () => ({ description: '', total: '', myShare: '', person: '', paidBy: 'me', category: 'Food', date: getLocalDateString() });
 const HISTORY_SIZE = 20;
+const LONG_WAIT_DAYS = 30;
+
+const describeWait = (days) => (days === 0 ? 'since today' : `for ${days} day${days === 1 ? '' : 's'}`);
+
+function Figure({ label, value, note }) {
+  return (
+    <div className="min-w-0 py-3 sm:py-4 sm:px-6 sm:first:pl-0 sm:last:pr-0 flex sm:block items-baseline justify-between flex-wrap gap-x-3">
+      <p className="stat-label">{label}</p>
+      <p className="whitespace-nowrap text-base md:text-lg xl:text-xl font-bold tabular-nums text-[var(--on-surface)] sm:mt-0.5">{value}</p>
+      {note ? <p className="w-full sm:w-auto text-xs text-[var(--outline)] sm:mt-0.5">{note}</p> : null}
+    </div>
+  );
+}
 
 export default function SplitsPage({ splits = [], onAddSplit, onSettle, onRemove, error, defaultCurrency = 'NZD' }) {
   const currency = defaultCurrency || 'NZD';
@@ -25,8 +40,12 @@ export default function SplitsPage({ splits = [], onAddSplit, onSettle, onRemove
     () => [...splits].sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.created_at || '').localeCompare(String(a.created_at || ''))).slice(0, HISTORY_SIZE),
     [splits],
   );
-  const owedToMe = roundCurrency(balances.filter((b) => b.balance > 0).reduce((sum, b) => sum + b.balance, 0));
-  const iOwe = roundCurrency(balances.filter((b) => b.balance < 0).reduce((sum, b) => sum - b.balance, 0));
+  const { owedToYou, youOwe, net, waited, longestWait } = useMemo(() => getSplitSummary(splits), [splits]);
+  const largestBalance = Math.max(1, ...balances.map((entry) => Math.abs(entry.balance)));
+  const waitOf = (person) => waited[person.toLowerCase()] ?? 0;
+  const longestWaiting = balances.find((entry) => waitOf(entry.person) === longestWait);
+  const year = getLocalDateString().slice(0, 4);
+  const thisYear = splits.filter((split) => String(split.date || '').startsWith(year));
 
   // Until the user sets their share, it follows the total as an even split.
   const myShare = shareTouched ? draft.myShare : draft.total ? String(roundCurrency(Number(draft.total) / 2)) : '';
@@ -81,7 +100,75 @@ export default function SplitsPage({ splits = [], onAddSplit, onSettle, onRemove
         description="Only your share counts toward your budget. The rest stays as a balance until you settle up."
       />
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.3fr_1fr] items-start">
+      {splits.length > 0 && (
+        <section className="glass-card p-4 sm:p-7 pb-1 sm:pb-3" aria-label="Balances">
+          <div className="grid grid-cols-1 gap-5 lg:gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
+            <div className="min-w-0">
+              <h2 className="stat-label">{net > 0 ? 'Owed to you overall' : net < 0 ? 'You owe overall' : 'Balances'}</h2>
+              <p className="mt-1 text-4xl sm:text-5xl font-bold tracking-tight tabular-nums leading-none text-[var(--on-surface)]">
+                {balances.length > 0 ? <FitAmount>{money(Math.abs(net))}</FitAmount> : 'All settled'}
+              </p>
+              <p className="mt-3 text-sm text-[var(--on-surface-variant)] text-pretty max-w-[42ch]">
+                {balances.length === 0
+                  ? 'Nobody owes anybody.'
+                  : longestWait >= LONG_WAIT_DAYS && longestWaiting
+                    ? `${longestWaiting.person} has been open the longest, ${describeWait(longestWait)}. A good one to settle first.`
+                    : `${balances.length} ${balances.length === 1 ? 'person' : 'people'} with something to settle.`}
+              </p>
+            </div>
+
+            {balances.length > 0 && (
+              <ul className="min-w-0 ruled-list">
+                {balances.map((entry) => {
+                  const owesYou = entry.balance > 0;
+                  return (
+                    <li key={entry.person} className="py-3 first:pt-0 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                          <p className="text-sm font-bold text-[var(--on-surface)] break-words">{entry.person}</p>
+                          <p className={`text-base font-bold tabular-nums ${owesYou ? 'text-emerald-300' : 'text-amber-300'}`}>{money(Math.abs(entry.balance))}</p>
+                        </div>
+                        <div className="relative mt-1.5 h-2.5" aria-hidden="true">
+                          <span className="absolute left-1/2 -top-1 -bottom-1 w-px bg-white/20" />
+                          <span
+                            className={`absolute inset-y-0 ${owesYou ? 'left-1/2 rounded-r bg-[#5fae8c]' : 'right-1/2 rounded-l bg-amber-400'}`}
+                            style={{ width: `${(Math.abs(entry.balance) / largestBalance) * 50}%` }}
+                          />
+                        </div>
+                        <p className="mt-1.5 text-xs text-[var(--on-surface-variant)]">
+                          {owesYou ? 'Owes you' : 'You owe'} for {entry.count} item{entry.count === 1 ? '' : 's'},{' '}
+                          <span className={waitOf(entry.person) >= LONG_WAIT_DAYS ? 'text-amber-300' : ''}>open {describeWait(waitOf(entry.person))}</span>
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={busy === entry.person}
+                        onClick={() => run(entry.person, () => onSettle(getOpenSplitIds(splits, entry.person)))}
+                        aria-label={`Settle with ${entry.person}`}
+                        className="btn-secondary min-h-[44px] sm:min-h-[36px] px-4 sm:px-3 rounded-xl sm:rounded-lg text-xs shrink-0"
+                      >
+                        <Check size={14} /> Settle
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+
+          <div className="ledger-row mt-4 sm:mt-6 grid grid-cols-1 sm:grid-cols-3">
+            <Figure label="Owed to you" value={money(owedToYou)} />
+            <Figure label="You owe" value={money(youOwe)} />
+            <Figure
+              label={`Shared in ${year}`}
+              value={money(thisYear.reduce((sum, split) => sum + (Number(split.total) || 0), 0))}
+              note={`Over ${thisYear.length} shared expense${thisYear.length === 1 ? '' : 's'}`}
+            />
+          </div>
+        </section>
+      )}
+
+      <div className={history.length > 0 ? 'grid grid-cols-1 gap-5 sm:gap-6 xl:grid-cols-2 items-start' : ''}>
         <form onSubmit={handleSubmit} className="glass-card p-4 sm:p-6 space-y-4" aria-label="Add a shared expense">
           <CardHeader title="Add a shared expense" className="!mb-0" />
 
@@ -157,44 +244,6 @@ export default function SplitsPage({ splits = [], onAddSplit, onSettle, onRemove
           </button>
         </form>
 
-        <section className="glass-card p-4 sm:p-6" aria-label="Balances">
-          <CardHeader
-            title="Balances"
-            eyebrow={
-              [owedToMe > 0 && `${money(owedToMe)} owed to you`, iOwe > 0 && `${money(iOwe)} you owe`].filter(Boolean).join(', ') || 'All settled'
-            }
-            aside={<HandCoins size={18} className="text-[var(--secondary)] shrink-0" aria-hidden="true" />}
-          />
-          {balances.length > 0 ? (
-            <ul className="ruled-list">
-              {balances.map((entry) => (
-                <li key={entry.person} className="py-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 min-h-[60px]">
-                  <div className="min-w-0 basis-full sm:basis-0 grow">
-                    <p className="text-sm font-bold text-[var(--on-surface)] break-words">{entry.person}</p>
-                    <p className="text-xs text-[var(--on-surface-variant)]">
-                      {entry.balance > 0 ? 'Owes you' : 'You owe'} for {entry.count} item{entry.count === 1 ? '' : 's'}
-                    </p>
-                  </div>
-                  <span className={`mr-auto sm:mr-0 text-base font-bold tabular-nums ${entry.balance > 0 ? 'text-emerald-300' : 'text-amber-300'}`}>
-                    {money(Math.abs(entry.balance))}
-                  </span>
-                  <button
-                    type="button"
-                    disabled={busy === entry.person}
-                    onClick={() => run(entry.person, () => onSettle(getOpenSplitIds(splits, entry.person)))}
-                    className="btn-secondary min-h-[44px] sm:min-h-[36px] px-4 sm:px-3 rounded-xl sm:rounded-lg text-xs shrink-0"
-                  >
-                    <Check size={14} /> Settle
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm text-[var(--on-surface-variant)]">Nobody owes anybody.</p>
-          )}
-        </section>
-      </div>
-
       {history.length > 0 && (
         <section className="glass-card p-4 sm:p-6" aria-label="Shared expense history">
           <CardHeader title="History" eyebrow={splits.length > history.length ? `The latest ${history.length} of ${splits.length}` : undefined} />
@@ -226,6 +275,7 @@ export default function SplitsPage({ splits = [], onAddSplit, onSettle, onRemove
           </ul>
         </section>
       )}
+      </div>
     </div>
   );
 }
