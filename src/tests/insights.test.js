@@ -104,7 +104,7 @@ const daily = (from, days, amountFor) =>
 
   const alerts = getBudgetAlerts({ monthExpenses, allExpenses: [...months, ...monthExpenses], categoryLimits: { Groceries: 300 }, now });
   assert.match(alerts.find((alert) => alert.id === 'category-Groceries').title, /likely to pass its limit/);
-  assert.equal(getBudgetAlerts({ monthExpenses, allExpenses: [...months, ...monthExpenses], categoryLimits: { Groceries: 400 }, now }).length, 0);
+  assert.equal(getBudgetAlerts({ monthExpenses, allExpenses: [...months, ...monthExpenses], categoryLimits: { Groceries: 330 }, now }).length, 0, 'a near miss is not worth a warning');
   console.log('✓ category outlook adds what usually follows and warns before a limit is passed');
 }
 

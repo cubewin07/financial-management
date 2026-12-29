@@ -72,6 +72,9 @@ export function getCategoryOutlook({ monthExpenses = [], allExpenses = [], now =
   );
 }
 
+/** Whether an outlook is clearly past a limit. Ten percent of leeway, since it is only an estimate. */
+export const isLikelyOver = (projected, limit) => limit > 0 && projected > limit * 1.1;
+
 /**
  * Money in against money out for the last `count` months, oldest first, starting from the first month
  * with income logged. `rate` is the share of income kept, in percent, or null without income.
@@ -118,6 +121,19 @@ export function getSpendingDays(expenses = [], through) {
   );
   const spending = [...days].filter((day) => day >= 1 && day <= through).length;
   return { spending, free: Math.max(0, through - spending) };
+}
+
+/**
+ * What is usually spent in a month by a given day, averaged over the `count` months before `month`
+ * ('yyyy-MM'). Null when there is no earlier month to compare with.
+ */
+export function getUsualSpendBy({ expenses = [], month, throughDay = 31, count = 3 }) {
+  const months = getFinishedMonths(expenses, month, count);
+  if (months.length === 0) return null;
+  const total = (expenses || [])
+    .filter((expense) => months.includes(monthOf(expense?.date)) && dayOf(expense.date) <= throughDay)
+    .reduce((sum, expense) => sum + amountOf(expense), 0);
+  return roundCurrency(total / months.length);
 }
 
 /** Average spent a month over the last `count` finished months, or null before the first one ends. */

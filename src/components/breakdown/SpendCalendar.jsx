@@ -1,13 +1,13 @@
-import { eachDayOfInterval, endOfMonth, format, getISODay, isAfter, parseISO, startOfMonth } from 'date-fns';
+import { eachDayOfInterval, endOfMonth, format, getISODay, isAfter, isSameMonth, parseISO, startOfMonth } from 'date-fns';
 import { formatCompactCurrency, formatCurrency } from '../../utils/finance';
 import CardHeader from '../ui/CardHeader';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const STEPS = [0.12, 0.3, 0.52, 0.8];
 
-/** The current month as a calendar, shaded by how much was spent each day. */
-export default function SpendCalendar({ expenses = [], defaultCurrency = 'NZD', today = new Date() }) {
-  const days = eachDayOfInterval({ start: startOfMonth(today), end: endOfMonth(today) });
+/** One month as a calendar, shaded by how much was spent each day. `month` is any day in it, this month by default. */
+export default function SpendCalendar({ expenses = [], defaultCurrency = 'NZD', today = new Date(), month = today }) {
+  const days = eachDayOfInterval({ start: startOfMonth(month), end: endOfMonth(month) });
   const totals = {};
   for (const expense of expenses) {
     const key = String(expense?.date || '').slice(0, 10);
@@ -27,8 +27,12 @@ export default function SpendCalendar({ expenses = [], defaultCurrency = 'NZD', 
   return (
     <section className="glass-card p-4 sm:p-6" aria-label="Spending calendar">
       <CardHeader
-        title={`Day by day in ${format(today, 'MMMM')}`}
-        eyebrow={quietDays > 0 ? `${quietDays} day${quietDays === 1 ? '' : 's'} with no spending so far` : 'You have spent something every day so far'}
+        title={`Day by day in ${format(month, 'MMMM')}`}
+        eyebrow={
+          quietDays > 0
+            ? `${quietDays} day${quietDays === 1 ? '' : 's'} with no spending${isSameMonth(month, today) ? ' so far' : ''}`
+            : `Something was spent every day${isSameMonth(month, today) ? ' so far' : ''}`
+        }
       />
       <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
         {WEEKDAYS.map((name) => (

@@ -1,6 +1,6 @@
 import { formatCurrency, getCategoryHealthAlerts, getMonthPace, roundCurrency } from './finance.js';
 import { getMonthForecast } from './forecast.js';
-import { getCategoryOutlook } from './insights.js';
+import { getCategoryOutlook, isLikelyOver } from './insights.js';
 
 /**
  * Budget warnings for the current month, most urgent first:
@@ -66,12 +66,12 @@ export function getBudgetAlerts({
   for (const item of items) {
     if (!item.isOverBudget && !item.isWarning) {
       const projected = outlook[item.name]?.projected || 0;
-      if (!(item.limit > 0) || projected <= item.limit * 1.05) continue;
+      if (!isLikelyOver(projected, item.limit)) continue;
       alerts.push({
         id: `category-${item.name}`,
         level: 'warning',
         title: `${item.name} is likely to pass its limit`,
-        detail: `Usually ends near ${money(projected)} from here, limit ${money(item.limit)}`,
+        detail: `Heading for about ${money(projected)}, limit ${money(item.limit)}`,
         to: '/breakdown',
       });
       continue;

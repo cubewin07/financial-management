@@ -3,7 +3,7 @@ import CardHeader from '../ui/CardHeader';
 
 /** Where the money goes by size of purchase: many small ones, or a few large ones. */
 export default function PurchaseSizes({ expenses = [], defaultCurrency = 'NZD' }) {
-  const bands = getPurchaseSizes(expenses);
+  const bands = getPurchaseSizes(expenses, defaultCurrency);
   const max = Math.max(...bands.map((band) => band.total), 1);
 
   return (

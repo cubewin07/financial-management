@@ -15,6 +15,8 @@ import DayOfWeekChart from '../components/breakdown/DayOfWeekChart';
 import PeriodSummary from '../components/breakdown/PeriodSummary';
 import PurchaseSizes from '../components/breakdown/PurchaseSizes';
 import SpendCalendar from '../components/breakdown/SpendCalendar';
+import SpendHeatmap from '../components/breakdown/SpendHeatmap';
+import TopPlaces from '../components/ui/TopPlaces';
 import {
   PERIOD_OPTIONS,
   formatCurrency,
@@ -31,7 +33,9 @@ import {
   getLocalDateString,
   normalizeCustomRange,
 } from '../utils/finance';
+import { getCategoryOutlook, getTopPlaces } from '../utils/insights';
 import { getMonthlyHistory } from '../utils/monthReport';
+import { getTransactionsPath } from '../utils/transactionSearch';
 import { getMonthForecast } from '../utils/forecast';
 import { CustomSelect, CustomDatePicker } from '../components/ui/forms';
 
@@ -106,6 +110,16 @@ function SpendingBreakdownPage({
       .slice(0, 6)
       .sort((a, b) => b.change - a.change);
   }, [expenses, period, activeAllExpenses]);
+
+  // Where each category usually ends up from here, which only means something for the month in progress.
+  const outlook = useMemo(
+    () => (period === 'current-month' ? getCategoryOutlook({ monthExpenses: expenses, allExpenses: activeAllExpenses }) : null),
+    [period, expenses, activeAllExpenses],
+  );
+  const places = useMemo(
+    () => getTopPlaces(selectedCategory ? expenses.filter((e) => (e.category || '').toLowerCase() === selectedCategory.toLowerCase()) : expenses),
+    [expenses, selectedCategory],
+  );
 
   // A custom range that is exactly one month highlights that month's bar.
   const selectedMonth =
@@ -215,6 +229,11 @@ function SpendingBreakdownPage({
     return null;
   }, [period, normalizedCustom]);
 
+  const firstExpenseDate = useMemo(
+    () => expenses.map((expense) => String(expense?.date || '').slice(0, 10)).filter(Boolean).sort()[0] || getLocalDateString(),
+    [expenses],
+  );
+
   const effectiveBudget = Math.round(((summary.remaining || 0) + (summary.totalSpent || 0)) * 100) / 100;
 
   // Purposeful pacing metrics for card visualizations
@@ -272,7 +291,7 @@ function SpendingBreakdownPage({
   const tabs = [
     { id: 'overview', label: 'Overview', icon: LayoutGrid },
     { id: 'time-patterns', label: 'Patterns', icon: Clock },
-    { id: 'transactions', label: 'Biggest expenses', short: 'Biggest', icon: ListOrdered },
+    { id: 'transactions', label: 'Purchases and places', short: 'Places', icon: ListOrdered },
   ];
 
   const handleTabKeyDown = (event, index) => {
@@ -463,6 +482,7 @@ function SpendingBreakdownPage({
                 selectedCategory={selectedCategory}
                 onSelectCategory={setSelectedCategory}
                 limitMonths={limitMonths}
+                outlook={outlook}
               />
             </div>
 
@@ -499,8 +519,22 @@ function SpendingBreakdownPage({
           className="space-y-5 sm:space-y-6"
         >
           <TimePatternVerdict expenses={expenses} defaultCurrency={defaultCurrency} range={timePatternRange} />
-          <div className={period === 'current-month' ? 'grid gap-5 sm:gap-6 xl:grid-cols-2' : ''}>
-            {period === 'current-month' && <SpendCalendar expenses={expenses} defaultCurrency={defaultCurrency} />}
+          {!selectedMonth && (
+            <SpendHeatmap
+              expenses={expenses}
+              start={timePatternRange?.start || firstExpenseDate}
+              end={timePatternRange?.end || getLocalDateString()}
+              defaultCurrency={defaultCurrency}
+            />
+          )}
+          <div className={selectedMonth ? 'grid gap-5 sm:gap-6 xl:grid-cols-2' : ''}>
+            {selectedMonth && (
+              <SpendCalendar
+                expenses={expenses}
+                defaultCurrency={defaultCurrency}
+                month={period === 'current-month' ? undefined : parseISO(`${selectedMonth}-01`)}
+              />
+            )}
             <DayOfWeekChart
               expenses={expenses}
               defaultCurrency={defaultCurrency}
@@ -522,7 +556,8 @@ function SpendingBreakdownPage({
         >
           <TransactionVerdict expenses={expenses} defaultCurrency={defaultCurrency} />
           <div className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-[7fr_5fr] items-start">
-            <div className="glass-card p-4 sm:p-6 min-w-0">
+            <div className="min-w-0 space-y-5 sm:space-y-6">
+            <div className="glass-card p-4 sm:p-6">
               <div className="flex items-center justify-between mb-3 gap-2">
                 <h2 className="card-title">Biggest expenses{selectedCategory ? ` in ${selectedCategory}` : ''}</h2>
                 {selectedCategory && (
@@ -548,8 +583,15 @@ function SpendingBreakdownPage({
                 defaultCurrency={defaultCurrency}
               />
             </div>
+              <PurchaseSizes expenses={expenses} defaultCurrency={defaultCurrency} />
+            </div>
 
-            <PurchaseSizes expenses={expenses} defaultCurrency={defaultCurrency} />
+            <TopPlaces
+              places={places}
+              limit={10}
+              defaultCurrency={defaultCurrency}
+              getPath={(place) => getTransactionsPath({ query: place.label, from: timePatternRange?.start, to: timePatternRange?.end })}
+            />
           </div>
         </div>
       )}

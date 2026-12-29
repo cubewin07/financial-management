@@ -32,6 +32,8 @@ import {
   writeTransactionFilters,
 } from '../utils/transactionSearch';
 import FitAmount from '../components/ui/FitAmount';
+import TopPlaces from '../components/ui/TopPlaces';
+import { getTopPlaces } from '../utils/insights';
 
 const PAGE_SIZE = 50;
 const ANY_DATE = { from: '', to: '' };
@@ -113,6 +115,10 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
     () => getChartCategoryBreakdown(filterTransactions(expenses, { ...filters, category: 'all' })),
     [expenses, filters],
   );
+  // Ignores the search text for the same reason: picking a place searches for it.
+  const places = useMemo(() => getTopPlaces(filterTransactions(expenses, { ...filters, query: '' })), [expenses, filters]);
+  const finishedMonths = history.filter((month) => !month.isCurrent);
+  const monthlyAverage = finishedMonths.length > 1 ? finishedMonths.reduce((sum, month) => sum + month.spent, 0) / finishedMonths.length : null;
   const selectedMonth = getMonthOfDateRange(filters.from, filters.to);
   const money = (value) => formatCurrency(value, defaultCurrency);
   const dateLabel = selectedMonth
@@ -283,6 +289,12 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
                     <dt className="stat-label">Largest</dt>
                     <dd className="text-base font-bold tabular-nums text-[var(--on-surface)]">{money(stats.maxTransaction?.amount || 0)}</dd>
                   </div>
+                  {monthlyAverage !== null && (
+                    <div>
+                      <dt className="stat-label">Average a month</dt>
+                      <dd className="text-base font-bold tabular-nums text-[var(--on-surface)]">{money(monthlyAverage)}</dd>
+                    </div>
+                  )}
                 </dl>
               )}
             </div>
@@ -346,7 +358,8 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
           />
         </div>
       ) : (
-        <div className="space-y-5">
+        <div className="xl:grid xl:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] xl:gap-6 items-start">
+        <div className="space-y-5 min-w-0">
           {groups.map((group) => (
             <section key={group.key} aria-label={group.label}>
               {group.label && (
@@ -395,16 +408,20 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
               </ul>
             </section>
           ))}
+          {results.length > visibleCount && (
+            <div className="flex justify-center">
+              <button type="button" onClick={() => setVisibleCount((n) => n + PAGE_SIZE)} className="btn-secondary min-h-[44px] px-5 rounded-xl text-sm">
+                Show {Math.min(PAGE_SIZE, results.length - visibleCount)} more
+              </button>
+            </div>
+          )}
+        </div>
+        <aside className="hidden xl:block sticky top-24">
+          <TopPlaces places={places} limit={6} defaultCurrency={defaultCurrency} selected={filters.query} onSelect={(query) => setFilter('query', query)} />
+        </aside>
         </div>
       )}
 
-      {results.length > visibleCount && (
-        <div className="flex justify-center">
-          <button type="button" onClick={() => setVisibleCount((n) => n + PAGE_SIZE)} className="btn-secondary min-h-[44px] px-5 rounded-xl text-sm">
-            Show {Math.min(PAGE_SIZE, results.length - visibleCount)} more
-          </button>
-        </div>
-      )}
     </div>
   );
 }
