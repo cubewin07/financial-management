@@ -39,6 +39,7 @@ import {
 } from './utils/finance';
 import { getTotalSubscriptionBurden, mergeSubscriptionOccurrences } from './utils/subscriptions';
 import { getBudgetAlerts } from './utils/budgetAlerts';
+import { getAverageMonthlySpend, getCashFlow } from './utils/insights';
 import { withConvertedAmounts, withConvertedGoalAmounts } from './utils/exchangeRates';
 import { allocateCarryOverToGoal } from './utils/carryOver';
 import useExchangeRates from './hooks/useExchangeRates';
@@ -260,6 +261,11 @@ function App() {
   const usualSpending = useMemo(() => getUsualCategorySpending({ expenses, currentMonth }), [expenses, currentMonth]);
   const expenseSplits = useUserRows('expense_splits', authUserId, { orderBy: 'date' });
 
+  const usualMonthlySpend = useMemo(() => getAverageMonthlySpend({ expenses, currentMonth }), [expenses, currentMonth]);
+  const cashFlow = useMemo(
+    () => getCashFlow({ expenses, incomeEntries: incomeLog.rows, currentMonth }),
+    [expenses, incomeLog.rows, currentMonth],
+  );
   const budgetAlerts = useMemo(
     () =>
       getBudgetAlerts({
@@ -407,6 +413,7 @@ function App() {
       revieweeCandidates={revieweeCandidates}
       unreadFeedbackCount={unreadFeedbackCount}
       budgetAlerts={budgetAlerts}
+      plannedBills={plannedBills.rows}
     >
       <DatabasePausedBanner />
 
@@ -595,6 +602,8 @@ function App() {
               defaultCurrency={userSettings?.default_currency}
               incomeLog={incomeLog}
               usualSpending={usualSpending}
+              usualMonthlySpend={usualMonthlySpend}
+              cashFlow={cashFlow}
             />
           } />
           <Route path="/review-hub" element={reviewerHubPage} />
@@ -604,10 +613,11 @@ function App() {
               defaultCurrency={budgetCurrency}
               exchangeRates={exchangeRates}
               userId={authUserId}
+              usualMonthlySpend={usualMonthlySpend}
             />
           } />
           <Route path="/notifications" element={
-            <NotificationsPage subscriptions={subscriptions} defaultCurrency={userSettings?.default_currency} budgetAlerts={budgetAlerts} />
+            <NotificationsPage subscriptions={subscriptions} plannedBills={plannedBills.rows} defaultCurrency={userSettings?.default_currency} budgetAlerts={budgetAlerts} />
           } />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>

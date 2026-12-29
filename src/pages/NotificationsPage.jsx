@@ -1,178 +1,155 @@
 import { Link } from 'react-router-dom';
-import { differenceInCalendarDays, startOfDay } from 'date-fns';
-import { AlertTriangle, Bell, Calendar, CheckCircle2, ArrowRight } from 'lucide-react';
-import { getBillingAmount, getUpcomingBillingAlerts, formatNextBilling } from '../utils/subscriptions';
-import { formatCurrency } from '../utils/finance';
+import { differenceInCalendarDays, format, parseISO, startOfDay } from 'date-fns';
+import { AlertTriangle, ArrowRight, CheckCircle2, TrendingUp } from 'lucide-react';
+import { getBillingAmount, getUpcomingBillingAlerts } from '../utils/subscriptions';
+import { formatCurrency, roundCurrency } from '../utils/finance';
+import { describeDue, getBillReminders } from '../utils/plannedBills';
 import PageHeader from '../components/shell/PageHeader';
+import CardHeader from '../components/ui/CardHeader';
 
-export default function NotificationsPage({ subscriptions = [], defaultCurrency = 'NZD', budgetAlerts = [] }) {
-  const resolvedCurrency = defaultCurrency || 'NZD';
-  const today = startOfDay(new Date());
-  const alerts = getUpcomingBillingAlerts(subscriptions || [], { today, daysAhead: 0, maxDaysUntilDue: 30 });
+// Each group holds what is due up to and including `until` days from now.
+const GROUPS = [
+  { key: 'overdue', label: 'Overdue', until: -1 },
+  { key: 'now', label: 'Today and tomorrow', until: 1 },
+  { key: 'week', label: 'This week', until: 7 },
+  { key: 'later', label: 'Later', until: Infinity },
+];
 
-  const convertedAlerts = alerts.filter((sub) => !sub.conversion_missing);
-  const missingConversionCount = alerts.length - convertedAlerts.length;
-  const totalUpcomingConverted = Math.round(
-    convertedAlerts.reduce((sum, sub) => sum + getBillingAmount(sub), 0) * 100
-  ) / 100;
+/** Reminders whose window is open: subscription renewals and unpaid one-off bills, soonest first. */
+function getReminders(subscriptions, plannedBills, currency, today) {
+  const renewals = getUpcomingBillingAlerts(subscriptions || [], { today, daysAhead: 0, maxDaysUntilDue: 30 }).map((sub) => ({
+    key: `subscription-${sub.id}`,
+    name: sub.label,
+    date: startOfDay(sub.nextBilling),
+    daysUntil: differenceInCalendarDays(startOfDay(sub.nextBilling), today),
+    kind: sub.frequency === 'weekly' ? 'Weekly subscription' : 'Monthly subscription',
+    amount: sub.conversion_missing ? null : getBillingAmount(sub),
+    billed: sub.currency && (sub.conversion_missing || sub.currency !== currency) ? formatCurrency(sub.amount, sub.currency) : '',
+  }));
+  const bills = getBillReminders(plannedBills, today).map((bill) => ({
+    key: `bill-${bill.id}`,
+    name: bill.name,
+    date: parseISO(String(bill.due_date).slice(0, 10)),
+    daysUntil: bill.daysUntil,
+    kind: 'One-off bill',
+    amount: Number(bill.amount) || 0,
+    billed: '',
+  }));
+  return [...renewals, ...bills].sort((a, b) => a.daysUntil - b.daysUntil);
+}
+
+function ReminderRow({ item, currency }) {
+  return (
+    <li>
+      <Link to="/subscriptions" className="-mx-2 px-2 py-3 min-h-[60px] flex items-center gap-4 rounded-lg hover:bg-white/[0.04] transition-colors">
+        <span className="w-9 shrink-0 text-center" aria-hidden="true">
+          <span className="block text-lg font-bold leading-none tabular-nums text-[var(--on-surface)]">{format(item.date, 'd')}</span>
+          <span className="block mt-1 text-xs text-[var(--outline)]">{format(item.date, 'MMM')}</span>
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-semibold text-[var(--on-surface)] break-words">{item.name}</span>
+          <span className="block text-xs text-[var(--on-surface-variant)]">
+            <span className={item.daysUntil <= 1 ? 'font-semibold text-rose-300' : ''}>{describeDue(item.daysUntil)}</span>, {item.kind.toLowerCase()}
+          </span>
+        </span>
+        <span className="text-right shrink-0">
+          <span className="block text-base font-bold tabular-nums text-[var(--on-surface)]">
+            {item.amount === null ? item.billed : formatCurrency(item.amount, currency)}
+          </span>
+          {item.amount === null ? (
+            <span className="block text-xs text-amber-300">No exchange rate yet</span>
+          ) : item.billed ? (
+            <span className="block text-xs text-[var(--outline)]">Billed {item.billed}</span>
+          ) : null}
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+export default function NotificationsPage({ subscriptions = [], plannedBills = [], defaultCurrency = 'NZD', budgetAlerts = [] }) {
+  const currency = defaultCurrency || 'NZD';
+  const reminders = getReminders(subscriptions, plannedBills, currency, startOfDay(new Date()));
+  const total = roundCurrency(reminders.reduce((sum, item) => sum + (item.amount ?? 0), 0));
+  const missing = reminders.filter((item) => item.amount === null).length;
+  const groups = GROUPS.map((group, index) => ({
+    ...group,
+    items: reminders.filter((item) => item.daysUntil <= group.until && (index === 0 || item.daysUntil > GROUPS[index - 1].until)),
+  })).filter((group) => group.items.length > 0);
 
   return (
-    <div className="space-y-5 sm:space-y-8">
-      <PageHeader
-        title="Notifications"
-        description="Budget limits you are close to or past, and subscription renewals due within 30 days."
-        actions={
-          alerts.length > 0 ? (
-            <div className="glass-card px-4 py-2.5 flex items-center justify-between sm:justify-end gap-4 shrink-0">
-            <div>
-              <p className="text-[11px]  font-bold text-slate-400">
-                {alerts.length} renewal{alerts.length === 1 ? '' : 's'} coming up
-              </p>
-              <p className="text-base sm:text-lg font-bold tabular-nums text-[var(--primary)]">
-                {convertedAlerts.length === 0 && missingConversionCount > 0
-                  ? 'Not available'
-                  : formatCurrency(totalUpcomingConverted, resolvedCurrency)}
-              </p>
-              {missingConversionCount > 0 && (
-                <p className="text-[11px] text-amber-300">
-                  {missingConversionCount} left out until an exchange rate is available
-                </p>
-              )}
-            </div>
-          </div>
-          ) : null
-        }
-      />
+    <div className="space-y-5 sm:space-y-6">
+      <PageHeader title="Notifications" description="Budget limits you are close to or past, and what is due soon." />
 
-      {budgetAlerts.length > 0 && (
-        <section className="space-y-2.5 max-w-3xl" aria-labelledby="budget-alerts-heading">
-          <h2 id="budget-alerts-heading" className="card-eyebrow">Budget</h2>
-          {budgetAlerts.map((alert) => {
-            const isOver = alert.level === 'over';
-            return (
-              <Link
-                key={alert.id}
-                to={alert.to}
-                className={`glass-card p-3.5 sm:p-5 rounded-2xl flex items-center justify-between gap-3 transition-all group min-h-[60px] ${
-                  isOver ? 'hover:border-rose-400/40' : 'hover:border-amber-300/40'
-                }`}
-              >
-                <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-                  <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center shrink-0 border ${
-                    isOver ? 'bg-rose-500/15 text-rose-300 border-rose-500/25' : 'bg-amber-400/15 text-amber-300 border-amber-400/25'
-                  }`}>
-                    <AlertTriangle size={18} className="sm:w-5 sm:h-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="text-sm sm:text-base font-bold text-[var(--on-surface)]">{alert.title}</h3>
-                    <p className="text-xs text-[var(--on-surface-variant)] mt-1 tabular-nums">{alert.detail}</p>
-                  </div>
+      {reminders.length === 0 && budgetAlerts.length === 0 ? (
+        <div className="glass-card p-8 sm:p-12 text-center flex flex-col items-center justify-center min-h-[240px]">
+          <CheckCircle2 size={28} className="text-[var(--secondary)] mb-3" aria-hidden="true" />
+          <h2 className="card-title">Nothing to deal with</h2>
+          <p className="text-sm text-[var(--on-surface-variant)] mt-1 max-w-sm">No budget limits are close and no reminders are due.</p>
+          <Link to="/subscriptions" className="btn-secondary mt-5 min-h-[44px] px-5 rounded-xl text-sm">
+            See subscriptions
+            <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-5 sm:gap-6 xl:grid-cols-2 items-start">
+          <section className="glass-card p-4 sm:p-6" aria-label="Budget alerts">
+            <CardHeader
+              title="Budget"
+              eyebrow={budgetAlerts.length > 0 ? `${budgetAlerts.length} to look at` : 'Every limit has room to spare'}
+              className="!mb-2"
+            />
+            {budgetAlerts.length > 0 && (
+              <ul className="ruled-list">
+                {budgetAlerts.map((alert) => {
+                  const isOver = alert.level === 'over';
+                  const Icon = isOver ? AlertTriangle : TrendingUp;
+                  return (
+                    <li key={alert.id}>
+                      <Link to={alert.to} className="group -mx-2 px-2 py-3 min-h-[60px] flex items-center gap-4 rounded-lg hover:bg-white/[0.04] transition-colors">
+                        <span
+                          className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${isOver ? 'bg-rose-500/15 text-rose-300' : 'bg-amber-400/15 text-amber-300'}`}
+                          aria-hidden="true"
+                        >
+                          <Icon size={17} />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm font-semibold text-[var(--on-surface)]">{alert.title}</span>
+                          <span className="block text-xs text-[var(--on-surface-variant)] tabular-nums">{alert.detail}</span>
+                        </span>
+                        <ArrowRight size={15} className="shrink-0 text-[var(--outline)] group-hover:text-[var(--primary)] transition-colors" aria-hidden="true" />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+
+          <section className="glass-card p-4 sm:p-6" aria-label="Due soon">
+            <CardHeader
+              title={reminders.length > 0 ? `${formatCurrency(total, currency)} due soon` : 'Nothing due soon'}
+              eyebrow={
+                reminders.length === 0
+                  ? 'Renewals show up here once their reminder starts'
+                  : `${reminders.length} reminder${reminders.length === 1 ? '' : 's'}${missing > 0 ? `, ${missing} left out until an exchange rate is available` : ''}`
+              }
+            />
+            <div className="space-y-5">
+              {groups.map((group) => (
+                <div key={group.key}>
+                  <h3 className={`text-sm font-semibold ${group.key === 'overdue' ? 'text-rose-300' : 'text-[var(--on-surface-variant)]'}`}>{group.label}</h3>
+                  <ul className="ruled-list mt-1">
+                    {group.items.map((item) => (
+                      <ReminderRow key={item.key} item={item} currency={currency} />
+                    ))}
+                  </ul>
                 </div>
-                <ArrowRight size={15} className="text-slate-500 group-hover:text-[var(--primary)] transition-colors hidden sm:block shrink-0" />
-              </Link>
-            );
-          })}
-        </section>
+              ))}
+            </div>
+          </section>
+        </div>
       )}
-
-      <div className="space-y-2.5 sm:space-y-4 max-w-3xl">
-        {budgetAlerts.length > 0 && <h2 className="card-eyebrow">Renewals</h2>}
-        {alerts.length > 0 ? (
-          alerts.map((sub) => {
-            const daysUntil = sub.nextBilling
-              ? differenceInCalendarDays(startOfDay(sub.nextBilling), today)
-              : null;
-            const urgencyText =
-              daysUntil === null
-                ? 'Coming up'
-                : daysUntil <= 0
-                  ? 'Due today'
-                  : daysUntil === 1
-                    ? 'Due tomorrow'
-                    : `Due in ${daysUntil} days`;
-            const isUrgent = daysUntil !== null && daysUntil <= 1;
-            const subCurrency = sub.currency || resolvedCurrency;
-            const displayAmount = sub.conversion_missing
-              ? formatCurrency(sub.amount, subCurrency)
-              : formatCurrency(getBillingAmount(sub), resolvedCurrency);
-            const showConvertedFrom =
-              !sub.conversion_missing && sub.currency && sub.currency !== resolvedCurrency;
-
-            return (
-              <Link
-                key={sub.id}
-                to="/subscriptions"
-                className="glass-card p-3.5 sm:p-5 rounded-2xl flex items-center justify-between gap-3 hover:border-[color-mix(in_srgb,var(--primary)_40%,transparent)] transition-all group min-h-[60px]"
-              >
-                <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-                  <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center shrink-0 ${
-                    isUrgent
-                      ? 'bg-rose-500/15 text-rose-300 border border-rose-500/25'
-                      : 'bg-white/[0.04] text-[var(--on-surface-variant)] border border-white/10'
-                  }`}>
-                    <Bell size={18} className="sm:w-5 sm:h-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="text-sm sm:text-base font-bold text-[var(--on-surface)] min-w-0 break-words group-hover:text-[var(--primary)] transition-colors">
-                        {sub.label}
-                      </h3>
-                      <span className={`text-[11px] font-bold  px-2 py-0.5 rounded-full border shrink-0 ${
-                        isUrgent
-                          ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
-                          : 'bg-[color-mix(in_srgb,var(--secondary)_10%,transparent)] text-[var(--secondary)] border-[color-mix(in_srgb,var(--secondary)_20%,transparent)]'
-                      }`}>
-                        {urgencyText}
-                      </span>
-                    </div>
-                    <p className="text-xs text-[var(--on-surface-variant)] flex items-center gap-1.5 mt-1">
-                      <Calendar size={12} className="shrink-0" />
-                      <span>
-                        {formatNextBilling(sub.nextBilling)}, {sub.frequency === 'weekly' ? 'weekly' : 'monthly'}
-                      </span>
-                    </p>
-                  </div>
-                </div>
-
-                <div className="text-right shrink-0 flex items-center gap-2.5">
-                  <div>
-                    <span className="text-base sm:text-xl text-[var(--primary)] font-bold tabular-nums block">
-                      {displayAmount}
-                    </span>
-                    {sub.conversion_missing ? (
-                      <p className="text-[11px] text-amber-300 font-medium">No exchange rate yet</p>
-                    ) : showConvertedFrom ? (
-                      <p className="text-[11px] text-slate-400">
-                        Billed {formatCurrency(sub.amount, subCurrency)}
-                      </p>
-                    ) : null}
-                  </div>
-                  <ArrowRight size={15} className="text-slate-500 group-hover:text-[var(--primary)] transition-colors hidden sm:block" />
-                </div>
-              </Link>
-            );
-          })
-        ) : budgetAlerts.length > 0 ? (
-          <p className="text-sm text-[var(--on-surface-variant)]">No renewals due in the next 30 days.</p>
-        ) : (
-          <div className="glass-card p-8 sm:p-12 rounded-3xl text-center flex flex-col items-center justify-center min-h-[240px]">
-            <div className="w-12 h-12 rounded-full bg-[rgba(211,251,255,0.1)] text-[var(--secondary)] flex items-center justify-center mb-3">
-              <CheckCircle2 size={24} />
-            </div>
-            <h3 className="text-headline-md text-[var(--on-surface)]">Nothing to deal with</h3>
-            <p className="text-sm text-[var(--on-surface-variant)] mt-1 max-w-sm">
-              No budget limits are close and no reminders are due.
-            </p>
-            <Link
-              to="/subscriptions"
-              className="mt-5 min-h-[44px] px-5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-semibold text-slate-200 inline-flex items-center gap-2 transition-colors"
-            >
-              See subscriptions
-              <ArrowRight size={15} />
-            </Link>
-          </div>
-        )}
-      </div>
     </div>
   );
 }

@@ -14,7 +14,7 @@ import {
   X,
   RefreshCw,
 } from 'lucide-react';
-import { formatCurrency, roundCurrency } from '../utils/finance';
+import { formatCurrency, formatMonthLabel, roundCurrency } from '../utils/finance';
 import { FALLBACK_RATES } from '../utils/exchangeRates';
 import {
   INVESTMENT_CATEGORY_COLORS,
@@ -32,13 +32,14 @@ import PageHeader from '../components/shell/PageHeader';
 import CardHeader from '../components/ui/CardHeader';
 import NetWorthHistory from '../components/investments/NetWorthHistory';
 import useUserRows from '../hooks/useUserRows';
-import { currentMonthKey, shouldRecordNetWorth } from '../utils/netWorth';
+import { currentMonthKey, getNetWorthPace, getNetWorthSeries, shouldRecordNetWorth } from '../utils/netWorth';
 import FitAmount from '../components/ui/FitAmount';
 
 export default function InvestmentsPage({
   defaultCurrency = 'NZD',
   exchangeRates = FALLBACK_RATES,
   userId = null,
+  usualMonthlySpend = null,
 }) {
   const confirm = useConfirm();
   const resolvedCurrency = normalizeInvestmentCurrency(defaultCurrency, 'NZD');
@@ -84,6 +85,20 @@ export default function InvestmentsPage({
       'user_id,month',
     );
   }, [loading, snapshotsLoading, snapshotRows, totalNetWorth, liquidTotal, assets.length, missingConversionCount, upsertSnapshot]);
+
+  const pace = useMemo(() => getNetWorthPace(getNetWorthSeries(snapshotRows)), [snapshotRows]);
+  // How long the easy-to-reach money would cover the usual spending with nothing coming in.
+  const monthsCovered = usualMonthlySpend?.average > 0 ? liquidTotal / usualMonthlySpend.average : null;
+  const currencyTotals = useMemo(() => {
+    const totals = {};
+    for (const asset of assets) {
+      if (asset.conversion_missing) continue;
+      const code = normalizeInvestmentCurrency(asset.currency, resolvedCurrency);
+      totals[code] = (totals[code] || 0) + asset.base_value;
+    }
+    return Object.entries(totals).sort((a, b) => b[1] - a[1]);
+  }, [assets, resolvedCurrency]);
+  const largestAsset = [...assets].filter((asset) => !asset.conversion_missing).sort((a, b) => b.base_value - a.base_value)[0];
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingAsset, setEditingAsset] = useState(null);
@@ -297,7 +312,7 @@ export default function InvestmentsPage({
 
           {assets.length > 0 && (
             <>
-              <section className="glass-card p-4 sm:p-7" aria-label="Net worth">
+              <section className="glass-card p-4 sm:p-7 pb-1 sm:pb-3" aria-label="Net worth">
                 <div className="grid grid-cols-1 gap-6 lg:gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
                   <div className="min-w-0 flex flex-col">
                     <h3 className="stat-label">Net worth</h3>
@@ -341,6 +356,34 @@ export default function InvestmentsPage({
                   </div>
                   <NetWorthHistory snapshots={snapshotRows} currency={resolvedCurrency} />
                 </div>
+
+                <dl className="ledger-row mt-4 sm:mt-6 grid grid-cols-1 sm:grid-cols-3">
+                  {[
+                    {
+                      label: 'Easy-to-reach money covers',
+                      value: monthsCovered === null ? 'Not enough history' : `${monthsCovered >= 10 ? Math.round(monthsCovered) : monthsCovered.toFixed(1)} months`,
+                      note: monthsCovered === null ? 'Needs a finished month of spending' : `at your usual ${formatCurrency(usualMonthlySpend.average, resolvedCurrency)} a month`,
+                    },
+                    {
+                      label: 'Average change a month',
+                      value: pace ? `${pace.average > 0 ? '+' : pace.average < 0 ? '−' : ''}${formatCurrency(Math.abs(pace.average), resolvedCurrency)}` : 'Not enough history',
+                      note: pace
+                        ? `${pace.latest.amount >= 0 ? 'Up' : 'Down'} ${formatCurrency(Math.abs(pace.latest.amount), resolvedCurrency)} since ${formatMonthLabel(pace.latest.since)}`
+                        : 'Needs two months of readings',
+                    },
+                    {
+                      label: 'Largest asset',
+                      value: largestAsset && totalNetWorth > 0 ? `${Math.round((largestAsset.base_value / totalNetWorth) * 100)}% of the total` : 'Not available',
+                      note: largestAsset?.name || '',
+                    },
+                  ].map((figure) => (
+                    <div key={figure.label} className="min-w-0 py-3 sm:py-4 sm:px-6 sm:first:pl-0 sm:last:pr-0 flex sm:block items-baseline justify-between flex-wrap gap-x-3">
+                      <dt className="stat-label">{figure.label}</dt>
+                      <dd className="text-base sm:text-xl font-bold tabular-nums text-[var(--on-surface)] sm:mt-0.5">{figure.value}</dd>
+                      <dd className="w-full text-xs text-[var(--outline)] sm:mt-0.5 break-words">{figure.note}</dd>
+                    </div>
+                  ))}
+                </dl>
               </section>
 
               <div className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-[5fr_7fr] items-start">
@@ -367,6 +410,25 @@ export default function InvestmentsPage({
                         </li>
                       ))}
                   </ul>
+                  {currencyTotals.length > 1 && (
+                    <div className="mt-5 pt-4 border-t border-[var(--rule)]">
+                      <h4 className="text-sm font-semibold text-[var(--on-surface)] mb-3">By currency</h4>
+                      <ul className="grid grid-cols-[auto_minmax(2rem,1fr)_auto] items-center gap-x-3 gap-y-2.5 text-sm">
+                        {currencyTotals.map(([code, total]) => (
+                          <li key={code} className="contents">
+                            <span className="text-[var(--on-surface-variant)]">{code}</span>
+                            <span className="h-2.5" aria-hidden="true">
+                              <span className="block h-full rounded-r bg-[#7a6a45]" style={{ width: `${(total / currencyTotals[0][1]) * 100}%` }} />
+                            </span>
+                            <span className="text-right tabular-nums">
+                              <span className="font-semibold text-[var(--on-surface)]">{formatCurrency(total, resolvedCurrency)}</span>
+                              <span className="inline-block w-11 text-xs text-[var(--outline)]">{totalNetWorth > 0 ? Math.round((total / totalNetWorth) * 100) : 0}%</span>
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </section>
 
                 <section className="glass-card p-4 sm:p-6" aria-label="Your assets">

@@ -3,8 +3,8 @@ import { getSavingsRate } from '../../utils/insights';
 import CardHeader from '../ui/CardHeader';
 import CashFlowChart from './CashFlowChart';
 
-/** Money in and out by month, with the share of income usually kept as the headline. Hidden without income. */
-export default function CashFlowCard({ cashFlow = [], currency = 'NZD' }) {
+/** Money in and out by month, with the share of income usually kept as the headline. Hidden without income. `bare` drops the card around it. */
+export default function CashFlowCard({ cashFlow = [], currency = 'NZD', bare = false }) {
   if (cashFlow.length === 0) return null;
   const usual = getSavingsRate(cashFlow);
   let title = 'Money in and out';
@@ -14,7 +14,7 @@ export default function CashFlowCard({ cashFlow = [], currency = 'NZD' }) {
     eyebrow = `${formatCurrency(Math.abs(usual.average), currency)} ${usual.average >= 0 ? 'left over' : 'short'} a month, over ${usual.months} finished month${usual.months === 1 ? '' : 's'} with income`;
   }
   return (
-    <section className="glass-card p-4 sm:p-6" aria-label="Money in and out">
+    <section className={bare ? '' : 'glass-card p-4 sm:p-6'} aria-label="Money in and out">
       <CardHeader title={title} eyebrow={eyebrow} />
       <CashFlowChart data={cashFlow} currency={currency} />
     </section>

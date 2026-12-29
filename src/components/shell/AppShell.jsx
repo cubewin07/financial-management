@@ -16,6 +16,7 @@ export default function AppShell({
   revieweeCandidates = [],
   unreadFeedbackCount = 0,
   budgetAlerts = [],
+  plannedBills = [],
 }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
@@ -135,7 +136,7 @@ export default function AppShell({
 
       {/* Main Content Area */}
       <div className="flex-1 lg:pl-[260px] flex flex-col min-h-[100dvh] min-w-0">
-        <Topbar onMenuClick={() => setIsMobileMenuOpen(true)} subscriptions={subscriptions} defaultCurrency={defaultCurrency} budgetAlerts={budgetAlerts} />
+        <Topbar onMenuClick={() => setIsMobileMenuOpen(true)} subscriptions={subscriptions} defaultCurrency={defaultCurrency} budgetAlerts={budgetAlerts} plannedBills={plannedBills} />
         <main id="main-content" tabIndex={-1} className="outline-none flex-1 p-4 sm:p-6 lg:p-10 pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-10 overflow-x-clip">
           {/* Cap line length on wide monitors so cards keep their proportions */}
           <div className="mx-auto w-full max-w-[1400px]">{children}</div>
