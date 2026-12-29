@@ -5,13 +5,14 @@ import { getUpcomingCharges } from '../../utils/subscriptions';
 const KIND = {
   subscription: { label: 'Subscriptions', color: 'var(--primary)' },
   bill: { label: 'One-off bills', color: '#7a92c3' },
+  expected: { label: 'Added by hand', color: '#5fae8c' },
 };
 const DAYS = 30;
 
 /** The next 30 days as a strip of days, each with a bar as tall as what is due that day. */
-export default function UpcomingCharges({ subscriptions = [], plannedBills = [], currency = 'NZD', today = new Date() }) {
+export default function UpcomingCharges({ subscriptions = [], plannedBills = [], expectedBills = [], currency = 'NZD', today = new Date() }) {
   const money = (value) => formatCurrency(value, currency);
-  const charges = getUpcomingCharges(subscriptions, plannedBills, { today, days: DAYS });
+  const charges = getUpcomingCharges(subscriptions, plannedBills, { today, days: DAYS, expectedBills });
   const total = roundCurrency(charges.reduce((sum, charge) => sum + charge.amount, 0));
   const start = startOfDay(today);
   const days = Array.from({ length: DAYS + 1 }, (_, index) => {
@@ -38,7 +39,7 @@ export default function UpcomingCharges({ subscriptions = [], plannedBills = [],
           <strong className="font-semibold text-[var(--on-surface)]">{money(total)}</strong> due in the next 30 days
         </h3>
         {kinds.length > 1 && (
-          <div className="flex gap-4 text-xs text-[var(--on-surface-variant)]">
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--on-surface-variant)]">
             {kinds.map((kind) => (
               <span key={kind} className="inline-flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-[3px]" style={{ backgroundColor: KIND[kind].color }} aria-hidden="true" />

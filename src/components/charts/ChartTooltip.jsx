@@ -1,7 +1,10 @@
-/** Key for a series: a line for lines, a square for bars. Dashed keys match dashed lines. */
+/** Key for a series: a line for lines, a square for bars, a pale block for a range. Dashed keys match dashed lines. */
 export function SeriesKey({ color, kind = 'line', dashed = false }) {
   if (kind === 'bar') {
     return <span aria-hidden="true" className="w-2.5 h-2.5 rounded-[3px] shrink-0" style={{ backgroundColor: color }} />;
+  }
+  if (kind === 'band') {
+    return <span aria-hidden="true" className="w-3.5 h-2.5 rounded-[2px] shrink-0 opacity-30" style={{ backgroundColor: color }} />;
   }
   return (
     <span

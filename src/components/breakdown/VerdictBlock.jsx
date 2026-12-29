@@ -2,6 +2,7 @@ import { ShieldCheck, AlertTriangle, TrendingUp, HelpCircle } from 'lucide-react
 import InsightCard from '../ui/InsightCard';
 import { formatCurrency } from '../../utils/finance';
 import { getMonthVerdict } from '../../utils/monthVerdict';
+import { describeRange } from '../../utils/insights';
 
 const TONE = {
   good: { icon: ShieldCheck, text: 'text-emerald-300', bar: 'bg-emerald-400' },
@@ -25,9 +26,9 @@ export default function VerdictBlock({
   }
 
   const money = (value) => formatCurrency(value, defaultCurrency);
-  const { tone, headline, advice, notes, hasBudget, dailyAvg, safeDailyAllowance, budgetSpentPercent, projectedEnd, billsTotal, pace } =
+  const { tone, headline, advice, notes, hasBudget, dailyAvg, safeDailyAllowance, budgetSpentPercent, projectedEnd, projectedRange, billsAhead, daysAhead, dailyAhead, pace } =
     getMonthVerdict({ totalSpent, effectiveBudget, burnRate, recurring, currency: defaultCurrency });
-  const { currentDay, daysInMonth, monthElapsedPercent, flexDailyAvg } = pace;
+  const { currentDay, daysInMonth, monthElapsedPercent } = pace;
   const { icon, text, bar } = TONE[tone];
 
   return (
@@ -66,15 +67,11 @@ export default function VerdictBlock({
           </div>
 
           <p className="text-sm text-[var(--on-surface-variant)] max-w-[90ch] text-pretty">
-            {billsTotal > 0 ? (
-              <>
-                Forecast: {money(billsTotal)} in bills this month, plus other spending that has averaged{' '}
-                {money(flexDailyAvg)} a day,{' '}
-              </>
-            ) : (
-              <>Forecast: at {money(dailyAvg)} a day, spending </>
-            )}
-            comes to <strong className="font-semibold text-[var(--on-surface)]">{money(projectedEnd)}</strong> by month end.
+            Forecast: {money(totalSpent)} so far
+            {billsAhead > 0 && `, ${money(billsAhead)} in bills still to come`}
+            {daysAhead > 0 && `, and about ${money(dailyAhead)} a day for the ${daysAhead === 1 ? 'last day' : `${daysAhead} days after today`}`}. That
+            comes to <strong className="font-semibold text-[var(--on-surface)]">{money(projectedEnd)}</strong> by month end
+            {projectedRange ? `, most likely between ${describeRange(projectedRange, defaultCurrency).replace(' to ', ' and ')}` : ''}.
           </p>
         </div>
       )}

@@ -33,6 +33,8 @@ export default function NetWorthHistory({ snapshots = [], currency = 'NZD' }) {
   const ticks = [];
   for (let tick = start; tick < high + step; tick += step) ticks.push(tick);
   const last = series[series.length - 1];
+  // Past a year the same month name comes round again, so the year goes with it.
+  const monthTick = (key) => `${formatMonthLabel(key).slice(0, 3)}${series.length > 12 ? ` ’${key.slice(2, 4)}` : ''}`;
 
   return (
     <section aria-label="Net worth over time">
@@ -59,7 +61,7 @@ export default function NetWorthHistory({ snapshots = [], currency = 'NZD' }) {
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={series} margin={{ top: 14, right: 14, left: 0, bottom: 0 }} accessibilityLayer>
             <CartesianGrid vertical={false} stroke={GRID.stroke} />
-            <XAxis {...AXIS} dataKey="label" tickMargin={8} minTickGap={24} padding={{ left: 8, right: 8 }} />
+            <XAxis {...AXIS} dataKey="month" tickFormatter={monthTick} tickMargin={8} minTickGap={24} padding={{ left: 8, right: 8 }} />
             <YAxis
               {...AXIS}
               width={56}
@@ -91,7 +93,7 @@ export default function NetWorthHistory({ snapshots = [], currency = 'NZD' }) {
               activeDot={{ r: 5, fill: CHART.spend, stroke: CHART.surface, strokeWidth: 2 }}
               isAnimationActive={false}
             />
-            <ReferenceDot x={last.label} y={last.netWorth} r={5} fill={CHART.spend} stroke={CHART.surface} strokeWidth={2} />
+            <ReferenceDot x={last.month} y={last.netWorth} r={5} fill={CHART.spend} stroke={CHART.surface} strokeWidth={2} />
           </LineChart>
         </ResponsiveContainer>
       </div>

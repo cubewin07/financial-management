@@ -1,6 +1,8 @@
 import { useState, useMemo } from 'react';
 import { AnimatePresence } from 'framer-motion';
-import { formatCurrency } from '../utils/finance';
+import { formatCurrency, getLocalDateString } from '../utils/finance';
+import { getExpectedBills } from '../utils/repeatingBills';
+import RepeatingBills from '../components/subscriptions/RepeatingBills';
 import {
   getBillingAmount,
   getNextBillingDate,
@@ -16,10 +18,12 @@ import { Plus } from 'lucide-react';
 import PageHeader from '../components/shell/PageHeader';
 import PlannedBillsSection from '../components/subscriptions/PlannedBillsSection';
 import UpcomingCharges from '../components/subscriptions/UpcomingCharges';
+import SubscriptionInsights from '../components/subscriptions/SubscriptionInsights';
 import FitAmount from '../components/ui/FitAmount';
 
 function SubscriptionsPage({
   subscriptions = [],
+  expenses = [],
   totalMonthlyBurden = 0,
   budget,
   onToggleSubscription,
@@ -34,6 +38,15 @@ function SubscriptionsPage({
   onRemovePlannedBill,
 }) {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [billToAdd, setBillToAdd] = useState(null);
+  const repeatingBills = useMemo(
+    () => getExpectedBills(expenses, { subscriptions, plannedBills }),
+    [expenses, subscriptions, plannedBills],
+  );
+  const closeAddModal = () => {
+    setIsAddModalOpen(false);
+    setBillToAdd(null);
+  };
   const [selectedSubscriptionId, setSelectedSubscriptionId] = useState(null);
   // Looked up from live data so the open modal reflects a skip or toggle straight away.
   const selectedSubscription = subscriptions.find((s) => s.id === selectedSubscriptionId) || null;
@@ -129,7 +142,7 @@ function SubscriptionsPage({
                 </p>
               )}
             </div>
-            <UpcomingCharges subscriptions={subscriptions} plannedBills={plannedBills} currency={resolvedCurrency} />
+            <UpcomingCharges subscriptions={subscriptions} plannedBills={plannedBills} expectedBills={repeatingBills} currency={resolvedCurrency} />
           </div>
 
           <dl className="ledger-row mt-4 sm:mt-6 grid grid-cols-1 sm:grid-cols-3">
@@ -160,6 +173,18 @@ function SubscriptionsPage({
           </dl>
         </section>
       )}
+
+      <SubscriptionInsights subscriptions={subscriptions} currency={resolvedCurrency} onSelect={setSelectedSubscriptionId} />
+
+      <RepeatingBills
+        bills={repeatingBills}
+        today={getLocalDateString()}
+        currency={resolvedCurrency}
+        onAdd={(bill) => {
+          setBillToAdd({ label: bill.name, amount: bill.amount, startDate: bill.next });
+          setIsAddModalOpen(true);
+        }}
+      />
 
       {/* Subscriptions Filter & Sort Toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3">
@@ -272,8 +297,9 @@ function SubscriptionsPage({
       <AnimatePresence>
         {isAddModalOpen && (
           <AddSubscriptionModal
-            onClose={() => setIsAddModalOpen(false)}
+            onClose={closeAddModal}
             onAdd={onAddSubscription}
+            initial={billToAdd}
             defaultCurrency={resolvedCurrency}
           />
         )}

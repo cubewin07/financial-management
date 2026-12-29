@@ -10,6 +10,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { getBillingAmount, getUpcomingBillingAlerts, formatNextBilling } from '../../utils/subscriptions';
+import { describeDue, getBillReminders } from '../../utils/plannedBills';
 import { formatCurrency, formatMonthLabel } from '../../utils/finance';
 
 /* ------------------------------------------------------------------ *
@@ -64,7 +65,7 @@ const PAGE_TITLES = {
 /* ------------------------------------------------------------------ *
  *  Component
  * ------------------------------------------------------------------ */
-export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, budgetAlerts = [] }) {
+export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, budgetAlerts = [], plannedBills = [] }) {
   const location = useLocation();
   const reduce = useReducedMotion();
   const [isOpen, setIsOpen] = useState(false);
@@ -80,14 +81,18 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, bu
   const alerts = [
     ...getUpcomingBillingAlerts(subscriptions || [], { today: now, daysAhead: 0, maxDaysUntilDue: 30 }),
   ].sort((a, b) => (daysUntil(a.nextBilling) ?? Infinity) - (daysUntil(b.nextBilling) ?? Infinity));
-  const notificationCount = alerts.length + budgetAlerts.length;
+  const dueBills = getBillReminders(plannedBills, now);
+  const notificationCount = alerts.length + budgetAlerts.length + dueBills.length;
   const hasAlerts = notificationCount > 0;
   const nextBill = alerts[0];
   const nextBillDays = nextBill ? daysUntil(nextBill.nextBilling) : null;
 
   const convertedAlerts = alerts.filter((a) => !a.conversion_missing);
   const missingConversionCount = alerts.length - convertedAlerts.length;
-  const totalDue = Math.round(convertedAlerts.reduce((sum, a) => sum + getBillingAmount(a), 0) * 100) / 100;
+  const totalDue =
+    Math.round(
+      (convertedAlerts.reduce((sum, a) => sum + getBillingAmount(a), 0) + dueBills.reduce((sum, bill) => sum + (Number(bill.amount) || 0), 0)) * 100,
+    ) / 100;
 
   // Month progress (local time, so the label never flips a day early/late)
   const day = now.getDate();
@@ -266,12 +271,12 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, bu
                     <div className="flex items-center justify-between mb-3 pb-2 border-b border-[var(--outline-variant)]">
                       <div>
                         <h3 className="text-label-md font-bold text-[var(--on-surface)]">Notifications</h3>
-                        {alerts.length > 0 && (
+                        {alerts.length + dueBills.length > 0 && (
                           <p className="text-label-sm text-[var(--on-surface-variant)]">
-                            {convertedAlerts.length === 0 && missingConversionCount > 0
+                            {totalDue === 0 && missingConversionCount > 0
                               ? `${missingConversionCount} pending FX rate`
                               : `${formatCurrency(totalDue, currency)} due soon`}
-                            {convertedAlerts.length > 0 && missingConversionCount > 0
+                            {totalDue > 0 && missingConversionCount > 0
                               ? ` (+${missingConversionCount} pending FX)`
                               : ''}
                           </p>
@@ -302,6 +307,20 @@ export default function Topbar({ onMenuClick, subscriptions, defaultCurrency, bu
                               <p className="text-label-md font-semibold text-[var(--on-surface)]">{alert.title}</p>
                               <p className="text-label-sm text-[var(--on-surface-variant)]">{alert.detail}</p>
                             </div>
+                          </Link>
+                        ))}
+                        {dueBills.slice(0, 2).map((bill) => (
+                          <Link
+                            key={`bill-${bill.id}`}
+                            to="/notifications"
+                            onClick={() => setIsOpen(false)}
+                            className="p-2.5 rounded-xl bg-[var(--surface-container-low)] border border-white/5 hover:border-white/15 transition-colors flex items-center justify-between gap-3"
+                          >
+                            <div className="min-w-0">
+                              <p className="text-label-md font-semibold text-[var(--on-surface)] break-words">{bill.name}</p>
+                              <p className={`text-label-sm ${bill.daysUntil <= 1 ? 'text-rose-300' : 'text-[var(--secondary)]'}`}>{describeDue(bill.daysUntil)}</p>
+                            </div>
+                            <span className="text-label-md font-bold text-[var(--primary)] shrink-0">{formatCurrency(bill.amount, currency)}</span>
                           </Link>
                         ))}
                         {alerts.slice(0, Math.max(1, 4 - Math.min(2, budgetAlerts.length))).map((sub, i) => {

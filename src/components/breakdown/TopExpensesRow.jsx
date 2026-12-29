@@ -24,7 +24,7 @@ function TopExpensesRow({
   defaultCurrency = 'NZD',
 }) {
   const confirm = useConfirm();
-  const [groupRecurring, setGroupRecurring] = useState(true);
+  const [groupRecurring, setGroupRecurring] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
 
   const handleDelete = async (expense) => {

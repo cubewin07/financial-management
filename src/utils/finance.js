@@ -12,6 +12,7 @@ import {
   differenceInCalendarDays,
   isValid,
 } from 'date-fns';
+import { normalizeMerchant } from './merchantMemory.js';
 
 function toFiniteAmount(value) {
   const num = Number(value);
@@ -734,20 +735,42 @@ export function getProjectedDailyTrend(actualTrend, recurring = null, nowInput =
   const upcomingRecurring = toFiniteAmount(recurring?.upcomingRecurring);
   const hasRecurringSplit = recurring !== null && recurring !== undefined;
   const flexSpent = hasRecurringSplit ? Math.max(0, totalSpent - recurringSpent) : totalSpent;
+  const dayWeights = recurring?.dayWeights ?? null;
   const dailyAvg = getProjectedDailyRate({
     flexSpent,
     currentDay: daysPassed,
     oneOffSpent: recurring?.oneOffSpent,
     historicalDailyAvg: recurring?.historicalDailyAvg ?? null,
+    dayWeights,
+    now: todayStart,
   });
+  const oneOffDailyAvg = toFiniteAmount(recurring?.oneOffDailyAvg);
   const projectedTrend = [];
 
   const endOfMonthDate = startOfDay(endOfMonth(todayStart));
   const remainingDays = Math.max(0, differenceInCalendarDays(endOfMonthDate, todayStart));
-  const dailyUpcomingShare = remainingDays > 0 && hasRecurringSplit ? upcomingRecurring / remainingDays : 0;
+  // Bills with a known date land on that day; anything left (an overdue bill) is spread evenly.
+  const billsByDate = {};
+  let datedBills = 0;
+  for (const bill of hasRecurringSplit ? recurring?.upcomingBills || [] : []) {
+    if (!(bill?.date > todayIso) || bill.date > format(endOfMonthDate, 'yyyy-MM-dd')) continue;
+    billsByDate[bill.date] = (billsByDate[bill.date] || 0) + toFiniteAmount(bill.amount);
+    // One already entered as an expense isn't part of what is still to come.
+    if (!bill.logged) datedBills += toFiniteAmount(bill.amount);
+  }
+  const dailyUpcomingShare =
+    remainingDays > 0 && hasRecurringSplit ? Math.max(0, upcomingRecurring - datedBills) / remainingDays : 0;
 
   let currentProjectedTotal = totalSpent;
   let currentProjDate = todayStart;
+  let certain = totalSpent; // spent already plus bills reached so far; the range never dips below it
+  const getBand = (daysAhead) => {
+    const swing = getForecastSwing(recurring?.dailyDeviation, daysAhead, daysPassed, recurring?.historyDays);
+    if (swing === null) return {};
+    return {
+      band: [roundCurrency(Math.max(certain, currentProjectedTotal - swing)), roundCurrency(currentProjectedTotal + swing)],
+    };
+  };
 
   projectedTrend.push({
     date: format(todayStart, 'MMM d'),
@@ -757,12 +780,15 @@ export function getProjectedDailyTrend(actualTrend, recurring = null, nowInput =
 
   while (isBefore(currentProjDate, endOfMonthDate)) {
     currentProjDate = addDays(currentProjDate, 1);
-    currentProjectedTotal += dailyAvg + dailyUpcomingShare;
+    const billsToday = billsByDate[format(currentProjDate, 'yyyy-MM-dd')] || 0;
+    currentProjectedTotal += dailyAvg * getDayWeight(dayWeights, currentProjDate) + oneOffDailyAvg + dailyUpcomingShare + billsToday;
+    certain += dailyUpcomingShare + billsToday;
 
     projectedTrend.push({
       date: format(currentProjDate, 'MMM d'),
       isoDate: format(currentProjDate, 'yyyy-MM-dd'),
       total: roundCurrency(currentProjectedTotal),
+      ...getBand(projectedTrend.length),
     });
   }
 
@@ -905,58 +931,172 @@ export function getOneOffThreshold(monthlyBudget = 0) {
   return budget > 0 ? Math.max(50, roundCurrency(budget * 0.05)) : null;
 }
 
+const FORECAST_HISTORY_DAYS = 91; // 13 whole weeks, so every weekday is counted equally often
+const ROUTINE_VISITS = 5; // in that window: more often than monthly bills come round
+const MIN_WEEKDAY_HISTORY_DAYS = 28;
+const WEEKDAY_PRIOR_WEEKS = 4;
+const ONE_OFF_CAP = 3; // times the one-off threshold: a new car says little about next month
+const NO_RHYTHM = { dayWeights: null, dailyDeviation: null, oneOffDailyAvg: 0 };
+
 /**
- * Inputs that make the month-end forecast less jumpy: large one-off purchases this month,
- * and the typical routine spend per day over up to three earlier months that have data.
- * Subscription rows are left out of both; they are counted as recurring bills instead.
+ * Tells large one-off purchases from large routine ones. A purchase over the threshold is a one-off
+ * unless that much is spent at the same place about every two weeks or more, like a big weekly shop.
+ */
+export function createOneOffTest(expenses, monthlyBudget, now) {
+  const threshold = getOneOffThreshold(monthlyBudget);
+  if (threshold === null) return () => false;
+  const placeOf = (expense) => normalizeMerchant(expense?.note || expense?.item || '') || String(expense?.category || '').toLowerCase();
+  const isLarge = (expense) => toFiniteAmount(expense?.amount) >= threshold;
+  const from = format(addDays(now, 1 - FORECAST_HISTORY_DAYS), 'yyyy-MM-dd');
+  const visits = {};
+  for (const expense of expenses) {
+    if (!isLarge(expense) || isRecurringExpense(expense) || String(expense.date || '').slice(0, 10) < from) continue;
+    const place = placeOf(expense);
+    visits[place] = (visits[place] || 0) + 1;
+  }
+  return (expense) => isLarge(expense) && !(visits[placeOf(expense)] >= ROUTINE_VISITS);
+}
+
+const getDayWeight = (dayWeights, date) => dayWeights?.[date.getDay()] ?? 1;
+
+/**
+ * How each weekday compares with an average day (1 = average, indexed like Date#getDay) and how much
+ * a day's total tends to swing around what its weekday would suggest. Large one-off purchases don't
+ * shape the weekdays but do count as swing, since another may still come; `oneOffDailyAvg` is what they
+ * usually add up to a day. Each weekday is pulled toward 1 as if four average weeks had also been seen,
+ * so a couple of busy Saturdays don't take over.
+ */
+function getDailyRhythm(purchases, firstDate, today, monthlyBudget) {
+  const end = addDays(today, -1);
+  const windowStart = addDays(end, 1 - FORECAST_HISTORY_DAYS);
+  const start = isBefore(windowStart, firstDate) ? firstDate : windowStart;
+  const days = differenceInCalendarDays(end, start) + 1;
+  if (days < MIN_WEEKDAY_HISTORY_DAYS) return NO_RHYTHM;
+
+  const totals = new Array(days).fill(0);
+  const everything = new Array(days).fill(0);
+  const cap = ONE_OFF_CAP * (getOneOffThreshold(monthlyBudget) || 0);
+  let oneOffTotal = 0;
+  for (const { date, amount, oneOff } of purchases) {
+    const index = differenceInCalendarDays(date, start);
+    if (index < 0 || index >= days) continue;
+    everything[index] += amount;
+    if (oneOff) oneOffTotal += Math.min(amount, cap);
+    else totals[index] += amount;
+  }
+  const mean = totals.reduce((sum, value) => sum + value, 0) / days;
+  if (!(mean > 0)) return NO_RHYTHM;
+
+  const byWeekday = Array.from({ length: 7 }, () => ({ total: 0, count: 0 }));
+  totals.forEach((value, index) => {
+    const entry = byWeekday[addDays(start, index).getDay()];
+    entry.total += value;
+    entry.count += 1;
+  });
+  const raw = byWeekday.map(({ total, count }) => (total / mean + WEEKDAY_PRIOR_WEEKS) / (count + WEEKDAY_PRIOR_WEEKS));
+  const scale = raw.reduce((sum, value) => sum + value, 0) / 7;
+  const dayWeights = raw.map((value) => value / scale);
+  const oneOffDailyAvg = oneOffTotal / days;
+  const variance =
+    everything.reduce((sum, value, index) => sum + (value - oneOffDailyAvg - mean * dayWeights[addDays(start, index).getDay()]) ** 2, 0) / days;
+  return { dayWeights, dailyDeviation: Math.sqrt(variance), oneOffDailyAvg };
+}
+
+/**
+ * Inputs that make the month-end forecast less jumpy: large one-off purchases this month, the typical
+ * routine spend per day over up to three earlier months that have data, and which weekdays run high.
+ * Subscription rows are left out of all of them; they are counted as recurring bills instead.
  */
 export function getForecastInputs({ monthExpenses = [], allExpenses = [], monthlyBudget = 0, now = new Date() } = {}) {
   const safeNow = now instanceof Date && isValid(now) ? now : new Date();
-  const threshold = getOneOffThreshold(monthlyBudget);
-  const isOneOff = (expense) => threshold !== null && toFiniteAmount(expense?.amount) >= threshold;
+  const isOneOff = createOneOffTest(allExpenses?.length > 0 ? allExpenses : monthExpenses || [], monthlyBudget, safeNow);
 
   const oneOffs = (monthExpenses || []).filter((e) => !isRecurringExpense(e) && isOneOff(e));
   const oneOffSpent = roundCurrency(oneOffs.reduce((sum, e) => sum + toFiniteAmount(e.amount), 0));
 
   const currentKey = format(safeNow, 'yyyy-MM');
   const routineByMonth = {};
+  const purchases = [];
+  let firstDate = null;
   for (const expense of allExpenses || []) {
-    if (isRecurringExpense(expense) || isOneOff(expense)) continue;
+    if (isRecurringExpense(expense)) continue;
     const parsed = parseExpenseDate(expense?.date);
     if (!parsed) continue;
+    if (!firstDate || isBefore(parsed, firstDate)) firstDate = parsed;
+    const amount = toFiniteAmount(expense.amount);
+    const oneOff = isOneOff(expense);
+    purchases.push({ date: parsed, amount, oneOff });
+    if (oneOff) continue;
     const key = format(parsed, 'yyyy-MM');
     if (key >= currentKey) continue;
-    routineByMonth[key] = toFiniteAmount(routineByMonth[key]) + toFiniteAmount(expense.amount);
+    routineByMonth[key] = toFiniteAmount(routineByMonth[key]) + amount;
   }
   const months = Object.keys(routineByMonth).sort().slice(-3);
   let historicalDailyAvg = null;
+  let historyDays = 0;
   if (months.length > 0) {
-    const days = months.reduce((sum, key) => {
+    const firstKey = format(firstDate, 'yyyy-MM');
+    historyDays = months.reduce((sum, key) => {
       const [y, m] = key.split('-').map(Number);
-      return sum + new Date(y, m, 0).getDate();
+      const daysInMonth = new Date(y, m, 0).getDate();
+      // The first month on record only counts from the day tracking started.
+      return sum + (key === firstKey ? daysInMonth - firstDate.getDate() + 1 : daysInMonth);
     }, 0);
     const total = months.reduce((sum, key) => sum + routineByMonth[key], 0);
-    historicalDailyAvg = roundCurrency(total / days);
+    historicalDailyAvg = roundCurrency(total / historyDays);
   }
+  const rhythm = firstDate
+    ? getDailyRhythm(purchases, startOfDay(firstDate), startOfDay(safeNow), monthlyBudget)
+    : NO_RHYTHM;
 
-  return { oneOffSpent, oneOffCount: oneOffs.length, historicalDailyAvg, historyMonths: months.length };
+  return { oneOffSpent, oneOffCount: oneOffs.length, historicalDailyAvg, historyMonths: months.length, historyDays, ...rhythm };
 }
 
+// How much this month's own daily rate counts against earlier months.
+const getOwnRateWeight = (day) => day / (day + 7);
+
 // Routine daily spend to project forward. Early in the month a few days say little, so the
-// estimate leans on earlier months and shifts to this month's own rate as days pass.
-export function getProjectedDailyRate({ flexSpent = 0, currentDay = 1, oneOffSpent = 0, historicalDailyAvg = null } = {}) {
+// estimate leans on earlier months and shifts to this month's own rate as days pass. With
+// `dayWeights`, this month's rate is what an average day would cost given which weekdays have
+// passed, so a month that opened on a weekend isn't read as an expensive one.
+export function getProjectedDailyRate({
+  flexSpent = 0,
+  currentDay = 1,
+  oneOffSpent = 0,
+  historicalDailyAvg = null,
+  dayWeights = null,
+  now = null,
+} = {}) {
   const day = Math.max(1, currentDay);
-  const routineAvg = Math.max(0, toFiniteAmount(flexSpent) - toFiniteAmount(oneOffSpent)) / day;
+  let elapsed = day;
+  if (dayWeights && now) {
+    elapsed = 0;
+    for (let i = 0; i < day; i += 1) elapsed += getDayWeight(dayWeights, addDays(now, -i));
+  }
+  const routineAvg = Math.max(0, toFiniteAmount(flexSpent) - toFiniteAmount(oneOffSpent)) / elapsed;
   if (historicalDailyAvg === null || historicalDailyAvg === undefined || !Number.isFinite(Number(historicalDailyAvg))) {
     return routineAvg;
   }
-  const weight = day / (day + 7);
+  const weight = getOwnRateWeight(day);
   return weight * routineAvg + (1 - weight) * Number(historicalDailyAvg);
 }
 
 export function getForecastConfidence(currentDay = 1, historicalDailyAvg = null) {
   if (currentDay >= 10) return 'high';
   return historicalDailyAvg === null || historicalDailyAvg === undefined ? 'low' : 'medium';
+}
+
+/**
+ * How far spending could drift from the forecast after `daysAhead` more days. Four months in five should
+ * land inside it: each day ahead swings on its own, and the daily rate is itself only known as well as
+ * the days it was measured over, in this month and in the `historyDays` before it. Null without enough
+ * history to know how much days vary.
+ */
+function getForecastSwing(dailyDeviation, daysAhead, currentDay, historyDays = 0) {
+  if (!Number.isFinite(dailyDeviation) || dailyDeviation <= 0 || daysAhead <= 0) return null;
+  const own = historyDays > 0 ? getOwnRateWeight(currentDay) : 1;
+  const rateVariance = own ** 2 / Math.max(1, currentDay) + (historyDays > 0 ? (1 - own) ** 2 / historyDays : 0);
+  return 1.28 * dailyDeviation * Math.sqrt(daysAhead + daysAhead ** 2 * rateVariance);
 }
 
 // Pace of the *current calendar month* against the monthly budget. Callers must pass the
@@ -970,13 +1110,18 @@ export function getMonthPace({
   now = new Date(),
   recurringSpent = 0,
   upcomingRecurring = 0,
+  scheduledSpent = 0, // part of monthSpent that is dated later this month
   oneOffSpent = 0,
   historicalDailyAvg = null,
+  dayWeights = null,
+  dailyDeviation = null,
+  historyDays = 0,
+  oneOffDailyAvg = 0,
 } = {}) {
   const safeNow = now instanceof Date && isValid(now) ? now : new Date();
   const budget = roundCurrency(monthlyBudget);
   const spent = roundCurrency(monthSpent);
-  const recSpent = roundCurrency(recurringSpent);
+  const recSpent = roundCurrency(toFiniteAmount(recurringSpent) + toFiniteAmount(scheduledSpent));
   const upRec = roundCurrency(upcomingRecurring);
   const daysInMonth = new Date(safeNow.getFullYear(), safeNow.getMonth() + 1, 0).getDate();
   const currentDay = safeNow.getDate();
@@ -987,10 +1132,26 @@ export function getMonthPace({
   const dailyAvg = currentDay > 0 ? spent / currentDay : 0;
   const flexSpent = Math.max(0, spent - recSpent);
   const flexDailyAvg = currentDay > 0 ? flexSpent / currentDay : 0;
-  const projectedDailyAvg = getProjectedDailyRate({ flexSpent, currentDay, oneOffSpent, historicalDailyAvg });
-  const projectedEndSpend = roundCurrency(
-    flexSpent + projectedDailyAvg * (daysInMonth - currentDay) + recSpent + upRec,
-  );
+  const projectedDailyAvg = getProjectedDailyRate({
+    flexSpent,
+    currentDay,
+    oneOffSpent,
+    historicalDailyAvg,
+    dayWeights,
+    now: safeNow,
+  });
+  const daysAhead = daysInMonth - currentDay;
+  let weightAhead = 0;
+  for (let i = 1; i <= daysAhead; i += 1) weightAhead += getDayWeight(dayWeights, addDays(safeNow, i));
+  const projectedEndSpend = roundCurrency(flexSpent + projectedDailyAvg * weightAhead + oneOffDailyAvg * daysAhead + recSpent + upRec);
+  const swing = getForecastSwing(dailyDeviation, daysAhead, currentDay, historyDays);
+  const projectedRange =
+    swing === null
+      ? null
+      : {
+          low: roundCurrency(Math.max(spent + upRec, projectedEndSpend - swing)),
+          high: roundCurrency(projectedEndSpend + swing),
+        };
   const forecastConfidence = getForecastConfidence(currentDay, historicalDailyAvg);
   const remaining = roundCurrency(budget - spent);
   const safeDailyAllowance =
@@ -1010,6 +1171,7 @@ export function getMonthPace({
     flexDailyAvg,
     projectedDailyAvg,
     projectedEndSpend,
+    projectedRange,
     forecastConfidence,
     oneOffSpent: roundCurrency(toFiniteAmount(oneOffSpent)),
     remaining,
@@ -1176,17 +1338,22 @@ export function getWeekdayAverages(expenses = [], range = null) {
   }));
 }
 
+/** Multiplier that turns everyday dollar steps (20, 50, 100) into round steps for a currency. */
+export function getCurrencyScale(currency = 'NZD') {
+  return String(currency || '').trim().toUpperCase() === 'VND' ? 10000 : 1;
+}
+
 /** Purchases grouped by size, to show whether small or large ones add up to more. */
-export function getPurchaseSizes(expenses = []) {
+export function getPurchaseSizes(expenses = [], currency = 'NZD') {
   const amounts = (expenses || []).map((expense) => toFiniteAmount(expense?.amount)).filter((amount) => amount > 0);
-  return [
-    { label: 'Under $20', min: 0, max: 20 },
-    { label: '$20 to $50', min: 20, max: 50 },
-    { label: '$50 to $100', min: 50, max: 100 },
-    { label: '$100 to $250', min: 100, max: 250 },
-    { label: '$250 and up', min: 250, max: Infinity },
-  ].map(({ label, min, max }) => {
+  const edges = [20, 50, 100, 250].map((edge) => edge * getCurrencyScale(currency));
+  const money = (value) => formatCompactCurrency(value, currency);
+  return [0, ...edges].map((min, index) => {
+    const max = edges[index] ?? Infinity;
     const inBand = amounts.filter((amount) => amount >= min && amount < max);
+    let label = `${money(min)} to ${money(max)}`;
+    if (min === 0) label = `Under ${money(max)}`;
+    else if (max === Infinity) label = `${money(min)} and up`;
     return { label, count: inBand.length, total: roundCurrency(inBand.reduce((sum, amount) => sum + amount, 0)) };
   });
 }

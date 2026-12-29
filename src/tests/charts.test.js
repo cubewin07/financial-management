@@ -72,8 +72,8 @@ console.log('--- Running chart tests ---');
   );
   assert.deepEqual(
     charges.map((charge) => [charge.date, charge.name, charge.kind]),
-    [['2026-12-25', 'Rego', 'bill'], ['2026-12-25', 'Gym', 'subscription'], ['2027-01-01', 'Gym', 'subscription']],
-    'weekly charges repeat; skipped, paused, overdue and unpriced ones are left out',
+    [['2026-12-22', 'Overdue', 'bill'], ['2026-12-25', 'Rego', 'bill'], ['2026-12-25', 'Gym', 'subscription'], ['2027-01-01', 'Gym', 'subscription']],
+    'weekly charges repeat; an overdue bill counts as due today; skipped, paused and unpriced ones are left out',
   );
   console.log('✓ upcoming charges cover subscriptions and planned bills');
 }

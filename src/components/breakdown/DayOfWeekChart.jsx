@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { differenceInCalendarDays, isValid, parseISO } from 'date-fns';
+import { addDays, differenceInCalendarDays, isValid, parseISO } from 'date-fns';
 import { formatCompactCurrency, formatCurrency, getWeekOverWeekBreakdown, getWeekdayAverages } from '../../utils/finance';
 import EmptyState from '../ui/EmptyState';
 import CardHeader from '../ui/CardHeader';
@@ -7,12 +7,22 @@ import CardHeader from '../ui/CardHeader';
 const WEEK_START_DAYS = [1, 8, 15, 22, 29];
 const FULL_DAY_NAMES = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
 
+/** How many days of the period fall on the 1st to 7th, 8th to 14th and so on. */
+function countMonthWeekDays(range, expenses) {
+  const dates = expenses.map((expense) => String(expense?.date || '').slice(0, 10)).filter(Boolean).sort();
+  const start = parseISO(range?.start || dates[0]);
+  const end = parseISO(range?.end || dates.at(-1));
+  const counts = [0, 0, 0, 0, 0];
+  for (let day = start; day <= end; day = addDays(day, 1)) counts[Math.min(4, Math.floor((day.getDate() - 1) / 7))] += 1;
+  return counts;
+}
+
 /** What a typical Monday, Tuesday… costs, and how the spending falls across the weeks of the month. */
 export default function DayOfWeekChart({ expenses = [], defaultCurrency = 'NZD', period = 'current-month', customRange = null, range = null }) {
   const [selectedDay, setSelectedDay] = useState(null);
   const money = (value) => formatCurrency(value, defaultCurrency);
   const days = getWeekdayAverages(expenses, range);
-  const weeks = getWeekOverWeekBreakdown(expenses);
+  const weekTotals = getWeekOverWeekBreakdown(expenses);
   const maxAverage = Math.max(...days.map((day) => day.average), 0);
 
   const startDate = customRange?.start ? parseISO(customRange.start) : null;
@@ -29,6 +39,9 @@ export default function DayOfWeekChart({ expenses = [], defaultCurrency = 'NZD',
     );
   }
 
+  // Over several months the last days of a month come round less often, so compare a day, not a total.
+  const weekDays = isMultiMonth ? countMonthWeekDays(range, expenses) : null;
+  const weeks = weekTotals.map((week, index) => ({ ...week, total: weekDays ? (weekDays[index] > 0 ? week.total / weekDays[index] : 0) : week.total }));
   const todayOfMonth = new Date().getDate();
   const isUpcomingWeek = (week, index) => period === 'current-month' && week.total === 0 && WEEK_START_DAYS[index] > todayOfMonth;
   const maxWeek = Math.max(...weeks.map((week) => week.total), 1);
@@ -74,7 +87,7 @@ export default function DayOfWeekChart({ expenses = [], defaultCurrency = 'NZD',
 
       <div className="mt-5 pt-4 border-t border-[var(--rule)]">
         <h4 className="text-sm font-semibold text-[var(--on-surface)] mb-3">
-          {isMultiMonth ? 'By week of the month, all months together' : 'Week by week'}
+          {isMultiMonth ? 'Average a day in each week of the month' : 'Week by week'}
         </h4>
         <ul className="grid grid-cols-[auto_minmax(2rem,1fr)_auto] items-center gap-x-3 gap-y-2.5 text-sm">
           {weeks.map((week, index) => (

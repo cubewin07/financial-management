@@ -5,12 +5,13 @@ import { getNiceTicks } from '../../utils/chartScale';
 import { CustomDatePicker, CustomInput, CustomNumberInput } from '../ui/forms';
 import { formatCurrency, formatMonthLabel, formatShortDate, getLocalDateString } from '../../utils/finance';
 import { getIncomeHistory, sortIncomeEntries } from '../../utils/incomeLog';
+import CashFlowCard from '../charts/CashFlowCard';
 import FitAmount from '../ui/FitAmount';
 
 const SHOWN_ENTRIES = 8;
 
 /** Income actually received, compared with the monthly income the budget assumes. */
-export default function IncomeLogSection({ entries = [], expected = 0, onAdd, onRemove, error, defaultCurrency = 'NZD' }) {
+export default function IncomeLogSection({ entries = [], expected = 0, onAdd, onRemove, error, defaultCurrency = 'NZD', cashFlow = [] }) {
   const [draft, setDraft] = useState({ source: '', amount: '', received_on: getLocalDateString() });
   const [formError, setFormError] = useState('');
   const [busyId, setBusyId] = useState(null);
@@ -81,6 +82,11 @@ export default function IncomeLogSection({ entries = [], expected = 0, onAdd, on
                 ))}
               </ul>
               {expected > 0 && <p className="mt-3 text-xs text-[var(--outline)]">The white line is the income you expect each month.</p>}
+            </div>
+          )}
+          {cashFlow.length > 0 && (
+            <div className="mt-6 pt-5 border-t border-[var(--rule)]">
+              <CashFlowCard cashFlow={cashFlow} currency={defaultCurrency} bare />
             </div>
           )}
         </div>

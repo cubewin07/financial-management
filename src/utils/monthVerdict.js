@@ -13,16 +13,12 @@ export function getMonthVerdict({
   now = new Date(),
 }) {
   const money = (value) => formatCurrency(value, currency);
-  const recurringSpent = recurring?.recurringSpent || 0;
   const upcomingRecurring = recurring?.upcomingRecurring || 0;
   const pace = getMonthPace({
     monthlyBudget: effectiveBudget,
     monthSpent: totalSpent,
     now,
-    recurringSpent,
-    upcomingRecurring,
-    oneOffSpent: recurring?.oneOffSpent,
-    historicalDailyAvg: recurring?.historicalDailyAvg ?? null,
+    ...recurring,
   });
   const { currentDay, daysRemaining, safeDailyAllowance, forecastConfidence, oneOffSpent } = pace;
   const historyMonths = recurring?.historyMonths || 0;
@@ -35,7 +31,7 @@ export function getMonthVerdict({
     );
   }
   if (oneOffSpent > 0) {
-    notes.push(`${money(oneOffSpent)} in one-off purchases is counted once, not projected forward.`);
+    notes.push(`${money(oneOffSpent)} in one-off purchases is counted once, not as a daily habit.`);
   }
 
   const dailyAvg = roundCurrency(burnRate.dailyAvg ?? pace.dailyAvg);
@@ -77,8 +73,12 @@ export function getMonthVerdict({
     // Unclamped, so an over-budget month stays distinct even on its last day.
     budgetSpentPercent: hasBudget ? Math.round((totalSpent / effectiveBudget) * 100) : 0,
     projectedEnd,
+    projectedRange: pace.projectedRange,
     variance,
-    billsTotal: roundCurrency(recurringSpent + upcomingRecurring),
+    // The three parts the forecast adds up to: spent so far, bills still to come, and a daily amount until month end.
+    billsAhead: roundCurrency(upcomingRecurring),
+    daysAhead: pace.daysInMonth - currentDay,
+    dailyAhead: pace.daysInMonth > currentDay ? roundCurrency(Math.max(0, projectedEnd - totalSpent - upcomingRecurring) / (pace.daysInMonth - currentDay)) : 0,
     pace,
   };
 }

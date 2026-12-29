@@ -541,9 +541,10 @@ export function getMonthRecurringBreakdown(monthExpenses = [], subscriptions = [
 /**
  * Everything due from today to `days` days ahead, soonest first: each subscription charge
  * (a weekly one appears several times) and each planned bill. Charges without an exchange
- * rate are left out, since their amount in the user's currency isn't known.
+ * rate are left out, since their amount in the user's currency isn't known. `expectedBills` (from
+ * getExpectedBills) adds the ones entered by hand each month. A bill that is overdue counts as due today.
  */
-export function getUpcomingCharges(subscriptions = [], plannedBills = [], { today = new Date(), days = 30 } = {}) {
+export function getUpcomingCharges(subscriptions = [], plannedBills = [], { today = new Date(), days = 30, expectedBills = [] } = {}) {
   const start = startOfDay(today);
   const end = addDays(start, days);
   const from = format(start, 'yyyy-MM-dd');
@@ -555,13 +556,23 @@ export function getUpcomingCharges(subscriptions = [], plannedBills = [], { toda
     amount: charge.amount,
     kind: 'subscription',
   }));
+  const dueDate = (value) => {
+    const date = String(value || '').slice(0, 10);
+    return date && date < from ? from : date;
+  };
   const bills = (plannedBills || []).map((bill) => ({
-    date: String(bill?.due_date || '').slice(0, 10),
+    date: dueDate(bill?.due_date),
     name: bill?.name,
     amount: roundCurrency(Number(bill?.amount) || 0),
     kind: 'bill',
   }));
-  return [...charges, ...bills]
+  const expected = (expectedBills || []).map((bill) => ({
+    date: dueDate(bill.next),
+    name: bill.name,
+    amount: bill.amount,
+    kind: 'expected',
+  }));
+  return [...charges, ...bills, ...expected]
     .filter((charge) => charge.date >= from && charge.date <= to)
     .sort((a, b) => a.date.localeCompare(b.date) || b.amount - a.amount);
 }

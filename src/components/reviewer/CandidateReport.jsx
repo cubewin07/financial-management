@@ -10,9 +10,11 @@ import ErrorState from '../shell/ErrorState';
 import {
   formatCurrency,
   getMonthPace,
+  getProjectedDailyTrend,
   isRecurringExpense,
 } from '../../utils/finance';
-import { getMonthRecurringBreakdown } from '../../utils/subscriptions';
+import { getMonthForecast } from '../../utils/forecast';
+import { getTopPlaces } from '../../utils/insights';
 import { isValidMonthKey } from '../../utils/carryOver';
 import {
   classifyPace,
@@ -38,6 +40,7 @@ import AdviceSheet from './AdviceSheet';
 import AdviceHistory from './AdviceHistory';
 import ReviewQueueCard from './ReviewQueueCard';
 import StatusChip from './StatusChip';
+import TopPlaces from '../ui/TopPlaces';
 import CumulativeChart from '../charts/CumulativeChart';
 import { SeriesKey } from '../charts/ChartTooltip';
 import { CHART } from '../charts/chartTheme';
@@ -181,12 +184,14 @@ export default function CandidateReport({
   );
 
   const recurring = useMemo(
-    () => getMonthRecurringBreakdown(
-      (allExpenses || []).filter((e) => e?.date?.startsWith(currentMonthKey)),
+    () => getMonthForecast({
+      monthExpenses: (allExpenses || []).filter((e) => e?.date?.startsWith(currentMonthKey)),
+      allExpenses,
       subscriptions,
+      monthlyBudget,
       now,
-    ),
-    [allExpenses, subscriptions, currentMonthKey, now],
+    }),
+    [allExpenses, subscriptions, currentMonthKey, monthlyBudget, now],
   );
   const monthPace = useMemo(
     () => getMonthPace({ monthlyBudget, monthSpent: currentMonthSpent, now, ...recurring }),
@@ -196,10 +201,20 @@ export default function CandidateReport({
     () => classifyPace({ monthlyBudget, monthSpent: currentMonthSpent, now, ...recurring }),
     [monthlyBudget, currentMonthSpent, now, recurring],
   );
-  const runningTotals = useMemo(
-    () => getMonthRunningTotals({ expenses: allExpenses, month: currentMonthKey, asOf: format(now, 'yyyy-MM-dd') }),
-    [allExpenses, currentMonthKey, now],
-  );
+  // The running total so far, last month's, and the forecast from today to month end.
+  const runningTotals = useMemo(() => {
+    const today = format(now, 'yyyy-MM-dd');
+    const rows = getMonthRunningTotals({ expenses: allExpenses, month: currentMonthKey, asOf: today });
+    const ahead = new Map(
+      getProjectedDailyTrend([{ isoDate: today, total: currentMonthSpent }], recurring, now).map((day) => [day.date, day]),
+    );
+    return rows.map((row) => {
+      const day = ahead.get(row.date);
+      return day ? { ...row, projected: day.total, band: day.band || [day.total, day.total] } : row;
+    });
+  }, [allExpenses, currentMonthKey, now, currentMonthSpent, recurring]);
+  const hasRange = runningTotals.some((row) => row.band && row.band[1] > row.band[0]);
+  const places = useMemo(() => getTopPlaces(periodExpenses), [periodExpenses]);
   const hasLastMonth = runningTotals[0]?.previous !== null;
   const lastMonthName = format(subMonths(now, 1), 'MMMM');
   const outliers = useMemo(
@@ -260,6 +275,11 @@ export default function CandidateReport({
   const filterByCategory = (cat) => {
     handleTabChange('transactions');
     setFilterState({ filterType: 'all', categoryFilter: cat, searchQuery: '' });
+  };
+
+  const filterByPlace = (place) => {
+    handleTabChange('transactions');
+    setFilterState({ filterType: 'all', categoryFilter: 'all', searchQuery: place });
   };
 
   const handleStartReview = () => {
@@ -360,12 +380,12 @@ export default function CandidateReport({
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-[var(--on-surface-variant)] mb-1">
                   <span className="font-semibold text-[var(--on-surface)]">Running total</span>
-                  {hasLastMonth && (
-                    <span className="flex items-center gap-4">
-                      <span className="inline-flex items-center gap-1.5"><SeriesKey color={CHART.spend} /> {monthName}</span>
-                      <span className="inline-flex items-center gap-1.5"><SeriesKey color={CHART.compare} /> {lastMonthName}</span>
-                    </span>
-                  )}
+                  <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                    <span className="inline-flex items-center gap-1.5"><SeriesKey color={CHART.spend} /> {monthName}</span>
+                    {hasLastMonth && <span className="inline-flex items-center gap-1.5"><SeriesKey color={CHART.compare} /> {lastMonthName}</span>}
+                    <span className="inline-flex items-center gap-1.5"><SeriesKey color={CHART.spend} dashed /> Forecast</span>
+                    {hasRange && <span className="inline-flex items-center gap-1.5"><SeriesKey color={CHART.spend} kind="band" /> Likely range</span>}
+                  </span>
                 </div>
                 <div className="h-44 sm:h-52">
                   <CumulativeChart
@@ -375,6 +395,7 @@ export default function CandidateReport({
                     isMonth
                     series={[
                       ...(hasLastMonth ? [{ key: 'previous', label: `by this day in ${lastMonthName}`, color: CHART.compare }] : []),
+                      { key: 'projected', label: 'forecast', color: CHART.spend, dashed: true },
                       { key: 'actual', label: 'spent', color: CHART.spend, area: true },
                     ]}
                     summary={`Running total for ${monthName}, reaching ${formatCurrency(currentMonthSpent, defaultCurrency)}.`}
@@ -428,6 +449,7 @@ export default function CandidateReport({
                       currency={defaultCurrency}
                       onSelect={filterByCategory}
                     />
+                    <TopPlaces title="Top places" places={places} limit={5} defaultCurrency={defaultCurrency} selected={filterState.searchQuery} onSelect={filterByPlace} />
                   </div>
                 </div>
               )}
@@ -511,6 +533,8 @@ export default function CandidateReport({
                 currency={defaultCurrency}
                 onSelect={filterByCategory}
               />
+
+              <TopPlaces title="Top places" places={places} limit={5} defaultCurrency={defaultCurrency} selected={filterState.searchQuery} onSelect={filterByPlace} />
 
               <AdviceComposer
                 onSubmit={(text) => saveReviewerMonthComment(currentMonthKey, text, 'reviewer')}

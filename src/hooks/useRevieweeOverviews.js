@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { format, isSameMonth, parseISO, startOfMonth } from 'date-fns';
+import { format, isSameMonth, parseISO, startOfMonth, subMonths } from 'date-fns';
 import { supabase } from '../lib/supabaseClient';
 import { shouldTriggerVisibilitySync } from '../lib/connectionHealth';
 import {
@@ -7,14 +7,17 @@ import {
   resolveCandidateBudgetSettings,
 } from '../lib/candidateSettings';
 import { getMonthKey } from '../utils/carryOver';
-import { getMonthRecurringBreakdown, mergeSubscriptionOccurrences } from '../utils/subscriptions';
+import { mergeSubscriptionOccurrences } from '../utils/subscriptions';
 import { getMonthPace, roundCurrency } from '../utils/finance';
+import { getMonthForecast } from '../utils/forecast';
 import { classifyPace } from '../utils/reviewInsights';
 import { FALLBACK_RATES, withConvertedAmounts } from '../utils/exchangeRates';
 import { loadExchangeRates } from '../lib/exchangeRates';
 
 const OVERVIEW_CACHE_TTL = 60_000; // 60s
 const OVERVIEW_BATCH_SIZE = 5;
+// Enough earlier spending for the same forecast the owner sees.
+const HISTORY_MONTHS = 4;
 const overviewCache = new Map(); // Map<ownerId, { at: number, monthKey: string, data: Overview, createdAts: string[] }>
 
 // Other people's budget figures must not outlive the signed-in session.
@@ -32,6 +35,13 @@ function computeNewCount(ownerId, createdAts = [], currentUserId = null) {
     return 0;
   }
 }
+
+// Only this month's expenses count as new, whatever else was loaded for the forecast.
+const getMonthCreatedAts = (expenses, now) =>
+  (expenses || [])
+    .filter((e) => String(e?.date || '').startsWith(format(now, 'yyyy-MM')))
+    .map((e) => e.created_at)
+    .filter(Boolean);
 
 /**
  * Builds a candidate's current-month overview using their effective monthly budget
@@ -68,10 +78,16 @@ export function buildRevieweeOverview({
     currentMonthExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0),
   );
 
-  const recurring = getMonthRecurringBreakdown(currentMonthExpenses, subscriptions, now);
-  const pace = getMonthPace({ monthlyBudget: effectiveMonthlyBudget, monthSpent, now, ...recurring });
-  const status = classifyPace({ monthlyBudget: effectiveMonthlyBudget, monthSpent, now, ...recurring });
-  const createdAts = (rawExpenses || []).map((e) => e.created_at).filter(Boolean);
+  const forecast = getMonthForecast({
+    monthExpenses: currentMonthExpenses,
+    allExpenses,
+    subscriptions,
+    monthlyBudget: effectiveMonthlyBudget,
+    now,
+  });
+  const pace = getMonthPace({ monthlyBudget: effectiveMonthlyBudget, monthSpent, now, ...forecast });
+  const status = classifyPace({ monthlyBudget: effectiveMonthlyBudget, monthSpent, now, ...forecast });
+  const createdAts = getMonthCreatedAts(rawExpenses, now);
   const newCount = computeNewCount(ownerId, createdAts, currentUserId);
 
   return {
@@ -151,7 +167,7 @@ export default function useRevieweeOverviews(revieweeCandidates = [], { enabled 
             .from('expenses')
             .select('id,amount,category,date,created_at,note')
             .eq('user_id', ownerId)
-            .gte('date', format(startOfMonth(now), 'yyyy-MM-dd'))
+            .gte('date', format(startOfMonth(subMonths(now, HISTORY_MONTHS)), 'yyyy-MM-dd'))
             .order('date', { ascending: false }),
           supabase.from('subscriptions').select('*').eq('user_id', ownerId),
           fetchCandidateBudgetSettings(ownerId, now),
@@ -167,7 +183,7 @@ export default function useRevieweeOverviews(revieweeCandidates = [], { enabled 
         if (settingsError) throw settingsError;
 
         const rawExpenses = expensesData || [];
-        const createdAts = rawExpenses.map((e) => e.created_at).filter(Boolean);
+        const createdAts = getMonthCreatedAts(rawExpenses, now);
         const overview = buildRevieweeOverview({
           settingsData,
           rawExpenses,

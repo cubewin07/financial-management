@@ -178,6 +178,8 @@ export default function BudgetSettingsPage({
   error = '',
   incomeLog = null,
   usualSpending = {},
+  usualMonthlySpend = null,
+  cashFlow = [],
 }) {
   // Until the saved values arrive the form holds zeros, and saving would overwrite the real budget.
   const isSaveBlocked = loading || Boolean(error);
@@ -436,6 +438,13 @@ export default function BudgetSettingsPage({
       ? 100
       : 0;
   const isOverAllocated = unallocatedAmount < 0;
+  // Past spending is in the saved currency, so it says nothing about a newly picked one.
+  const isSavedCurrency = activeCurrency === (defaultCurrency || 'NZD');
+  const usualOf = (cat) => (isSavedCurrency ? Number(usualSpending[cat]) || 0 : 0);
+  const usualTotal = isSavedCurrency ? usualMonthlySpend?.average || 0 : 0;
+  const usualGap = roundMoney(computedTotalMonthlyBudget - usualTotal);
+  const usualLimitOf = (cat) => String(Math.ceil(usualOf(cat)));
+  const emptyWithUsual = activeCategories.filter((cat) => !(Number(limitsState[cat]) > 0) && usualOf(cat) > 0);
   const incomeSources = [
     { label: 'Fixed amount', amount: safeFixed, color: 'var(--primary)' },
     { label: 'Salary', amount: safeSalary, color: '#7a92c3' },
@@ -471,6 +480,15 @@ export default function BudgetSettingsPage({
           <FitAmount>{formatCurrency(computedTotalMonthlyBudget, activeCurrency)}</FitAmount>
         </p>
         <p className="mt-2 text-sm text-[var(--on-surface-variant)]">Adds up as you type below. Save to start using it.</p>
+        {hasBudget && usualTotal > 0 && (
+          <p className="mt-1 text-sm text-[var(--on-surface-variant)]">
+            You usually spend {formatCurrency(usualTotal, activeCurrency)} a month,{' '}
+            <span className={`font-semibold ${usualGap >= 0 ? 'text-emerald-300' : 'text-amber-300'}`}>
+              {formatCurrency(Math.abs(usualGap), activeCurrency)} {usualGap >= 0 ? 'less' : 'more'}
+            </span>{' '}
+            than this.
+          </p>
+        )}
 
         {hasBudget && (
           <div className="mt-5 flex gap-0.5 h-2.5 rounded-full overflow-hidden" aria-hidden="true">
@@ -566,6 +584,7 @@ export default function BudgetSettingsPage({
           onRemove={incomeLog.remove}
           error={incomeLog.error}
           defaultCurrency={defaultCurrency}
+          cashFlow={cashFlow}
         />
       )}
 
@@ -580,7 +599,7 @@ export default function BudgetSettingsPage({
           <div className="flex items-baseline justify-between flex-wrap gap-x-4 gap-y-1 text-sm">
             <span className="text-[var(--on-surface-variant)]">
               <strong className="font-semibold tabular-nums text-[var(--on-surface)]">{formatCurrency(totalCategoryLimits, activeCurrency)}</strong> of{' '}
-              <FitAmount>{formatCurrency(computedTotalMonthlyBudget, activeCurrency)}</FitAmount> has a limit
+              {formatCurrency(computedTotalMonthlyBudget, activeCurrency)} has a limit
             </span>
             <span className={isOverAllocated ? 'text-rose-300 font-semibold' : 'text-[var(--on-surface-variant)]'}>
               {!hasBudget && totalCategoryLimits === 0
@@ -701,10 +720,21 @@ export default function BudgetSettingsPage({
                 >
                   <Plus size={11} className="text-purple-400" />
                   <span>{cat}</span>
+                  {usualOf(cat) > 0 && <span className="text-[var(--outline)]">usually {formatCurrency(usualOf(cat), activeCurrency)}</span>}
                 </button>
               ))}
             </div>
           </div>
+        )}
+
+        {emptyWithUsual.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setLimitsState((prev) => ({ ...prev, ...Object.fromEntries(emptyWithUsual.map((cat) => [cat, usualLimitOf(cat)])) }))}
+            className="btn-secondary min-h-[44px] sm:min-h-[36px] px-4 rounded-xl text-xs"
+          >
+            Fill the empty limits with what you usually spend
+          </button>
         )}
 
         {/* High-Density Category Limit Rows */}
@@ -714,8 +744,7 @@ export default function BudgetSettingsPage({
               const catColor = getCategoryColor(cat);
               const rawLimit = Number(limitsState[cat]);
               const limitVal = Number.isFinite(rawLimit) && rawLimit > 0 ? rawLimit : 0;
-              // Past spending is in the saved currency, so it says nothing about a newly picked one.
-              const usual = activeCurrency === (defaultCurrency || 'NZD') ? Number(usualSpending[cat]) || 0 : 0;
+              const usual = usualOf(cat);
               const belowUsual = limitVal > 0 && usual > limitVal;
               const percentOfTotal = hasBudget ? Math.round((limitVal / computedTotalMonthlyBudget) * 100) : null;
 
@@ -760,6 +789,16 @@ export default function BudgetSettingsPage({
                         {belowUsual
                           ? `You usually spend ${formatCurrency(usual, activeCurrency)}, ${formatCurrency(usual - limitVal, activeCurrency)} more than this`
                           : `You usually spend ${formatCurrency(usual, activeCurrency)} a month`}
+                        {String(limitsState[cat] ?? '') !== usualLimitOf(cat) && (
+                          <button
+                            type="button"
+                            onClick={() => handleCategoryLimitChange(cat, usualLimitOf(cat))}
+                            aria-label={`Set the ${cat} limit to ${formatCurrency(Number(usualLimitOf(cat)), activeCurrency)}`}
+                            className="ml-2 min-h-[44px] sm:min-h-[28px] px-1 font-semibold text-[var(--primary)] hover:underline cursor-pointer"
+                          >
+                            Use {formatCurrency(Number(usualLimitOf(cat)), activeCurrency)}
+                          </button>
+                        )}
                       </p>
                     )}
                   </div>

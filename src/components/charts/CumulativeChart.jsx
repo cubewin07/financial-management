@@ -14,9 +14,11 @@ function getMonthTicks(data) {
 /**
  * Running total of spending against one or more comparison lines.
  * `series`: [{ key, label, color, dashed, area }], drawn in order, so the main line goes last.
+ * Rows may carry a `band` ([low, high]), the likely range around the forecast, shaded behind the lines.
  */
 export default function CumulativeChart({ data = [], series = [], currency = 'NZD', limit = 0, limitLabel = 'Budget', isMonth = false, summary }) {
-  const values = data.flatMap((row) => series.map((item) => Number(row[item.key]) || 0));
+  const hasBand = data.some((row) => row.band);
+  const values = data.flatMap((row) => [...series.map((item) => Number(row[item.key]) || 0), row.band?.[1] || 0]);
   const ticks = getNiceTicks(Math.max(...values, limit, 0), { count: 5 });
   const main = series.find((item) => item.area);
   const lastRow = main ? [...data].reverse().find((row) => row[main.key] !== null && row[main.key] !== undefined) : null;
@@ -54,9 +56,13 @@ export default function CumulativeChart({ data = [], series = [], currency = 'NZ
                 // Today carries both the real total and the start of the forecast; show the real one.
                 .filter((item) => !(item.key === 'projected' && row.actual !== null && row.actual !== undefined))
                 .map((item) => ({ label: item.label, value: formatCurrency(row[item.key], currency), color: item.color, dashed: item.dashed }));
-              return <ChartTooltip title={label} rows={rows} />;
+              const note = row.band && row.band[1] > row.band[0] ? `Likely ${formatCurrency(row.band[0], currency)} to ${formatCurrency(row.band[1], currency)}` : null;
+              return <ChartTooltip title={label} rows={rows} note={note} />;
             }}
           />
+          {hasBand && (
+            <Area type="linear" dataKey="band" stroke="none" fill={CHART.spend} fillOpacity={0.14} dot={false} activeDot={false} isAnimationActive={false} />
+          )}
           {limit > 0 && (
             <ReferenceLine
               y={limit}

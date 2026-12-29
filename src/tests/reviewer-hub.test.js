@@ -494,7 +494,10 @@ async function runTests() {
   console.log('✓ Candidate report periodBudget matches Owner Dashboard computePeriodBudget across all periods');
 
   // 9d. useRevieweeOverviews drives CandidateRow progress, pace, and classifyPace with effectiveMonthlyBudget
-  const novExpenses = [{ id: 'nov-1', amount: 900, date: '2026-11-10', created_at: '2026-11-10T01:00:00Z' }];
+  const novExpenses = Array.from({ length: 10 }, (_, index) => {
+    const date = `2026-11-${String(index * 2 + 1).padStart(2, '0')}`;
+    return { id: `nov-${index}`, amount: 90, date, created_at: `${date}T01:00:00Z` };
+  });
   const withTopUpOverview = buildRevieweeOverview({
     settingsData: {
       monthly_budget: 1000,
@@ -541,6 +544,17 @@ async function runTests() {
   assert.equal(staleTopUpOverview.carryOverAllocated, 0);
   assert.equal(staleTopUpOverview.pace.remaining, 100);
   assert.equal(staleTopUpOverview.status, 'over');
+
+  // One large purchase counts once, as it does on the owner's dashboard, instead of being projected as a habit.
+  const oneOffOverview = buildRevieweeOverview({
+    settingsData: { monthly_budget: 1000, default_currency: 'NZD' },
+    rawExpenses: [{ id: 'nov-1', amount: 900, date: '2026-11-10', created_at: '2026-11-10T01:00:00Z' }],
+    rates: { NZD: 1 },
+    ownerId: 'owner-1',
+    now: fixedNovNow,
+  });
+  assert.equal(oneOffOverview.pace.projectedEndSpend, 900);
+  assert.equal(oneOffOverview.status, 'on-track');
   console.log('✓ Reviewee overview pace, status, and CandidateRow budget use current-month effective budget');
 
   // 9e. Migration 020 security & schema contract

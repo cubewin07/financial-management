@@ -19,6 +19,8 @@ export default function CandidateRow({ candidate, overview, loading = false, com
   const rawPct = hasBudget ? Math.round((spent / budget) * 100) : 0;
   const pct = Math.min(100, Math.max(0, rawPct));
   const newCount = overview?.newCount ?? 0;
+  // The first week says too little about the month to put a figure on it.
+  const heading = hasBudget && overview?.pace?.currentDay >= 7 ? overview.pace.projectedEndSpend : null;
 
   const newCountLabel = newCount > 0 ? (
     <span className="text-[var(--primary)] font-semibold">
@@ -89,6 +91,7 @@ export default function CandidateRow({ candidate, overview, loading = false, com
                 />
               </div>
             )}
+            {heading !== null && <p className="text-xs text-slate-400 tabular-nums">Heading for {formatCurrency(heading, currency)}</p>}
           </>
         )}
       </div>
@@ -153,6 +156,7 @@ export default function CandidateRow({ candidate, overview, loading = false, com
                 />
               </div>
             )}
+            {heading !== null && <p className="text-xs text-slate-400 tabular-nums">Heading for {formatCurrency(heading, currency)} by month end</p>}
           </div>
         )}
       </div>

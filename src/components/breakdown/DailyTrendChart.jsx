@@ -42,6 +42,7 @@ function DailyTrendChart({ actualTrend, projectedTrend, previousMonthTrend, defa
   const data = days.map((day, index) => ({
     ...day,
     projected: projectedByDay.get(day.isoDate)?.total ?? null,
+    ...(hidden.includes('projected') ? {} : { band: projectedByDay.get(day.isoDate)?.band }),
     previous: previousByDate.get(day.date) ?? null,
     pace: hasPace ? roundCurrency((effectiveBudget / paceDays) * (index + 1)) : null,
   }));
@@ -82,6 +83,11 @@ function DailyTrendChart({ actualTrend, projectedTrend, previousMonthTrend, defa
             </button>
           );
         })}
+        {data.some((row) => row.band) && (
+          <span className="inline-flex items-center gap-2 px-2.5 min-h-[32px] text-[var(--on-surface-variant)]">
+            <SeriesKey color={CHART.spend} kind="band" /> Likely range
+          </span>
+        )}
       </div>
 
       <div className="h-60 sm:h-80 w-full">

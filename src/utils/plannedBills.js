@@ -23,6 +23,11 @@ export function getPlannedBillsDueThisMonth(bills = [], now = new Date()) {
   };
 }
 
+const REMIND_DAYS = 7;
+
+/** Unpaid bills worth a reminder: overdue, or due within a week. */
+export const getBillReminders = (bills = [], now = new Date()) => sortPlannedBills(bills, now).filter((bill) => bill.daysUntil <= REMIND_DAYS);
+
 export function describeDue(daysUntil) {
   if (daysUntil < -1) return `${-daysUntil} days overdue`;
   if (daysUntil === -1) return 'Due yesterday';

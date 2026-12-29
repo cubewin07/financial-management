@@ -1,5 +1,6 @@
 import { endOfMonth, format, isValid, parseISO } from 'date-fns';
 import { isRecurringExpense, roundCurrency, sortExpenses } from './finance.js';
+import { normalizeMerchant } from './merchantMemory.js';
 
 export const EMPTY_TRANSACTION_FILTERS = { query: '', category: 'all', from: '', to: '', min: '', max: '' };
 
@@ -17,11 +18,12 @@ const toNumberOrNull = (value) => {
 };
 
 /**
- * Filters expenses by free text (note or category), category, an inclusive date range
+ * Filters expenses by free text (note, category, or another spelling of the same place), category, an inclusive date range
  * (yyyy-MM-dd strings) and an inclusive amount range. Empty filters match everything.
  */
 export function filterTransactions(expenses = [], filters = {}) {
   const query = String(filters.query || '').trim().toLowerCase();
+  const place = normalizeMerchant(query);
   const category = filters.category && filters.category !== 'all' ? filters.category : null;
   const from = filters.from || null;
   const to = filters.to || null;
@@ -38,7 +40,7 @@ export function filterTransactions(expenses = [], filters = {}) {
     if (max !== null && amount > max) return false;
     if (query) {
       const haystack = `${expense?.note || ''} ${expense?.item || ''} ${expense?.category || ''}`.toLowerCase();
-      if (!haystack.includes(query)) return false;
+      if (!haystack.includes(query) && !(place && normalizeMerchant(expense?.note) === place)) return false;
     }
     return true;
   });
@@ -82,9 +84,9 @@ export function getMonthOfDateRange(from, to) {
   return range.from === from && range.to === to ? month : null;
 }
 
-/** Address of the transactions page showing one category, one month, or both. */
-export function getTransactionsPath({ category = 'all', month = null } = {}) {
-  const search = writeTransactionFilters({ category, ...(month ? getMonthDateRange(month) : {}) }).toString();
+/** Address of the transactions page for a category, a month or date range, a search, or any mix of them. */
+export function getTransactionsPath({ category = 'all', month = null, query = '', from = '', to = '' } = {}) {
+  const search = writeTransactionFilters({ query, category, from, to, ...(month ? getMonthDateRange(month) : {}) }).toString();
   return search ? `/transactions?${search}` : '/transactions';
 }
 

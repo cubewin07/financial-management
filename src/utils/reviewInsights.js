@@ -54,12 +54,13 @@ function calculateMedian(numbers = []) {
  */
 const MIN_PROJECTION_DAY = 7;
 
-export function classifyPace({ monthlyBudget = 0, monthSpent = 0, now = new Date(), recurringSpent = 0, upcomingRecurring = 0 } = {}) {
+// `forecast` takes the rest of getMonthPace's inputs (see getMonthForecast).
+export function classifyPace({ monthlyBudget = 0, monthSpent = 0, now = new Date(), ...forecast } = {}) {
   const budget = Number(monthlyBudget);
   if (!Number.isFinite(budget) || budget <= 0) return 'none';
   const safeNow = now instanceof Date && !Number.isNaN(now.getTime()) ? now : new Date();
 
-  const pace = getMonthPace({ monthlyBudget: budget, monthSpent, now: safeNow, recurringSpent, upcomingRecurring });
+  const pace = getMonthPace({ monthlyBudget: budget, monthSpent, now: safeNow, ...forecast });
   if (pace.remaining < 0) return 'over';
   // A bill paid on day 1 is not a daily rate, so early-month projections are not meaningful yet.
   if (safeNow.getDate() < MIN_PROJECTION_DAY) return 'on-track';

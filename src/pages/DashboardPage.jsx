@@ -4,6 +4,7 @@ import MonthlySpendingChart from '../components/dashboard/MonthlySpendingChart';
 import SavingsGoalWidget from '../components/dashboard/SavingsGoalWidget';
 import TransactionList from '../components/dashboard/TransactionList';
 import SubscriptionWidget from '../components/dashboard/SubscriptionWidget';
+import WeekCard from '../components/dashboard/WeekCard';
 import MonthCommentCard from '../components/MonthCommentCard';
 import CarryOverCoverCard from '../components/dashboard/CarryOverCoverCard';
 import ReceiptReviewBanner from '../components/expenses/ReceiptReviewBanner';
@@ -12,15 +13,17 @@ import LoadingState from '../components/shell/LoadingState';
 import ErrorState from '../components/shell/ErrorState';
 import {
   formatMonthLabel,
-  getCategorySideBySideComparison,
   getChartCategoryBreakdown,
   getDailyBurnRate,
   getDailyTrend,
-  getForecastInputs,
   getProjectedDailyTrend,
 } from '../utils/finance';
-import { getMonthRecurringBreakdown } from '../utils/subscriptions';
+import { getMonthForecast } from '../utils/forecast';
+import { getExpectedBills } from '../utils/repeatingBills';
+import { getCategoryOutlook } from '../utils/insights';
 import { getMonthVerdict } from '../utils/monthVerdict';
+
+const NO_BILLS = [];
 
 function DashboardPage({
   effectiveBudget,
@@ -31,7 +34,7 @@ function DashboardPage({
   budgetTopUp = 0,
   onAllocateCarryOverToBudget,
   subscriptions = [],
-  plannedBillsDue = 0,
+  plannedBills = NO_BILLS,
   savingsGoals = [],
   currentMonth,
   reviewerMonthComment,
@@ -70,22 +73,20 @@ function DashboardPage({
     () => getDailyBurnRate(monthlyExpenses, 'current-month'),
     [monthlyExpenses]
   );
-  const recurring = useMemo(() => {
-    const breakdown = getMonthRecurringBreakdown(monthlyExpenses, subscriptions);
-    return {
-      ...breakdown,
-      // Planned one-off bills are known spending still to come, like the rest of this month's renewals.
-      upcomingRecurring: breakdown.upcomingRecurring + plannedBillsDue,
-      ...getForecastInputs({ monthExpenses: monthlyExpenses, allExpenses: expenses, monthlyBudget: effectiveBudget }),
-    };
-  }, [monthlyExpenses, subscriptions, expenses, effectiveBudget, plannedBillsDue]);
+  const recurring = useMemo(
+    () => getMonthForecast({ monthExpenses: monthlyExpenses, allExpenses: expenses, subscriptions, plannedBills, monthlyBudget: effectiveBudget }),
+    [monthlyExpenses, subscriptions, expenses, effectiveBudget, plannedBills],
+  );
 
-  const previousByCategory = useMemo(
+  const expectedBills = useMemo(() => getExpectedBills(expenses, { subscriptions, plannedBills }), [expenses, subscriptions, plannedBills]);
+
+  // What each category has usually reached by this day of the month, over the last three months.
+  const usualByNow = useMemo(
     () =>
       Object.fromEntries(
-        getCategorySideBySideComparison(monthlyExpenses, 'current-month', null, expenses).map((item) => [item.name, item.prevVal]),
+        Object.entries(getCategoryOutlook({ monthExpenses: monthlyExpenses, allExpenses: expenses, monthlyBudget: effectiveBudget })).map(([name, item]) => [name, item.usualByNow]),
       ),
-    [monthlyExpenses, expenses],
+    [monthlyExpenses, expenses, effectiveBudget],
   );
 
   const verdict = useMemo(
@@ -102,8 +103,8 @@ function DashboardPage({
       return { date: day.date, actual: Math.round(running * 100) / 100 };
     });
     const [today, ...ahead] = getProjectedDailyTrend(actualTrend, recurring);
-    if (today && rows.length > 0) rows[rows.length - 1].projected = today.total;
-    return [...rows, ...ahead.map((day) => ({ date: day.date, projected: day.total }))];
+    if (today && rows.length > 0) Object.assign(rows[rows.length - 1], { projected: today.total, band: [today.total, today.total] });
+    return [...rows, ...ahead.map((day) => ({ date: day.date, projected: day.total, band: day.band }))];
   }, [monthlyExpenses, recurring]);
 
   if (loading) {
@@ -175,10 +176,21 @@ function DashboardPage({
       {/* DOM follows the desktop reading order for keyboard users; phones move Recent Transactions first */}
       <div className="order-6 sm:order-none grid gap-4 sm:gap-6 grid-cols-1 xl:grid-cols-12 items-stretch">
         <div className="order-2 xl:order-none xl:col-span-7 min-w-0 flex flex-col">
-          <MonthlySpendingChart data={categoryData} previous={previousByCategory} month={currentMonth} defaultCurrency={defaultCurrency} />
+          <MonthlySpendingChart
+            data={categoryData}
+            previous={usualByNow}
+            previousLabel="usually by now"
+            previousNote="The white mark is what you usually spend by now"
+            differenceNoun="usual by now"
+            month={currentMonth}
+            defaultCurrency={defaultCurrency}
+          />
         </div>
-        <div className="order-3 xl:order-none xl:col-span-5 min-w-0 flex flex-col">
-          <SavingsGoalWidget goals={savingsGoals} defaultCurrency={defaultCurrency} />
+        <div className="order-3 xl:order-none xl:col-span-5 min-w-0 flex flex-col gap-4 sm:gap-6">
+          <WeekCard expenses={expenses} defaultCurrency={defaultCurrency} />
+          <div className="flex-1">
+            <SavingsGoalWidget goals={savingsGoals} defaultCurrency={defaultCurrency} />
+          </div>
         </div>
         <div className="order-1 xl:order-none xl:col-span-6 min-w-0 flex flex-col">
           <TransactionList
@@ -190,7 +202,7 @@ function DashboardPage({
           />
         </div>
         <div className="order-4 xl:order-none xl:col-span-6 min-w-0 flex flex-col">
-          <SubscriptionWidget subscriptions={subscriptions || []} defaultCurrency={defaultCurrency} />
+          <SubscriptionWidget subscriptions={subscriptions || []} plannedBills={plannedBills} expectedBills={expectedBills} defaultCurrency={defaultCurrency} />
         </div>
       </div>
 

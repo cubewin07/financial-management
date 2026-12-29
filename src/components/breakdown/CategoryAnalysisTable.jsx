@@ -8,9 +8,22 @@ import {
   getCategoryColor,
   roundCurrency,
 } from '../../utils/finance';
+import { isLikelyOver } from '../../utils/insights';
 import CategoryLimitsModal from './CategoryLimitsModal';
 import EmptyState from '../ui/EmptyState';
 import CardHeader from '../ui/CardHeader';
+
+/** Spending against a limit. The paler stretch runs on to where the category usually ends the month. */
+function LimitBar({ percent, projectedPercent, color }) {
+  return (
+    <div className="relative w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+      {projectedPercent > percent && (
+        <div className={`absolute inset-y-0 left-0 rounded-full opacity-35 ${color}`} style={{ width: `${Math.min(projectedPercent, 100)}%` }} />
+      )}
+      <div className={`relative h-full rounded-full transition-all duration-500 ${color}`} style={{ width: `${percent}%` }} />
+    </div>
+  );
+}
 
 export default function CategoryAnalysisTable({
   expenses = [],
@@ -23,6 +36,7 @@ export default function CategoryAnalysisTable({
   selectedCategory = null,
   onSelectCategory = null,
   limitMonths = 1,
+  outlook = null,
 }) {
   const [showZeroSpend, setShowZeroSpend] = useState(false);
   const [isLimitsModalOpen, setIsLimitsModalOpen] = useState(false);
@@ -85,6 +99,7 @@ export default function CategoryAnalysisTable({
 
   const totalSpentAll = comparisonItems.reduce((sum, item) => sum + (item.currentVal || 0), 0);
 
+  const outlookByLower = new Map(Object.entries(outlook || {}).map(([name, item]) => [name.trim().toLowerCase(), item]));
   const mergedRows = allCategoryNames.map((catName) => {
     const catLower = String(catName || '').trim().toLowerCase();
     const comp = comparisonItems.find((c) => String(c.name || '').trim().toLowerCase() === catLower) || {
@@ -121,6 +136,7 @@ export default function CategoryAnalysisTable({
       utilization: health.utilization,
       isOverBudget: health.isOverBudget,
       isWarning: health.isWarning,
+      projected: outlookByLower.get(catLower)?.projected ?? null,
     };
   });
 
@@ -139,6 +155,11 @@ export default function CategoryAnalysisTable({
 
   const displayedRows = showZeroSpend ? mergedRows : activeRows;
   const hasAnyLimits = mergedRows.some((r) => r.hasLimit);
+  const headingOver = mergedRows.filter((r) => r.hasLimit && !r.isOverBudget && isLikelyOver(r.projected, r.limit));
+  // "Heading for about $520", or null when there is no estimate or nothing more is expected.
+  const outlookText = (cat) =>
+    cat.projected !== null && cat.projected > cat.currentVal ? `Heading for about ${formatCurrency(cat.projected, defaultCurrency)}` : null;
+  const outlookTone = (cat) => (cat.hasLimit && !cat.isOverBudget && isLikelyOver(cat.projected, cat.limit) ? 'text-amber-300' : 'text-slate-400');
 
   const getPeriodComparisonLabel = () => {
     if (period === 'current-month') return 'Same point last month';
@@ -151,7 +172,7 @@ export default function CategoryAnalysisTable({
     <div className="glass-card p-4 sm:p-6 flex flex-col">
       <CardHeader
         title="Categories and limits"
-        eyebrow={`${!hasAnyLimits ? 'No limits set yet' : alertCount > 0 ? `${alertCount} over or close to the limit` : 'All within their limits'}${
+        eyebrow={`${!hasAnyLimits ? 'No limits set yet' : alertCount > 0 ? `${alertCount} over or close to the limit` : 'All within their limits'}${headingOver.length > 0 ? `, ${headingOver.length} likely to pass it` : ''}${
           limitMonths > 1 ? `. Monthly limits are multiplied by ${Math.round(limitMonths * 10) / 10} to match this period` : ''
         }`}
         aside={
@@ -235,12 +256,7 @@ export default function CategoryAnalysisTable({
                           {Math.round(cat.utilization)}% used
                         </span>
                       </div>
-                      <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-                        <div
-                          className={`h-full rounded-full transition-all duration-500 ${progressBarColor}`}
-                          style={{ width: `${barPercent}%` }}
-                        />
-                      </div>
+                      <LimitBar percent={barPercent} projectedPercent={(cat.projected / cat.limit) * 100} color={progressBarColor} />
                     </div>
                   ) : (
                     <div className="mt-1 flex items-center justify-between text-[11px] text-slate-400">
@@ -248,6 +264,8 @@ export default function CategoryAnalysisTable({
                       <span>No limit</span>
                     </div>
                   )}
+
+                  {outlookText(cat) && <p className={`mt-1.5 text-[11px] ${outlookTone(cat)}`}>{outlookText(cat)}</p>}
 
                   {/* Previous period delta */}
                   {hasComparison && (
@@ -344,18 +362,14 @@ export default function CategoryAnalysisTable({
                                 {Math.round(cat.utilization)}%
                               </span>
                             </div>
-                            <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-                              <div
-                                className={`h-full rounded-full transition-all duration-500 ${progressBarColor}`}
-                                style={{ width: `${barPercent}%` }}
-                              />
-                            </div>
+                            <LimitBar percent={barPercent} projectedPercent={(cat.projected / cat.limit) * 100} color={progressBarColor} />
                           </div>
                         ) : (
                           <span className="text-[11px] text-slate-400">
                             {cat.shareOfTotal}% of spending
                           </span>
                         )}
+                        {outlookText(cat) && <p className={`mt-1 text-[11px] ${outlookTone(cat)}`}>{outlookText(cat)}</p>}
                       </td>
 
                       {/* Previous Period & Raw Change */}

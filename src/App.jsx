@@ -37,9 +37,9 @@ import {
   getExpensesForPeriod,
   sortExpenses,
 } from './utils/finance';
-import { getMonthRecurringBreakdown, getTotalSubscriptionBurden, mergeSubscriptionOccurrences } from './utils/subscriptions';
+import { getTotalSubscriptionBurden, mergeSubscriptionOccurrences } from './utils/subscriptions';
 import { getBudgetAlerts } from './utils/budgetAlerts';
-import { getPlannedBillsDueThisMonth } from './utils/plannedBills';
+import { getAverageMonthlySpend, getCashFlow } from './utils/insights';
 import { withConvertedAmounts, withConvertedGoalAmounts } from './utils/exchangeRates';
 import { allocateCarryOverToGoal } from './utils/carryOver';
 import useExchangeRates from './hooks/useExchangeRates';
@@ -260,21 +260,25 @@ function App() {
   );
   const usualSpending = useMemo(() => getUsualCategorySpending({ expenses, currentMonth }), [expenses, currentMonth]);
   const expenseSplits = useUserRows('expense_splits', authUserId, { orderBy: 'date' });
-  const plannedBillsDue = useMemo(() => getPlannedBillsDueThisMonth(plannedBills.rows).total, [plannedBills.rows]);
 
-  const budgetAlerts = useMemo(() => {
-    const monthExpenses = getCurrentMonthExpenses(expenses);
-    const recurringBreakdown = getMonthRecurringBreakdown(monthExpenses, billingSubscriptions);
-    return getBudgetAlerts({
-      monthExpenses,
-      allExpenses: expenses,
-      monthlyBudget: effectiveBudget,
-      categoryLimits: currentCategoryLimits,
-      currency: budgetCurrency,
-      ...recurringBreakdown,
-      upcomingRecurring: recurringBreakdown.upcomingRecurring + plannedBillsDue,
-    });
-  }, [expenses, effectiveBudget, currentCategoryLimits, budgetCurrency, billingSubscriptions, plannedBillsDue]);
+  const usualMonthlySpend = useMemo(() => getAverageMonthlySpend({ expenses, currentMonth }), [expenses, currentMonth]);
+  const cashFlow = useMemo(
+    () => getCashFlow({ expenses, incomeEntries: incomeLog.rows, currentMonth }),
+    [expenses, incomeLog.rows, currentMonth],
+  );
+  const budgetAlerts = useMemo(
+    () =>
+      getBudgetAlerts({
+        monthExpenses: getCurrentMonthExpenses(expenses),
+        allExpenses: expenses,
+        monthlyBudget: effectiveBudget,
+        categoryLimits: currentCategoryLimits,
+        currency: budgetCurrency,
+        subscriptions: billingSubscriptions,
+        plannedBills: plannedBills.rows,
+      }),
+    [expenses, effectiveBudget, currentCategoryLimits, budgetCurrency, billingSubscriptions, plannedBills.rows],
+  );
 
   const selectedExpenseComments = selectedExpense ? getExpenseComments(selectedExpense.id) : [];
   const reviewerMonthComment = getReviewerMonthComment(currentMonth);
@@ -409,6 +413,7 @@ function App() {
       revieweeCandidates={revieweeCandidates}
       unreadFeedbackCount={unreadFeedbackCount}
       budgetAlerts={budgetAlerts}
+      plannedBills={plannedBills.rows}
     >
       <DatabasePausedBanner />
 
@@ -470,7 +475,7 @@ function App() {
               onOpenComments={(expense) => setSelectedExpense(expense)}
               commentCounts={commentCounts}
               subscriptions={subscriptions}
-              plannedBillsDue={plannedBillsDue}
+              plannedBills={plannedBills.rows}
               savingsGoals={convertedGoals}
               defaultCurrency={userSettings?.default_currency}
               receiptQueue={{
@@ -535,6 +540,7 @@ function App() {
               totalMonthlyBurden={totalMonthlyBurden}
               budget={monthlyBudget}
               onToggleSubscription={handleToggleSubscription}
+              expenses={expenses}
               onAddSubscription={handleAddSubscription}
               onUpdateSubscription={handleUpdateSubscription}
               onRemoveSubscription={handleRemoveSubscription}
@@ -556,7 +562,7 @@ function App() {
               snapshots={snapshots}
               categoryLimits={currentCategoryLimits}
               subscriptions={subscriptions}
-              plannedBillsDue={plannedBillsDue}
+              plannedBills={plannedBills.rows}
               monthBudget={effectiveBudget}
               currentMonth={currentMonth}
               isLoading={expensesLoading}
@@ -597,6 +603,8 @@ function App() {
               defaultCurrency={userSettings?.default_currency}
               incomeLog={incomeLog}
               usualSpending={usualSpending}
+              usualMonthlySpend={usualMonthlySpend}
+              cashFlow={cashFlow}
             />
           } />
           <Route path="/review-hub" element={reviewerHubPage} />
@@ -606,10 +614,11 @@ function App() {
               defaultCurrency={budgetCurrency}
               exchangeRates={exchangeRates}
               userId={authUserId}
+              usualMonthlySpend={usualMonthlySpend}
             />
           } />
           <Route path="/notifications" element={
-            <NotificationsPage subscriptions={subscriptions} defaultCurrency={userSettings?.default_currency} budgetAlerts={budgetAlerts} />
+            <NotificationsPage subscriptions={subscriptions} plannedBills={plannedBills.rows} defaultCurrency={userSettings?.default_currency} budgetAlerts={budgetAlerts} />
           } />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
