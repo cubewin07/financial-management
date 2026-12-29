@@ -36,7 +36,8 @@ import {
 import { getCategoryOutlook, getTopPlaces } from '../utils/insights';
 import { getMonthlyHistory } from '../utils/monthReport';
 import { getTransactionsPath } from '../utils/transactionSearch';
-import { getMonthForecast } from '../utils/forecast';
+import { getForecastRecord, getMonthForecast } from '../utils/forecast';
+import ForecastRecord from '../components/breakdown/ForecastRecord';
 import { CustomSelect, CustomDatePicker } from '../components/ui/forms';
 
 const NO_BILLS = [];
@@ -97,6 +98,14 @@ function SpendingBreakdownPage({
   const history = useMemo(
     () => getMonthlyHistory({ expenses: activeAllExpenses, snapshots, currentMonth, budget: monthBudget }),
     [activeAllExpenses, snapshots, currentMonth, monthBudget],
+  );
+  // Only useful beside the forecast for the month in progress.
+  const forecastRecord = useMemo(
+    () =>
+      period === 'current-month'
+        ? getForecastRecord({ expenses: activeAllExpenses, budgets: Object.fromEntries(history.map((row) => [row.month, row.budget])) })
+        : null,
+    [period, activeAllExpenses, history],
   );
   // The categories that moved most since the same point last month.
   const changes = useMemo(() => {
@@ -470,7 +479,7 @@ function SpendingBreakdownPage({
           </section>
 
           <div className="grid grid-cols-1 gap-5 sm:gap-6 xl:grid-cols-12 items-start">
-            <div className="xl:col-span-7 min-w-0">
+            <div className="xl:col-span-7 min-w-0 space-y-5 sm:space-y-6">
               <CategoryAnalysisTable
                 expenses={expenses}
                 period={period}
@@ -484,6 +493,7 @@ function SpendingBreakdownPage({
                 limitMonths={limitMonths}
                 outlook={outlook}
               />
+              <ForecastRecord record={forecastRecord} currency={defaultCurrency} />
             </div>
 
             <div className="xl:col-span-5 min-w-0 space-y-5 sm:space-y-6">
