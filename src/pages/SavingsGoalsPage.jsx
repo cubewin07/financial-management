@@ -6,6 +6,7 @@ import { Plus, Trash2, X } from 'lucide-react';
 import {
   formatCurrency as baseFormatCurrency,
   formatMonthLabel,
+  getCurrencyScale,
   getCurrencySymbol,
   getGoalPace,
   getGoalProgress,
@@ -22,7 +23,8 @@ import { useConfirm } from '../context/ConfirmationContext';
 import PageHeader from '../components/shell/PageHeader';
 import CardHeader from '../components/ui/CardHeader';
 import GoalPlanChart from '../components/savings/GoalPlanChart';
-import { getGoalPlan } from '../utils/goalPlan';
+import GoalTimeline, { getMonthsLate } from '../components/savings/GoalTimeline';
+import { getGoalForecast, getGoalPlan } from '../utils/goalPlan';
 import FitAmount from '../components/ui/FitAmount';
 
 const INITIAL_GOALS = [
@@ -218,7 +220,7 @@ export default function SavingsGoalsPage({
 
   const handleOpenDepositModal = (goal) => {
     setDepositGoalId(goal.id);
-    setDepositAmountInput('100');
+    setDepositAmountInput(String(100 * getCurrencyScale(currencyOf(goal))));
     setDepositError('');
   };
 
@@ -333,6 +335,8 @@ export default function SavingsGoalsPage({
 
   const monthlyNeeded = getMonthlySavingsNeeded(goals);
   const plan = useMemo(() => getGoalPlan(goals), [goals]);
+  const forecast = useMemo(() => getGoalForecast(goals, leftover?.average), [goals, leftover?.average]);
+  const hasForecast = Object.keys(forecast).length > 0;
   const nextDrop = plan.months.find((row) => row.total < monthlyNeeded);
   const shortfall = leftover ? roundMoney(monthlyNeeded - leftover.average) : null;
   const leftoverPeriod = leftover?.months === 1 ? 'last month' : `on average over the last ${leftover?.months} months`;
@@ -405,6 +409,8 @@ export default function SavingsGoalsPage({
 
       {(goals.length > 0 || remainingCarryOver > 0) && (
         <section className="glass-card p-4 sm:p-7 pb-1 sm:pb-3" aria-label="All goals together">
+          <div className={hasForecast ? 'grid grid-cols-1 gap-6 lg:gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]' : ''}>
+          <div className="min-w-0">
           <h3 className="stat-label">Saved so far</h3>
           <p className="mt-1 text-4xl sm:text-5xl font-bold tracking-tight tabular-nums leading-none text-[var(--on-surface)] break-words">
             <FitAmount>{formatCurrency(totalSavings)}</FitAmount>
@@ -423,6 +429,9 @@ export default function SavingsGoalsPage({
               {unconvertedCount} goal{unconvertedCount === 1 ? '' : 's'} left out until an exchange rate is available
             </p>
           )}
+          </div>
+          {hasForecast && <GoalTimeline goals={goals} forecast={forecast} monthly={leftover.average} currency={resolvedCurrency} />}
+          </div>
 
           <div className="ledger-row mt-4 sm:mt-5 grid grid-cols-1 sm:grid-cols-3">
             <div className="min-w-0 py-3 sm:py-4 sm:pr-6">
@@ -524,6 +533,8 @@ export default function SavingsGoalsPage({
                 status = `${money(pace.monthlyNeeded)} a month to get there`;
               }
             }
+            const expected = forecast[goal.id];
+            const monthsLate = getMonthsLate(goal, expected);
             const timeLeft =
               !pace || isCompleted || pace.daysLeft <= 0
                 ? ''
@@ -564,6 +575,12 @@ export default function SavingsGoalsPage({
                     <div className="h-full rounded-full bg-[var(--secondary-container)]" style={{ width: `${clampedRenderPercent}%` }} />
                   </div>
                   <p className={`mt-2 text-xs ${statusTone}`}>{status}</p>
+                  {expected?.month && !isCompleted && (
+                    <p className="mt-0.5 text-xs text-[var(--on-surface-variant)]">
+                      With what you usually have left:{' '}
+                      <span className={monthsLate > 0 ? 'text-amber-300' : ''}>{formatMonthLabel(expected.month)}</span>
+                    </p>
+                  )}
                   {isForeign && !goal.conversion_missing && (
                     <p className="text-xs text-[var(--outline)] mt-0.5">
                       About {formatCurrency(goal.base_current_amount)} of {formatCurrency(goal.base_target_amount)}
@@ -572,17 +589,17 @@ export default function SavingsGoalsPage({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  {[50, 100].map((amount) => (
+                  {[50, 100].map((step) => step * getCurrencyScale(goalCurrency)).map((amount) => (
                     <button
                       key={amount}
                       type="button"
                       disabled={quickDepositingId !== null}
                       onClick={() => handleDirectDeposit(goal.id, amount)}
                       className="btn-secondary min-h-[44px] sm:min-h-[36px] px-3 rounded-lg text-xs"
-                      title={`Add ${goalSymbol}${amount} to ${goal.name}`}
+                      title={`Add ${goalSymbol}${amount.toLocaleString('en')} to ${goal.name}`}
                     >
                       +{goalSymbol}
-                      {amount}
+                      {amount.toLocaleString('en')}
                     </button>
                   ))}
                   <button
