@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { parseISO } from 'date-fns';
 import { Link } from 'react-router-dom';
 import { ArrowDownRight, ArrowUpRight, Check, Send } from 'lucide-react';
 import PageHeader from '../components/shell/PageHeader';
@@ -7,6 +8,8 @@ import CardHeader from '../components/ui/CardHeader';
 import { CustomSelect } from '../components/ui/forms';
 import useUserRows from '../hooks/useUserRows';
 import { CategoryTile } from '../components/ui/CategoryIcon';
+import CashFlowCard from '../components/charts/CashFlowCard';
+import SpendCalendar from '../components/breakdown/SpendCalendar';
 import CumulativeChart from '../components/charts/CumulativeChart';
 import MonthlyHistoryChart from '../components/charts/MonthlyHistoryChart';
 import { SeriesKey } from '../components/charts/ChartTooltip';
@@ -20,6 +23,7 @@ import {
   getReportMonths,
   previousMonthKey,
 } from '../utils/monthReport';
+import { getCashFlow, getSpendingDays, getUsualSpendBy } from '../utils/insights';
 import { getTransactionsPath } from '../utils/transactionSearch';
 import FitAmount from '../components/ui/FitAmount';
 
@@ -95,6 +99,12 @@ export default function MonthReportPage({
   );
   const running = useMemo(() => getMonthRunningTotals({ expenses, month, asOf: today }), [expenses, month, today]);
 
+  const cashFlow = useMemo(() => getCashFlow({ expenses, incomeEntries, currentMonth }), [expenses, incomeEntries, currentMonth]);
+  const monthExpenses = useMemo(() => expenses.filter((expense) => String(expense?.date || '').slice(0, 7) === month), [expenses, month]);
+  const throughDay = isCurrent ? Number(today.slice(8, 10)) : running.length;
+  const usualByNow = useMemo(() => getUsualSpendBy({ expenses, month, throughDay }), [expenses, month, throughDay]);
+  const spendingDays = getSpendingDays(monthExpenses, throughDay);
+
   const shared = shareState.month === month && shareState.status === 'done';
   const handleShare = async () => {
     setShareState({ month, status: 'sending', error: '' });
@@ -121,6 +131,7 @@ export default function MonthReportPage({
   const previousName = formatMonthLabel(previousMonthKey(month)).split(' ')[0];
   const hasPrevious = running.some((day) => day.previous !== null);
   const spentChange = Math.round((report.spent - report.previousSpent) * 100) / 100;
+  const usualGap = usualByNow === null ? null : Math.round((report.spent - usualByNow) * 100) / 100;
   const barMax = Math.max(1, ...report.categories.map((category) => Math.max(category.spent, category.limit || 0)));
 
   return (
@@ -175,6 +186,14 @@ export default function MonthReportPage({
                   <FitAmount>{money(report.budget > 0 ? Math.abs(report.remaining) : report.spent)}</FitAmount>
                 </p>
                 {limitsLine && <p className="mt-3 text-sm text-[var(--on-surface-variant)] text-pretty max-w-[42ch]">{limitsLine}</p>}
+                {usualGap !== null && Math.abs(usualGap) >= 1 && (
+                  <p className="mt-2 text-sm text-[var(--on-surface-variant)] text-pretty max-w-[42ch]">
+                    <span className={`font-semibold ${usualGap > 0 ? 'text-amber-300' : 'text-emerald-300'}`}>
+                      {money(Math.abs(usualGap))} {usualGap > 0 ? 'more' : 'less'}
+                    </span>{' '}
+                    than you usually spend {isCurrent ? 'by this day' : 'in a month'}.
+                  </p>
+                )}
                 {report.budget > 0 && (
                   <div className="mt-5 lg:mt-auto lg:pt-6">
                     <div
@@ -219,7 +238,7 @@ export default function MonthReportPage({
             </div>
 
             <div className="ledger-row mt-4 sm:mt-6 grid grid-cols-1 sm:grid-cols-4">
-              <Stat label="Spent" value={money(report.spent)} note={`${report.expenseCount} expenses, ${money(report.recurringSpent)} recurring`} />
+              <Stat label="Spent" value={money(report.spent)} note={`${money(report.spent / throughDay)} a day, ${spendingDays.free} day${spendingDays.free === 1 ? '' : 's'} with no purchases`} />
               <Stat
                 label={isCurrent ? `Against ${previousName} so far` : `Against ${previousName}`}
                 value={`${spentChange > 0 ? '+' : spentChange < 0 ? '−' : ''}${money(Math.abs(spentChange))}`}
@@ -236,7 +255,7 @@ export default function MonthReportPage({
                     </Link>
                   )
                 }
-                note={report.income ? `${money(Math.abs(report.income.kept))} ${report.income.kept >= 0 ? 'left after spending' : 'short after spending'}` : null}
+                note={report.income ? `${money(Math.abs(report.income.kept))} ${report.income.kept >= 0 ? `left, ${Math.round((report.income.kept / report.income.received) * 100)}% of it` : 'short after spending'}` : null}
               />
               <Stat
                 label="Net worth"
@@ -340,6 +359,11 @@ export default function MonthReportPage({
                 </section>
               )}
             </div>
+          </div>
+
+          <div className={cashFlow.length > 0 ? 'grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-2 items-start' : ''}>
+            <CashFlowCard cashFlow={cashFlow} currency={currency} />
+            <SpendCalendar expenses={monthExpenses} defaultCurrency={currency} month={parseISO(`${month}-01`)} />
           </div>
         </>
       )}
