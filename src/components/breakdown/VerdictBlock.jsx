@@ -2,6 +2,7 @@ import { ShieldCheck, AlertTriangle, TrendingUp, HelpCircle } from 'lucide-react
 import InsightCard from '../ui/InsightCard';
 import { formatCurrency } from '../../utils/finance';
 import { getMonthVerdict } from '../../utils/monthVerdict';
+import { describeRange } from '../../utils/insights';
 
 const TONE = {
   good: { icon: ShieldCheck, text: 'text-emerald-300', bar: 'bg-emerald-400' },
@@ -25,7 +26,7 @@ export default function VerdictBlock({
   }
 
   const money = (value) => formatCurrency(value, defaultCurrency);
-  const { tone, headline, advice, notes, hasBudget, dailyAvg, safeDailyAllowance, budgetSpentPercent, projectedEnd, billsTotal, pace } =
+  const { tone, headline, advice, notes, hasBudget, dailyAvg, safeDailyAllowance, budgetSpentPercent, projectedEnd, projectedRange, billsTotal, pace } =
     getMonthVerdict({ totalSpent, effectiveBudget, burnRate, recurring, currency: defaultCurrency });
   const { currentDay, daysInMonth, monthElapsedPercent, flexDailyAvg } = pace;
   const { icon, text, bar } = TONE[tone];
@@ -74,7 +75,8 @@ export default function VerdictBlock({
             ) : (
               <>Forecast: at {money(dailyAvg)} a day, spending </>
             )}
-            comes to <strong className="font-semibold text-[var(--on-surface)]">{money(projectedEnd)}</strong> by month end.
+            comes to <strong className="font-semibold text-[var(--on-surface)]">{money(projectedEnd)}</strong> by month end
+            {projectedRange ? `, most likely between ${describeRange(projectedRange, defaultCurrency).replace(' to ', ' and ')}` : ''}.
           </p>
         </div>
       )}

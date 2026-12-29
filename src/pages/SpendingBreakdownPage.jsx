@@ -30,12 +30,12 @@ import {
   getPeriodLabel,
   getLocalDateString,
   normalizeCustomRange,
-  getForecastInputs,
 } from '../utils/finance';
 import { getMonthlyHistory } from '../utils/monthReport';
-import { getMonthRecurringBreakdown } from '../utils/subscriptions';
+import { getMonthForecast } from '../utils/forecast';
 import { CustomSelect, CustomDatePicker } from '../components/ui/forms';
 
+const NO_BILLS = [];
 const lastDayOf = (month) => format(endOfMonth(parseISO(`${month}-01`)), 'yyyy-MM-dd');
 
 function SpendingBreakdownPage({
@@ -46,7 +46,7 @@ function SpendingBreakdownPage({
   customRange,
   snapshots = [],
   subscriptions = [],
-  plannedBillsDue = 0,
+  plannedBills = NO_BILLS,
   monthBudget = 0,
   currentMonth = getLocalDateString().slice(0, 7),
   categoryLimits: categoryLimitsProp = null,
@@ -81,18 +81,14 @@ function SpendingBreakdownPage({
   const burnRate = useMemo(() => getDailyBurnRate(expenses, period, customRange), [expenses, period, customRange]);
   const recurring = useMemo(() => {
     if (period !== 'current-month') return null;
-    const breakdown = getMonthRecurringBreakdown(expenses, subscriptions);
-    return {
-      ...breakdown,
-      // Planned one-off bills due this month count too, so the forecast matches the dashboard's.
-      upcomingRecurring: breakdown.upcomingRecurring + plannedBillsDue,
-      ...getForecastInputs({
-        monthExpenses: expenses,
-        allExpenses: activeAllExpenses,
-        monthlyBudget: (summary.remaining || 0) + (summary.totalSpent || 0),
-      }),
-    };
-  }, [expenses, subscriptions, plannedBillsDue, period, activeAllExpenses, summary.remaining, summary.totalSpent]);
+    return getMonthForecast({
+      monthExpenses: expenses,
+      allExpenses: activeAllExpenses,
+      subscriptions,
+      plannedBills,
+      monthlyBudget: (summary.remaining || 0) + (summary.totalSpent || 0),
+    });
+  }, [expenses, subscriptions, plannedBills, period, activeAllExpenses, summary.remaining, summary.totalSpent]);
 
   const history = useMemo(
     () => getMonthlyHistory({ expenses: activeAllExpenses, snapshots, currentMonth, budget: monthBudget }),
@@ -228,10 +224,7 @@ function SpendingBreakdownPage({
       monthlyBudget: effectiveBudget,
       monthSpent: summary.totalSpent,
       now,
-      recurringSpent: recurring?.recurringSpent,
-      upcomingRecurring: recurring?.upcomingRecurring,
-      oneOffSpent: recurring?.oneOffSpent,
-      historicalDailyAvg: recurring?.historicalDailyAvg ?? null,
+      ...recurring,
     });
     const safeAllowance = pace.safeDailyAllowance;
     const largestSharePercent = expenseStats.maxTransaction && summary.totalSpent > 0

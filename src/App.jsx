@@ -37,9 +37,8 @@ import {
   getExpensesForPeriod,
   sortExpenses,
 } from './utils/finance';
-import { getMonthRecurringBreakdown, getTotalSubscriptionBurden, mergeSubscriptionOccurrences } from './utils/subscriptions';
+import { getTotalSubscriptionBurden, mergeSubscriptionOccurrences } from './utils/subscriptions';
 import { getBudgetAlerts } from './utils/budgetAlerts';
-import { getPlannedBillsDueThisMonth } from './utils/plannedBills';
 import { withConvertedAmounts, withConvertedGoalAmounts } from './utils/exchangeRates';
 import { allocateCarryOverToGoal } from './utils/carryOver';
 import useExchangeRates from './hooks/useExchangeRates';
@@ -260,21 +259,20 @@ function App() {
   );
   const usualSpending = useMemo(() => getUsualCategorySpending({ expenses, currentMonth }), [expenses, currentMonth]);
   const expenseSplits = useUserRows('expense_splits', authUserId, { orderBy: 'date' });
-  const plannedBillsDue = useMemo(() => getPlannedBillsDueThisMonth(plannedBills.rows).total, [plannedBills.rows]);
 
-  const budgetAlerts = useMemo(() => {
-    const monthExpenses = getCurrentMonthExpenses(expenses);
-    const recurringBreakdown = getMonthRecurringBreakdown(monthExpenses, billingSubscriptions);
-    return getBudgetAlerts({
-      monthExpenses,
-      allExpenses: expenses,
-      monthlyBudget: effectiveBudget,
-      categoryLimits: currentCategoryLimits,
-      currency: budgetCurrency,
-      ...recurringBreakdown,
-      upcomingRecurring: recurringBreakdown.upcomingRecurring + plannedBillsDue,
-    });
-  }, [expenses, effectiveBudget, currentCategoryLimits, budgetCurrency, billingSubscriptions, plannedBillsDue]);
+  const budgetAlerts = useMemo(
+    () =>
+      getBudgetAlerts({
+        monthExpenses: getCurrentMonthExpenses(expenses),
+        allExpenses: expenses,
+        monthlyBudget: effectiveBudget,
+        categoryLimits: currentCategoryLimits,
+        currency: budgetCurrency,
+        subscriptions: billingSubscriptions,
+        plannedBills: plannedBills.rows,
+      }),
+    [expenses, effectiveBudget, currentCategoryLimits, budgetCurrency, billingSubscriptions, plannedBills.rows],
+  );
 
   const selectedExpenseComments = selectedExpense ? getExpenseComments(selectedExpense.id) : [];
   const reviewerMonthComment = getReviewerMonthComment(currentMonth);
@@ -470,7 +468,7 @@ function App() {
               onOpenComments={(expense) => setSelectedExpense(expense)}
               commentCounts={commentCounts}
               subscriptions={subscriptions}
-              plannedBillsDue={plannedBillsDue}
+              plannedBills={plannedBills.rows}
               savingsGoals={convertedGoals}
               defaultCurrency={userSettings?.default_currency}
               receiptQueue={{
@@ -556,7 +554,7 @@ function App() {
               snapshots={snapshots}
               categoryLimits={currentCategoryLimits}
               subscriptions={subscriptions}
-              plannedBillsDue={plannedBillsDue}
+              plannedBills={plannedBills.rows}
               monthBudget={effectiveBudget}
               currentMonth={currentMonth}
               isLoading={expensesLoading}

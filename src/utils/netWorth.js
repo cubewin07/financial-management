@@ -1,4 +1,4 @@
-import { format } from 'date-fns';
+import { differenceInCalendarMonths, format, parseISO } from 'date-fns';
 import { formatMonthLabel, roundCurrency } from './finance.js';
 
 export const currentMonthKey = (now = new Date()) => format(now, 'yyyy-MM');
@@ -24,6 +24,24 @@ export function getNetWorthChange(series = []) {
   const amount = roundCurrency(last.netWorth - first.netWorth);
   const percent = first.netWorth !== 0 ? Math.round((amount / Math.abs(first.netWorth)) * 1000) / 10 : null;
   return { amount, percent, since: first.month };
+}
+
+/**
+ * How fast net worth has moved: the change since the reading before, and the average change a month
+ * over up to a year of readings. Months without a reading still count toward the average.
+ */
+export function getNetWorthPace(series = []) {
+  if (series.length < 2) return null;
+  const last = series[series.length - 1];
+  const monthsBetween = (point) => differenceInCalendarMonths(parseISO(`${last.month}-01`), parseISO(`${point.month}-01`));
+  const from = series.find((point) => monthsBetween(point) <= 12);
+  const months = monthsBetween(from);
+  const previous = series[series.length - 2];
+  return {
+    latest: { amount: roundCurrency(last.netWorth - previous.netWorth), since: previous.month },
+    average: months > 0 ? roundCurrency((last.netWorth - from.netWorth) / months) : 0,
+    months,
+  };
 }
 
 /**

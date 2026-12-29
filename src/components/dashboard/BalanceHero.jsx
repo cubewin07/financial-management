@@ -3,6 +3,7 @@ import CumulativeChart from '../charts/CumulativeChart';
 import { CHART } from '../charts/chartTheme';
 import { SeriesKey } from '../charts/ChartTooltip';
 import { formatCurrency } from '../../utils/finance';
+import { describeRange } from '../../utils/insights';
 import FitAmount from '../ui/FitAmount';
 
 const VERDICT_TONE = {
@@ -110,6 +111,11 @@ export default function BalanceHero({
               <span className="inline-flex items-center gap-1.5">
                 <SeriesKey color={CHART.spend} dashed /> Forecast
               </span>
+              {verdict?.projectedRange && (
+                <span className="inline-flex items-center gap-1.5">
+                  <SeriesKey color={CHART.spend} kind="band" /> Likely range
+                </span>
+              )}
               {onClick && (
                 <button
                   type="button"
@@ -130,7 +136,7 @@ export default function BalanceHero({
                   { key: 'projected', label: 'forecast', color: CHART.spend, dashed: true },
                   { key: 'actual', label: 'spent', color: CHART.spend, area: true },
                 ]}
-                summary={`Running total for ${monthName}: ${money(spent)} spent so far${pace ? `, heading for ${money(projectedEnd)} by month end` : ''}.`}
+                summary={`Running total for ${monthName}: ${money(spent)} spent so far${pace ? `, heading for ${money(projectedEnd)} by month end${verdict.projectedRange ? `, likely between ${money(verdict.projectedRange.low)} and ${money(verdict.projectedRange.high)}` : ''}` : ''}.`}
               />
             </div>
           </div>
@@ -156,7 +162,9 @@ export default function BalanceHero({
             value={money(projectedEnd)}
             tone={projectedGap > 0 ? 'text-amber-300' : 'text-[var(--on-surface)]'}
             note={
-              projectedGap === null
+              verdict.projectedRange
+                ? `Likely ${describeRange(verdict.projectedRange, currency)}`
+                : projectedGap === null
                 ? null
                 : projectedGap > 0
                   ? `${money(projectedGap)} over budget`

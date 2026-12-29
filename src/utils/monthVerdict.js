@@ -19,10 +19,7 @@ export function getMonthVerdict({
     monthlyBudget: effectiveBudget,
     monthSpent: totalSpent,
     now,
-    recurringSpent,
-    upcomingRecurring,
-    oneOffSpent: recurring?.oneOffSpent,
-    historicalDailyAvg: recurring?.historicalDailyAvg ?? null,
+    ...recurring,
   });
   const { currentDay, daysRemaining, safeDailyAllowance, forecastConfidence, oneOffSpent } = pace;
   const historyMonths = recurring?.historyMonths || 0;
@@ -77,6 +74,7 @@ export function getMonthVerdict({
     // Unclamped, so an over-budget month stays distinct even on its last day.
     budgetSpentPercent: hasBudget ? Math.round((totalSpent / effectiveBudget) * 100) : 0,
     projectedEnd,
+    projectedRange: pace.projectedRange,
     variance,
     billsTotal: roundCurrency(recurringSpent + upcomingRecurring),
     pace,

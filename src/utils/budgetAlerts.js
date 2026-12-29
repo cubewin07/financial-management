@@ -1,9 +1,11 @@
-import { formatCurrency, getCategoryHealthAlerts, getForecastInputs, getMonthPace, roundCurrency } from './finance.js';
+import { formatCurrency, getCategoryHealthAlerts, getMonthPace, roundCurrency } from './finance.js';
+import { getMonthForecast } from './forecast.js';
+import { getCategoryOutlook } from './insights.js';
 
 /**
  * Budget warnings for the current month, most urgent first:
  * - the whole budget is spent, or 80% of it is,
- * - a category is over its limit, or at 80% of it,
+ * - a category is over its limit, at 80% of it, or likely to pass it going by earlier months,
  * - the forecast says the month will finish over budget (only while it isn't over yet).
  * Each alert: { id, level: 'over' | 'warning', title, detail, to }.
  */
@@ -12,8 +14,8 @@ export function getBudgetAlerts({
   allExpenses = [],
   monthlyBudget = 0,
   categoryLimits = null,
-  recurringSpent = 0,
-  upcomingRecurring = 0,
+  subscriptions = [],
+  plannedBills = [],
   currency = 'NZD',
   now = new Date(),
 } = {}) {
@@ -45,9 +47,7 @@ export function getBudgetAlerts({
         monthlyBudget: budget,
         monthSpent: spent,
         now,
-        recurringSpent,
-        upcomingRecurring,
-        ...getForecastInputs({ monthExpenses, allExpenses, monthlyBudget: budget, now }),
+        ...getMonthForecast({ monthExpenses, allExpenses, subscriptions, plannedBills, monthlyBudget: budget, now }),
       });
       if (pace.projectedEndSpend > budget && pace.forecastConfidence !== 'low') {
         alerts.push({
@@ -62,8 +62,20 @@ export function getBudgetAlerts({
   }
 
   const { items = [] } = getCategoryHealthAlerts(monthExpenses, categoryLimits) || {};
+  const outlook = getCategoryOutlook({ monthExpenses, allExpenses, now });
   for (const item of items) {
-    if (!item.isOverBudget && !item.isWarning) continue;
+    if (!item.isOverBudget && !item.isWarning) {
+      const projected = outlook[item.name]?.projected || 0;
+      if (!(item.limit > 0) || projected <= item.limit * 1.05) continue;
+      alerts.push({
+        id: `category-${item.name}`,
+        level: 'warning',
+        title: `${item.name} is likely to pass its limit`,
+        detail: `Usually ends near ${money(projected)} from here, limit ${money(item.limit)}`,
+        to: '/breakdown',
+      });
+      continue;
+    }
     alerts.push({
       id: `category-${item.name}`,
       level: item.isOverBudget ? 'over' : 'warning',

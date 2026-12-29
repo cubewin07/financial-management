@@ -1,4 +1,4 @@
-import { addMonths, format, parseISO } from 'date-fns';
+import { addMonths, differenceInCalendarMonths, format, parseISO, startOfMonth } from 'date-fns';
 import { CATEGORY_COLOR_PALETTE, getCategoryColor, getGoalPace, roundCurrency } from './finance.js';
 import { getIncomeForMonth } from './incomeLog.js';
 import { previousMonthKey } from './monthReport.js';
@@ -6,6 +6,8 @@ import { previousMonthKey } from './monthReport.js';
 const PLAN_MONTHS = 24;
 const NAMED_GOALS = 4;
 const OTHER = 'other';
+const FORECAST_MONTHS = 240;
+const PRIORITY_ORDER = { high: 0, medium: 1, low: 2 };
 // Blue, orange, green and purple from the category set, ordered so neighbours stay apart.
 const GOAL_COLORS = [2, 4, 0, 3].map((index) => CATEGORY_COLOR_PALETTE[index]);
 
@@ -67,4 +69,52 @@ export function getGoalPlan(goals = [], now = new Date()) {
     return row;
   });
   return { series, months };
+}
+
+/**
+ * When each goal would be reached if `monthly` (what is usually left over) went into the goals every
+ * month from this one. Goals with a deadline get what they need first, earliest deadline first, and
+ * anything left goes by priority. Returns, by goal id, the month it is reached ('yyyy-MM', or null when
+ * that is over 20 years away), how many months from now, and whether it beats its deadline.
+ */
+export function getGoalForecast(goals = [], monthly = 0, now = new Date()) {
+  if (!(monthly > 0)) return {};
+  const start = startOfMonth(now);
+  const open = (goals || [])
+    .filter((goal) => goal && !goal.conversion_missing)
+    .map((goal) => {
+      const deadline = /^\d{4}-\d{2}/.test(String(goal.deadline_date || '')) ? String(goal.deadline_date).slice(0, 7) : null;
+      return {
+        id: goal.id,
+        deadline,
+        dueIn: deadline ? differenceInCalendarMonths(parseISO(`${deadline}-01`), start) : Infinity,
+        priority: PRIORITY_ORDER[goal.priority] ?? 1,
+        left: (Number(goal.base_target_amount ?? goal.target_amount) || 0) - (Number(goal.base_current_amount ?? goal.current_amount) || 0),
+        reachedIn: null,
+      };
+    })
+    .filter((goal) => goal.left > 0.005);
+  const byDeadline = [...open].sort((a, b) => (a.dueIn === b.dueIn ? 0 : a.dueIn - b.dueIn) || a.priority - b.priority);
+  const byPriority = [...open].sort((a, b) => a.priority - b.priority || (a.dueIn === b.dueIn ? 0 : a.dueIn - b.dueIn));
+
+  for (let month = 0; month < FORECAST_MONTHS && open.some((goal) => goal.reachedIn === null); month += 1) {
+    let pool = monthly;
+    const give = (goal, amount) => {
+      const part = Math.min(pool, goal.left, amount);
+      pool -= part;
+      goal.left -= part;
+      if (goal.left <= 0.005 && goal.reachedIn === null) goal.reachedIn = month;
+    };
+    for (const goal of byDeadline) {
+      if (goal.reachedIn === null && goal.deadline) give(goal, goal.left / Math.max(1, goal.dueIn - month + 1));
+    }
+    for (const goal of byPriority) if (goal.reachedIn === null) give(goal, goal.left);
+  }
+
+  return Object.fromEntries(
+    open.map(({ id, deadline, reachedIn }) => {
+      const month = reachedIn === null ? null : format(addMonths(start, reachedIn), 'yyyy-MM');
+      return [id, { month, monthsAway: reachedIn, onTime: deadline ? month !== null && month <= deadline : null }];
+    }),
+  );
 }
