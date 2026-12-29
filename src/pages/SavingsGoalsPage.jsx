@@ -336,7 +336,15 @@ export default function SavingsGoalsPage({
   const monthlyNeeded = getMonthlySavingsNeeded(goals);
   const plan = useMemo(() => getGoalPlan(goals), [goals]);
   const forecast = useMemo(() => getGoalForecast(goals, leftover?.average), [goals, leftover?.average]);
-  const hasForecast = Object.keys(forecast).length > 0;
+  // The timeline can try any monthly amount; it starts at what is usually left over.
+  const [trialMonthly, setTrialMonthly] = useState(null);
+  const monthlyPresets = [
+    ...(leftover?.average > 0 ? [{ label: 'Usually left over', amount: leftover.average }] : []),
+    ...(monthlyNeeded > 0 ? [{ label: 'On time for all', amount: monthlyNeeded }] : []),
+  ];
+  const timelineMonthly = trialMonthly ?? monthlyPresets[0]?.amount ?? 0;
+  const timeline = useMemo(() => getGoalForecast(goals, timelineMonthly), [goals, timelineMonthly]);
+  const hasTimeline = Object.keys(timeline).length > 0;
   const nextDrop = plan.months.find((row) => row.total < monthlyNeeded);
   const shortfall = leftover ? roundMoney(monthlyNeeded - leftover.average) : null;
   const leftoverPeriod = leftover?.months === 1 ? 'last month' : `on average over the last ${leftover?.months} months`;
@@ -409,7 +417,7 @@ export default function SavingsGoalsPage({
 
       {(goals.length > 0 || remainingCarryOver > 0) && (
         <section className="glass-card p-4 sm:p-7 pb-1 sm:pb-3" aria-label="All goals together">
-          <div className={hasForecast ? 'grid grid-cols-1 gap-6 lg:gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]' : ''}>
+          <div className={hasTimeline ? 'grid grid-cols-1 gap-6 lg:gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]' : ''}>
           <div className="min-w-0">
           <h3 className="stat-label">Saved so far</h3>
           <p className="mt-1 text-4xl sm:text-5xl font-bold tracking-tight tabular-nums leading-none text-[var(--on-surface)] break-words">
@@ -430,7 +438,16 @@ export default function SavingsGoalsPage({
             </p>
           )}
           </div>
-          {hasForecast && <GoalTimeline goals={goals} forecast={forecast} monthly={leftover.average} currency={resolvedCurrency} />}
+          {hasTimeline && (
+            <GoalTimeline
+              goals={goals}
+              forecast={timeline}
+              monthly={timelineMonthly}
+              currency={resolvedCurrency}
+              presets={monthlyPresets}
+              onMonthlyChange={setTrialMonthly}
+            />
+          )}
           </div>
 
           <div className="ledger-row mt-4 sm:mt-5 grid grid-cols-1 sm:grid-cols-3">
