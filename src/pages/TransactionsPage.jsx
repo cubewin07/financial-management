@@ -421,7 +421,6 @@ export default function TransactionsPage({ expenses = [], defaultCurrency = 'NZD
         </aside>
         </div>
       )}
-
     </div>
   );
 }

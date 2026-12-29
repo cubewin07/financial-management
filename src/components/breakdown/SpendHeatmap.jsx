@@ -37,12 +37,13 @@ export default function SpendHeatmap({ expenses = [], start, end, defaultCurrenc
       <div className="overflow-x-auto pb-1" dir="rtl" tabIndex={0} role="group" aria-label="Daily spending, one column a week">
         <div
           dir="ltr"
-          className="grid gap-[3px]"
+          className="grid gap-[3px] mr-auto"
           style={{
             gridTemplateColumns: `34px repeat(${weeks}, minmax(0, 1fr))`,
             gridTemplateRows: 'auto repeat(7, 14px)',
-            minWidth: 34 + weeks * 14,
-            maxWidth: 34 + weeks * 27,
+            paddingRight: 16, // room for the name of a month that has only just started
+            minWidth: 50 + weeks * 14,
+            maxWidth: 50 + weeks * 27,
           }}
         >
           {months
